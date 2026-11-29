@@ -220,7 +220,7 @@ Kurallar:
 
     // ---------------- HTTP ----------------
 
-    private fun post(key: String, body: JSONObject): JSONObject {
+    internal fun post(key: String, body: JSONObject): JSONObject {
         val c = URL("https://api.anthropic.com/v1/messages").openConnection() as HttpURLConnection
         try {
             c.requestMethod = "POST"

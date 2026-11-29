@@ -2,12 +2,14 @@ package com.kutlu.yapilacaklar
 
 import android.app.TimePickerDialog
 import android.net.Uri
+import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -46,11 +49,13 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,6 +73,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
@@ -104,6 +112,23 @@ fun LugatScreen() {
     var remOn by remember { mutableStateOf(LugatReminder.enabled(ctx)) }
     var slots by remember { mutableStateOf(LugatReminder.slots(ctx)) }
     var showRem by remember { mutableStateOf(false) }
+    var revTick by remember { mutableIntStateOf(0) }
+
+    // Türkçe sesli okuma
+    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+    DisposableEffect(Unit) {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(ctx.applicationContext) { st ->
+            if (st == TextToSpeech.SUCCESS) { engine?.language = TRL; tts = engine }
+        }
+        onDispose { engine?.shutdown(); tts = null }
+    }
+    val speak: (String) -> Unit = { s -> tts?.speak(s, TextToSpeech.QUEUE_FLUSH, null, "lugat") }
+
+    // Başka uygulamadan paylaşılan metin/görsel gelince Sayfa'ya geç
+    LaunchedEffect(LugatNav.sharedText, LugatNav.sharedImage) {
+        if (LugatNav.sharedText != null || LugatNav.sharedImage != null) mode = 2
+    }
 
     fun upsert(list: List<WordCard>) {
         val m = cards.associateBy { it.id }.toMutableMap()
@@ -112,32 +137,51 @@ fun LugatScreen() {
         Lugat.save(ctx, cards)
     }
 
+    fun reviewed(c: WordCard) {
+        upsert(listOf(c))
+        Lugat.logReview(ctx)
+        revTick++
+    }
+
     fun remove(c: WordCard) {
         cards = cards.filterNot { it.id == c.id }
         Lugat.save(ctx, cards)
     }
 
     val dueN = Lugat.due(cards).size
+    val streak = remember(revTick) { Lugat.streak(ctx) }
+    val today = remember(revTick) { Lugat.todayReviews(ctx) }
+
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf("Tekrar ($dueN)", "Sayfa", "Kartlar (${cards.size})").forEachIndexed { i, s ->
+            listOf("Tekrar ($dueN)", "Test", "Sayfa", "Kartlar (${cards.size})").forEachIndexed { i, s ->
                 FilterChip(selected = mode == i, onClick = { mode = i }, label = { Text(s) })
             }
         }
-        Text(
-            if (remOn && slots.any { it.on }) "🔔 Hatırlatma: " + slots.filter { it.on }.joinToString(" · ") { LugatReminder.hhmm(it.minute) }
-            else "🔕 Hatırlatma kapalı",
-            fontSize = 13.sp, color = dim(),
-            modifier = Modifier.fillMaxWidth().clickable { showRem = true }.padding(horizontal = 18.dp, vertical = 4.dp),
-        )
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("🔥 $streak gün · bugün $today", fontSize = 13.sp, color = dim(), modifier = Modifier.weight(1f))
+            Text(
+                if (remOn && slots.any { it.on }) "🔔 " + slots.filter { it.on }.joinToString(" · ") { LugatReminder.hhmm(it.minute) }
+                else "🔕 kapalı",
+                fontSize = 13.sp, color = dim(),
+                modifier = Modifier.clickable { showRem = true }.padding(vertical = 4.dp),
+            )
+        }
         Box(Modifier.weight(1f)) {
             when (mode) {
-                0 -> ReviewPane(cards, onRate = { upsert(listOf(it)) }, onGoPage = { mode = 1 })
-                1 -> PagePane(cards, onAdd = { upsert(it); mode = 0 })
-                else -> CardsPane(cards, onSave = { upsert(listOf(it)) }, onDelete = ::remove, onAdd = { upsert(listOf(it)) })
+                0 -> ReviewPane(cards, speak, onRate = ::reviewed, onGoPage = { mode = 2 })
+                1 -> QuizPane(cards, speak, onRate = ::reviewed)
+                2 -> PagePane(cards, onAdd = { upsert(it); mode = 0 })
+                else -> CardsPane(
+                    cards,
+                    onSave = { upsert(listOf(it)) },
+                    onDelete = ::remove,
+                    onAdd = { upsert(listOf(it)) },
+                    onReload = { cards = Lugat.load(ctx) },
+                )
             }
         }
     }
@@ -192,9 +236,14 @@ private fun ReminderDialog(
 // TEKRAR
 // =====================================================================
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReviewPane(cards: List<WordCard>, onRate: (WordCard) -> Unit, onGoPage: () -> Unit) {
-    val due = Lugat.due(cards)
+private fun ReviewPane(cards: List<WordCard>, speak: (String) -> Unit, onRate: (WordCard) -> Unit, onGoPage: () -> Unit) {
+    val ctx = LocalContext.current
+    var reverse by remember { mutableStateOf(Lugat.reverse(ctx)) }
+    var book by rememberSaveable { mutableStateOf("") }
+    val books = cards.map { it.book }.filter { it.isNotBlank() }.distinct()
+    val due = Lugat.due(cards).filter { book.isEmpty() || it.book == book }
     val cur = due.firstOrNull()
     var shown by remember(cur?.id, cur?.due) { mutableStateOf(false) }
 
@@ -202,15 +251,26 @@ private fun ReviewPane(cards: List<WordCard>, onRate: (WordCard) -> Unit, onGoPa
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = reverse, onClick = { reverse = !reverse; Lugat.setReverse(ctx, reverse) },
+                label = { Text("⇄ Ters kart") })
+            if (books.isNotEmpty()) {
+                FilterChip(selected = book.isEmpty(), onClick = { book = "" }, label = { Text("Tüm kitaplar") })
+                books.forEach { b -> FilterChip(selected = book == b, onClick = { book = b }, label = { Text(b) }) }
+            }
+        }
         if (cur == null) {
             WordCardBox {
                 Text(if (cards.isEmpty()) "Henüz kart yok" else "Bugünlük bitti 🎉",
                     fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
                 Spacer(Modifier.height(8.dp))
-                val next = cards.minByOrNull { it.due }
+                val next = cards.filter { book.isEmpty() || it.book == book }.minByOrNull { it.due }
                 Text(
-                    if (cards.isEmpty()) "Okuduğun sayfanın fotoğrafını çek, bilmediğin kelimelere dokun; kartlar burada birikir."
-                    else "Sıradaki tekrar: ${Lugat.whenText(next!!.due)}",
+                    when {
+                        cards.isEmpty() -> "Okuduğun sayfanın fotoğrafını çek ya da okuma uygulamasından kelimeyi paylaş; kartlar burada birikir."
+                        next != null -> "Sıradaki tekrar: ${Lugat.whenText(next.due)}"
+                        else -> ""
+                    },
                     color = dim(), textAlign = TextAlign.Center,
                 )
                 if (cards.isEmpty()) {
@@ -219,21 +279,35 @@ private fun ReviewPane(cards: List<WordCard>, onRate: (WordCard) -> Unit, onGoPa
                 }
             }
         } else {
-            Text("Kalan: ${due.size}", fontSize = 13.sp, color = dim())
+            Text("Kalan: ${due.size}" + if (cur.book.isNotBlank()) " · ${cur.book}" else "", fontSize = 13.sp, color = dim())
+            val wordShown = !reverse || shown
             WordCardBox {
-                Text(cur.word, fontSize = 36.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
-                    textAlign = TextAlign.Center)
-                if (cur.sentence.isNotBlank()) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(highlight(cur.sentence, cur.word), fontSize = 16.sp, fontFamily = FontFamily.Serif,
-                        color = dim(), textAlign = TextAlign.Center)
-                }
-                Spacer(Modifier.height(16.dp))
-                if (shown) {
-                    Text(cur.meaning, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+                if (reverse) {
+                    Text(cur.meaning, fontSize = 22.sp, fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-                } else {
-                    Button(onClick = { shown = true }) { Text("Anlamı göster") }
+                    Spacer(Modifier.height(16.dp))
+                }
+                if (wordShown) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(cur.word, fontSize = 34.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
+                            textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
+                        TextButton(onClick = { speak(cur.word) }) { Text("🔊", fontSize = 20.sp) }
+                    }
+                    if (cur.sentence.isNotBlank()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(highlight(cur.sentence, cur.word), fontSize = 16.sp, fontFamily = FontFamily.Serif,
+                            color = dim(), textAlign = TextAlign.Center,
+                            modifier = Modifier.clickable { speak(cur.sentence) })
+                    }
+                }
+                if (!reverse) {
+                    Spacer(Modifier.height(16.dp))
+                    if (shown) Text(cur.meaning, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+                }
+                if (!shown) {
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { shown = true }) { Text(if (reverse) "Kelimeyi göster" else "Anlamı göster") }
                 }
             }
             if (shown) {
@@ -311,11 +385,80 @@ private fun highlight(sentence: String, word: String) = buildAnnotatedString {
 }
 
 // =====================================================================
-// SAYFA: fotoğraf → metin → kelime seç
+// TEST: çoktan seçmeli
+// =====================================================================
+
+@Composable
+private fun QuizPane(cards: List<WordCard>, speak: (String) -> Unit, onRate: (WordCard) -> Unit) {
+    val ctx = LocalContext.current
+    if (cards.isEmpty()) {
+        Text("Test için önce kart ekle.", color = dim(), textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 40.dp))
+        return
+    }
+    var round by remember { mutableIntStateOf(0) }
+    var right by remember { mutableIntStateOf(0) }
+    var total by remember { mutableIntStateOf(0) }
+    val card = remember(round) { Lugat.due(cards).ifEmpty { cards }.random() }
+    val opts = remember(round) { Lugat.options(ctx, card, cards) }
+    var picked by remember(round) { mutableStateOf<String?>(null) }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("Doğru: $right / $total", fontSize = 13.sp, color = dim())
+        WordCardBox {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(card.word, fontSize = 32.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
+                    textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
+                TextButton(onClick = { speak(card.word) }) { Text("🔊", fontSize = 20.sp) }
+            }
+            if (card.sentence.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(highlight(card.sentence, card.word), fontSize = 15.sp, fontFamily = FontFamily.Serif,
+                    color = dim(), textAlign = TextAlign.Center)
+            }
+        }
+        opts.forEach { o ->
+            val isRight = o == card.meaning
+            val color = when {
+                picked == null -> MaterialTheme.colorScheme.outline
+                isRight -> L_GREEN
+                o == picked -> L_RED
+                else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+            }
+            OutlinedButton(
+                onClick = {
+                    if (picked != null) return@OutlinedButton
+                    picked = o
+                    total++
+                    if (isRight) {
+                        right++
+                        if (card.due <= System.currentTimeMillis()) onRate(Lugat.rate(card, 2))
+                    } else {
+                        onRate(Lugat.rate(card, 0))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                border = BorderStroke(if (picked != null && (isRight || o == picked)) 2.dp else 1.dp, color),
+            ) {
+                Text(o, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth())
+            }
+        }
+        if (picked != null) {
+            Button(onClick = { round++ }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Sonraki →") }
+        }
+    }
+}
+
+// =====================================================================
+// SAYFA: fotoğraf / paylaşım → metin → kelime seç
 // =====================================================================
 
 private data class Tok(val text: String, val w: Int, val para: Int)
-private data class Draft(val word: String, val meaning: String, val sentence: String, val on: Boolean = true)
+private data class Draft(val word: String, val meaning: String, val sentence: String, val fromDict: Boolean, val on: Boolean = true)
 
 private fun stripPunct(s: String) = s.trim { !it.isLetter() }
 
@@ -330,22 +473,37 @@ private fun PagePane(cards: List<WordCard>, onAdd: (List<WordCard>) -> Unit) {
     var drafts by remember { mutableStateOf<List<Draft>?>(null) }
     var pasting by remember { mutableStateOf(false) }
 
+    fun draftOf(word: String, sentence: String): Draft {
+        val m = Lugat.lookup(ctx, word)
+        return Draft(word, m ?: "", sentence, fromDict = m != null)
+    }
+
     fun setPage(t: String) {
         text = t
         Lugat.savePage(ctx, t)
-        status = if (t.isBlank()) "Metin okunamadı. Daha net ve düz bir fotoğraf dene." else "Bilmediğin kelimelere dokun. Yan yana seçtiklerin tek ibare sayılır."
+        status = if (t.isBlank()) "Metin okunamadı. Daha net ve düz bir fotoğraf dene."
+        else "Bilmediğin kelimelere dokun. Yan yana seçtiklerin tek ibare sayılır."
     }
 
-    fun read(uri: Uri?) {
-        if (uri == null) return
+    fun read(uri: Uri) {
         busy = true; status = "Sayfa okunuyor…"
         Lugat.readImage(ctx, uri) { t -> busy = false; if (t == null) status = "Fotoğraf okunamadı." else setPage(t) }
+    }
+
+    LaunchedEffect(LugatNav.sharedText, LugatNav.sharedImage) {
+        LugatNav.sharedText?.let { t ->
+            LugatNav.sharedText = null
+            val clean = t.trim()
+            if (clean.split(Regex("\\s+")).size <= 4) drafts = listOf(draftOf(stripPunct(clean), ""))
+            else setPage(clean)
+        }
+        LugatNav.sharedImage?.let { u -> LugatNav.sharedImage = null; read(u) }
     }
 
     val camFile = remember { File(File(ctx.cacheDir, "cam").apply { mkdirs() }, "sayfa.jpg") }
     val camUri = remember { FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", camFile) }
     val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) read(camUri) }
-    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> read(uri) }
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) read(uri) }
 
     val toks = remember(text) {
         val out = ArrayList<Tok>()
@@ -359,10 +517,9 @@ private fun PagePane(cards: List<WordCard>, onAdd: (List<WordCard>) -> Unit) {
     val dictHit = remember(text) { toks.associate { it.w to Lugat.inDict(ctx, stripPunct(it.text)) } }
 
     fun groups(): List<String> {
-        val ws = sel.sorted()
         val out = ArrayList<List<Int>>()
         var g = ArrayList<Int>()
-        for (w in ws) {
+        for (w in sel.sorted()) {
             if (g.isNotEmpty() && w != g.last() + 1) { out.add(g); g = ArrayList() }
             g.add(w)
         }
@@ -387,24 +544,20 @@ private fun PagePane(cards: List<WordCard>, onAdd: (List<WordCard>) -> Unit) {
             }
             if (busy || status.isNotEmpty()) item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (busy) { CircularProgressIndicator(Modifier.height(18.dp).width(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
+                    if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
                     Text(status, fontSize = 13.sp, color = dim())
                 }
             }
             if (toks.isNotEmpty()) {
-                item {
-                    Text("Renkli kelimeler lügatta var · yeşiller zaten kartında", fontSize = 12.sp, color = dim())
-                }
-                val paras = toks.groupBy { it.para }
-                paras.values.forEach { ptoks ->
+                item { Text("Renkli kelimeler lügatta var · yeşiller zaten kartında", fontSize = 12.sp, color = dim()) }
+                toks.groupBy { it.para }.values.forEach { ptoks ->
                     item {
                         FlowRow(Modifier.fillMaxWidth()) {
                             ptoks.forEach { t ->
                                 val on = t.w in sel
-                                val isKnown = Lugat.norm(stripPunct(t.text)) in known
                                 val color = when {
                                     on -> Color.White
-                                    isKnown -> L_GREEN
+                                    Lugat.norm(stripPunct(t.text)) in known -> L_GREEN
                                     dictHit[t.w] == true -> MaterialTheme.colorScheme.primary
                                     else -> MaterialTheme.colorScheme.onSurface
                                 }
@@ -426,7 +579,7 @@ private fun PagePane(cards: List<WordCard>, onAdd: (List<WordCard>) -> Unit) {
                 }
             } else if (!busy) {
                 item {
-                    Text("Okuduğun sayfanın fotoğrafını çek. Metin telefonda, internetsiz okunur.",
+                    Text("Sayfanın fotoğrafını çek ya da okuma uygulamasında kelimeyi seçip Paylaş → Pusula de. Metin telefonda, internetsiz okunur.",
                         color = dim(), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 30.dp))
                 }
             }
@@ -434,9 +587,7 @@ private fun PagePane(cards: List<WordCard>, onAdd: (List<WordCard>) -> Unit) {
         if (sel.isNotEmpty()) {
             val gs = groups()
             Button(
-                onClick = {
-                    drafts = gs.map { g -> Draft(g, Lugat.lookup(ctx, g) ?: "", Lugat.sentenceOf(text, g)) }
-                },
+                onClick = { drafts = gs.map { g -> draftOf(g, Lugat.sentenceOf(text, g)) } },
                 modifier = Modifier.fillMaxWidth().padding(14.dp).height(52.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = L_GOLD, contentColor = Color.White),
             ) { Text("Anlamlarını getir (${gs.size})", fontSize = 16.sp) }
@@ -444,41 +595,11 @@ private fun PagePane(cards: List<WordCard>, onAdd: (List<WordCard>) -> Unit) {
     }
 
     drafts?.let { list ->
-        var ds by remember(list) { mutableStateOf(list) }
-        AlertDialog(
-            onDismissRequest = { drafts = null },
-            title = { Text("Kartlara ekle") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ds.forEachIndexed { i, d ->
-                        Row(verticalAlignment = Alignment.Top) {
-                            Checkbox(checked = d.on, onCheckedChange = { v -> ds = ds.toMutableList().also { it[i] = d.copy(on = v) } })
-                            Column(Modifier.weight(1f)) {
-                                Text(d.word, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 18.sp)
-                                OutlinedTextField(
-                                    value = d.meaning,
-                                    onValueChange = { v -> ds = ds.toMutableList().also { it[i] = d.copy(meaning = v, on = true) } },
-                                    placeholder = { Text("Lügatta yok — anlamını yaz") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                val ok = ds.filter { it.on && it.meaning.isNotBlank() }
-                TextButton(enabled = ok.isNotEmpty(), onClick = {
-                    val have = cards.map { Lugat.norm(it.word) }.toSet()
-                    val fresh = ok.filter { Lugat.norm(it.word) !in have }
-                        .map { WordCard(word = it.word, meaning = it.meaning.trim(), sentence = it.sentence) }
-                    onAdd(fresh)
-                    drafts = null
-                    sel = emptySet()
-                }) { Text("Ekle (${ok.size})") }
-            },
-            dismissButton = { TextButton(onClick = { drafts = null }) { Text("Vazgeç") } },
+        DraftDialog(
+            list = list,
+            cards = cards,
+            onDismiss = { drafts = null },
+            onAdd = { fresh -> onAdd(fresh); drafts = null; sel = emptySet() },
         )
     }
 
@@ -487,17 +608,96 @@ private fun PagePane(cards: List<WordCard>, onAdd: (List<WordCard>) -> Unit) {
         AlertDialog(
             onDismissRequest = { pasting = false },
             title = { Text("Metni yapıştır") },
-            text = {
-                OutlinedTextField(value = t, onValueChange = { t = it }, minLines = 5, modifier = Modifier.fillMaxWidth())
-            },
+            text = { OutlinedTextField(value = t, onValueChange = { t = it }, minLines = 5, modifier = Modifier.fillMaxWidth()) },
             confirmButton = { TextButton(onClick = { setPage(t.trim()); pasting = false }) { Text("Kullan") } },
             dismissButton = { TextButton(onClick = { pasting = false }) { Text("Vazgeç") } },
         )
     }
 }
 
+/** Seçilen kelimelerin anlamları: lügattan gelir, yoksa elle yazılır ya da asistana sorulur. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DraftDialog(list: List<Draft>, cards: List<WordCard>, onDismiss: () -> Unit, onAdd: (List<WordCard>) -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var ds by remember(list) { mutableStateOf(list) }
+    var asking by remember { mutableStateOf(setOf<Int>()) }
+    var err by remember { mutableStateOf("") }
+    val hasAi = remember { Lugat.hasAssistant(ctx) }
+    val books = remember {
+        TrackStore.loadBooks(ctx).filter { !it.done }.sortedByDescending { it.started }.map { it.title }
+    }
+    var book by remember { mutableStateOf(books.firstOrNull() ?: "") }
+
+    fun ask(i: Int) {
+        val d = ds[i]
+        asking = asking + i; err = ""
+        scope.launch {
+            val res = runCatching { withContext(Dispatchers.IO) { Lugat.askAssistant(ctx.applicationContext, d.word, d.sentence) } }
+            asking = asking - i
+            res.onSuccess { m -> ds = ds.toMutableList().also { it[i] = it[i].copy(meaning = m, on = true) } }
+                .onFailure { err = it.message ?: "Asistana ulaşılamadı." }
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Kartlara ekle") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (books.isNotEmpty()) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = book.isEmpty(), onClick = { book = "" }, label = { Text("Kitapsız") })
+                        books.forEach { b -> FilterChip(selected = book == b, onClick = { book = b }, label = { Text(b) }) }
+                    }
+                }
+                ds.forEachIndexed { i, d ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Checkbox(checked = d.on, onCheckedChange = { v -> ds = ds.toMutableList().also { it[i] = d.copy(on = v) } })
+                        Column(Modifier.weight(1f)) {
+                            Text(d.word, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 18.sp)
+                            OutlinedTextField(
+                                value = d.meaning,
+                                onValueChange = { v -> ds = ds.toMutableList().also { it[i] = d.copy(meaning = v, on = true) } },
+                                placeholder = { Text("Lügatta yok — anlamını yaz") },
+                                modifier = Modifier.fillMaxWidth(),
+                                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                            )
+                            if (!d.fromDict && hasAi) {
+                                if (i in asking) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Asistana soruluyor…", fontSize = 13.sp, color = dim())
+                                } else TextButton(onClick = { ask(i) }) { Text("🤖 Asistana sor") }
+                            }
+                        }
+                    }
+                }
+                if (!hasAi && ds.any { !it.fromDict }) {
+                    Text("Lügatta olmayanları asistana sordurmak için Asistan sekmesinden API anahtarı gir.",
+                        fontSize = 12.sp, color = dim())
+                }
+                if (err.isNotEmpty()) Text(err, fontSize = 13.sp, color = L_RED)
+            }
+        },
+        confirmButton = {
+            val ok = ds.filter { it.on && it.meaning.isNotBlank() }
+            TextButton(enabled = ok.isNotEmpty(), onClick = {
+                val have = cards.map { Lugat.norm(it.word) }.toSet()
+                val fresh = ok.filter { Lugat.norm(it.word) !in have }.map {
+                    if (!it.fromDict) Lugat.learn(ctx, it.word, it.meaning)
+                    WordCard(word = it.word, meaning = it.meaning.trim(), sentence = it.sentence, book = book)
+                }
+                onAdd(fresh)
+            }) { Text("Ekle (${ok.size})") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } },
+    )
+}
+
 // =====================================================================
-// KARTLAR + LÜGATTA ARAMA
+// KARTLAR + LÜGATTA ARAMA + YEDEK
 // =====================================================================
 
 @Composable
@@ -506,16 +706,37 @@ private fun CardsPane(
     onSave: (WordCard) -> Unit,
     onDelete: (WordCard) -> Unit,
     onAdd: (WordCard) -> Unit,
+    onReload: () -> Unit,
 ) {
     val ctx = LocalContext.current
     var q by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<WordCard?>(null) }
+    var msg by remember { mutableStateOf("") }
     val nq = Lugat.norm(q)
-    val list = cards.filter { nq.isEmpty() || Lugat.norm(it.word + " " + it.meaning).contains(nq) }
+    val list = cards.filter { nq.isEmpty() || Lugat.norm(it.word + " " + it.meaning + " " + it.book).contains(nq) }
         .sortedByDescending { it.added }
     val have = cards.map { Lugat.norm(it.word) }.toSet()
-    val dictRes = remember(nq) { if (nq.length >= 2) Lugat.search(ctx, q) else emptyList() }
+    val dictRes = remember(nq, cards.size) { if (nq.length >= 2) Lugat.search(ctx, q) else emptyList() }
         .filter { Lugat.norm(it.first) !in have }
+
+    val exportDoc = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) msg = try {
+            ctx.contentResolver.openOutputStream(uri)?.use { it.write(Lugat.exportJson(ctx).toByteArray(Charsets.UTF_8)) }
+            "Yedek kaydedildi (${cards.size} kart)."
+        } catch (e: Exception) {
+            "Yedek kaydedilemedi."
+        }
+    }
+    val importDoc = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) msg = try {
+            val raw = ctx.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            val n = Lugat.importJson(ctx, raw)
+            onReload()
+            "Yedekten $n yeni kart eklendi."
+        } catch (e: Exception) {
+            "Bu dosya bir lügat yedeği değil."
+        }
+    }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -529,6 +750,13 @@ private fun CardsPane(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { exportDoc.launch("lugat-yedek-${TrackStore.dayKey()}.json") }) { Text("💾 Yedekle") }
+                TextButton(onClick = { importDoc.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text("📂 Yedekten yükle") }
+            }
+            if (msg.isNotEmpty()) Text(msg, fontSize = 13.sp, color = dim())
+        }
         if (list.isEmpty() && nq.isEmpty()) item {
             Text("Henüz kart yok. Yukarıdan lügatta arayıp da ekleyebilirsin.", color = dim(),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), textAlign = TextAlign.Center)
@@ -540,6 +768,7 @@ private fun CardsPane(
                     Text(Lugat.whenText(c.due), fontSize = 12.sp, color = dim())
                 }
                 Text(c.meaning, fontSize = 14.sp)
+                if (c.book.isNotBlank()) Text("📖 ${c.book}", fontSize = 12.sp, color = dim())
             }
         }
         if (dictRes.isNotEmpty()) {
@@ -559,39 +788,66 @@ private fun CardsPane(
         }
         if (nq.length >= 2 && dictRes.isEmpty() && list.isEmpty()) item {
             TextButton(onClick = { editing = WordCard(id = "", word = q.trim(), meaning = "") }) {
-                Text("\"${q.trim()}\" için kendin kart yaz")
+                Text("\"${q.trim()}\" için kart yaz")
             }
         }
     }
 
-    editing?.let { c ->
-        var w by remember(c) { mutableStateOf(c.word) }
-        var m by remember(c) { mutableStateOf(c.meaning) }
-        var confirmDel by remember(c) { mutableStateOf(false) }
-        val isNew = c.id.isEmpty()
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text(if (isNew) "Yeni kart" else "Kartı düzenle") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = w, onValueChange = { w = it }, label = { Text("Kelime") }, singleLine = true)
-                    OutlinedTextField(value = m, onValueChange = { m = it }, label = { Text("Anlamı") })
-                    if (!isNew) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { onSave(c.copy(box = 0, due = System.currentTimeMillis())); editing = null }) { Text("Baştan başlat") }
-                        TextButton(onClick = {
-                            if (confirmDel) { onDelete(c); editing = null } else confirmDel = true
-                        }) { Text(if (confirmDel) "Emin misin?" else "Sil", color = L_RED) }
-                    }
+    editing?.let { c -> CardEditor(c, onDismiss = { editing = null }, onSave = onSave, onDelete = onDelete, onAdd = onAdd) }
+}
+
+@Composable
+private fun CardEditor(
+    c: WordCard,
+    onDismiss: () -> Unit,
+    onSave: (WordCard) -> Unit,
+    onDelete: (WordCard) -> Unit,
+    onAdd: (WordCard) -> Unit,
+) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var w by remember { mutableStateOf(c.word) }
+    var m by remember { mutableStateOf(c.meaning) }
+    var confirmDel by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf("") }
+    val isNew = c.id.isEmpty()
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (isNew) "Yeni kart" else "Kartı düzenle") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = w, onValueChange = { w = it }, label = { Text("Kelime") }, singleLine = true)
+                OutlinedTextField(value = m, onValueChange = { m = it }, label = { Text("Anlamı") })
+                if (Lugat.hasAssistant(ctx)) {
+                    if (asking) Text("Asistana soruluyor…", fontSize = 13.sp, color = dim())
+                    else TextButton(enabled = w.isNotBlank(), onClick = {
+                        asking = true; err = ""
+                        scope.launch {
+                            val r = runCatching { withContext(Dispatchers.IO) { Lugat.askAssistant(ctx.applicationContext, w.trim(), c.sentence) } }
+                            asking = false
+                            r.onSuccess { m = it }.onFailure { err = it.message ?: "Asistana ulaşılamadı." }
+                        }
+                    }) { Text("🤖 Asistana sor") }
                 }
-            },
-            confirmButton = {
-                TextButton(enabled = w.isNotBlank() && m.isNotBlank(), onClick = {
-                    if (isNew) onAdd(WordCard(word = w.trim(), meaning = m.trim()))
-                    else onSave(c.copy(word = w.trim(), meaning = m.trim()))
-                    editing = null
-                }) { Text("Kaydet") }
-            },
-            dismissButton = { TextButton(onClick = { editing = null }) { Text("Vazgeç") } },
-        )
-    }
+                if (err.isNotEmpty()) Text(err, fontSize = 13.sp, color = L_RED)
+                if (!isNew) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onSave(c.copy(box = 0, due = System.currentTimeMillis())); onDismiss() }) { Text("Baştan başlat") }
+                    TextButton(onClick = {
+                        if (confirmDel) { onDelete(c); onDismiss() } else confirmDel = true
+                    }) { Text(if (confirmDel) "Emin misin?" else "Sil", color = L_RED) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = w.isNotBlank() && m.isNotBlank(), onClick = {
+                if (Lugat.lookup(ctx, w) == null) Lugat.learn(ctx, w, m)
+                if (isNew) onAdd(WordCard(word = w.trim(), meaning = m.trim()))
+                else onSave(c.copy(word = w.trim(), meaning = m.trim()))
+                onDismiss()
+            }) { Text("Kaydet") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } },
+    )
 }

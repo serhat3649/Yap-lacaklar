@@ -2,6 +2,7 @@ package com.kutlu.yapilacaklar
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -76,6 +77,25 @@ class MainActivity : FragmentActivity() {
         i.removeExtra(Brief.EXTRA_PROMPT)
         if (i.getBooleanExtra(LugatReminder.EXTRA_OPEN, false)) LugatNav.open = true
         i.removeExtra(LugatReminder.EXTRA_OPEN)
+        readShare(i)
+    }
+
+    /** Okuma uygulamasından paylaşılan / seçilen metin veya ekran görüntüsü → Lügat. */
+    private fun readShare(i: Intent) {
+        val text = when (i.action) {
+            Intent.ACTION_PROCESS_TEXT -> i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+            Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)
+            else -> return
+        }
+        val image = if (i.action == Intent.ACTION_SEND && i.type?.startsWith("image/") == true) {
+            if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            else @Suppress("DEPRECATION") (i.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri)
+        } else null
+        i.action = Intent.ACTION_MAIN
+        if (text.isNullOrBlank() && image == null) return
+        tab = 3
+        LugatNav.open = true
+        if (image != null) LugatNav.sharedImage = image else LugatNav.sharedText = text
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

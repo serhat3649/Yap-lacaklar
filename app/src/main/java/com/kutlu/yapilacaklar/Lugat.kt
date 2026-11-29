@@ -11,19 +11,20 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
 
-/** Lügat kartı: kelime, anlamı, geçtiği cümle ve aralıklı tekrar durumu. */
+/** Lügat kartı: kelime, anlamı, geçtiği cümle, kitabı ve aralıklı tekrar durumu. */
 data class WordCard(
     val id: String = UUID.randomUUID().toString(),
     val word: String,
     val meaning: String,
     val sentence: String = "",
+    val book: String = "",
     val box: Int = 0,
     val due: Long = System.currentTimeMillis(),
     val added: Long = System.currentTimeMillis(),
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("word", word); put("meaning", meaning); put("sentence", sentence)
-        put("box", box); put("due", due); put("added", added)
+        put("book", book); put("box", box); put("due", due); put("added", added)
     }
 
     companion object {
@@ -32,6 +33,7 @@ data class WordCard(
             word = o.optString("word"),
             meaning = o.optString("meaning"),
             sentence = o.optString("sentence"),
+            book = o.optString("book"),
             box = o.optInt("box", 0),
             due = o.optLong("due", 0L),
             added = o.optLong("added", 0L),
@@ -43,8 +45,8 @@ object Lugat {
     /** Kutulara göre tekrar aralığı (gün). Kutu 1 aynı gün, 4 saat sonra sorulur. */
     val INTERVALS = intArrayOf(0, 0, 1, 3, 7, 15, 30, 60)
     val LABELS = listOf("yeni", "4 sa", "1 g", "3 g", "1 hf", "15 g", "1 ay", "2 ay")
-    const val LEARNED_BOX = 5
     private const val SAME_DAY_MS = 4 * 3_600_000L
+    private const val DAY = 86_400_000L
     private const val PREFS = "lugat"
     private val TR: Locale = Locale.forLanguageTag("tr-TR")
 
@@ -52,14 +54,11 @@ object Lugat {
 
     // ---------------- kartlar ----------------
 
+    private fun parseCards(a: JSONArray) = List(a.length()) { WordCard.fromJson(a.getJSONObject(it)) }
+
     fun load(ctx: Context): List<WordCard> {
         val raw = prefs(ctx).getString("cards", null) ?: return emptyList()
-        return try {
-            val a = JSONArray(raw)
-            List(a.length()) { WordCard.fromJson(a.getJSONObject(it)) }
-        } catch (e: Exception) {
-            emptyList()
-        }
+        return try { parseCards(JSONArray(raw)) } catch (e: Exception) { emptyList() }
     }
 
     fun save(ctx: Context, cards: List<WordCard>) {
@@ -70,6 +69,9 @@ object Lugat {
 
     fun loadPage(ctx: Context): String = prefs(ctx).getString("page", "") ?: ""
     fun savePage(ctx: Context, text: String) = prefs(ctx).edit().putString("page", text).apply()
+
+    fun reverse(ctx: Context) = prefs(ctx).getBoolean("reverse", false)
+    fun setReverse(ctx: Context, v: Boolean) = prefs(ctx).edit().putBoolean("reverse", v).apply()
 
     fun due(cards: List<WordCard>, now: Long = System.currentTimeMillis()): List<WordCard> =
         cards.filter { it.due <= now }.sortedBy { it.due }
@@ -107,7 +109,26 @@ object Lugat {
         }
     }
 
-    private const val DAY = 86_400_000L
+    // ---------------- tekrar serisi ----------------
+
+    private fun revLog(ctx: Context): Map<String, Int> = try {
+        val o = JSONObject(prefs(ctx).getString("revlog", "{}") ?: "{}")
+        o.keys().asSequence().associateWith { o.optInt(it, 0) }
+    } catch (e: Exception) {
+        emptyMap()
+    }
+
+    fun logReview(ctx: Context) {
+        val m = revLog(ctx).toMutableMap()
+        val k = TrackStore.dayKey()
+        m[k] = (m[k] ?: 0) + 1
+        val o = JSONObject()
+        m.forEach { (key, v) -> o.put(key, v) }
+        prefs(ctx).edit().putString("revlog", o.toString()).apply()
+    }
+
+    fun todayReviews(ctx: Context) = revLog(ctx)[TrackStore.dayKey()] ?: 0
+    fun streak(ctx: Context) = TrackStore.streak(revLog(ctx)) { it > 0 }
 
     // ---------------- sözlük ----------------
 
@@ -120,8 +141,9 @@ object Lugat {
         return sb.toString().trim()
     }
 
-    @Volatile private var dict: Map<String, Pair<String, String>>? = null
+    @Volatile private var dict: HashMap<String, Pair<String, String>>? = null
 
+    /** Gömülü lügat + kullanıcının öğrettiği anlamlar (kullanıcınınki önce gelir). */
     fun dict(ctx: Context): Map<String, Pair<String, String>> {
         dict?.let { return it }
         val m = HashMap<String, Pair<String, String>>()
@@ -138,8 +160,33 @@ object Lugat {
             }
         } catch (e: Exception) {
         }
+        userDict(ctx).forEach { (k, v) -> m[k] = v }
         dict = m
         return m
+    }
+
+    private fun userDict(ctx: Context): Map<String, Pair<String, String>> = try {
+        val o = JSONObject(prefs(ctx).getString("mydict", "{}") ?: "{}")
+        o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { it.getString(0) to it.getString(1) } }
+    } catch (e: Exception) {
+        emptyMap()
+    }
+
+    private fun saveUserDict(ctx: Context, m: Map<String, Pair<String, String>>) {
+        val o = JSONObject()
+        m.forEach { (k, v) -> o.put(k, JSONArray().put(v.first).put(v.second)) }
+        prefs(ctx).edit().putString("mydict", o.toString()).apply()
+    }
+
+    /** Lügatta olmayan ya da farklı anlamı kullanıcı lügatına ekler; sonraki aramalarda bulunur. */
+    fun learn(ctx: Context, word: String, meaning: String) {
+        val k = norm(word)
+        val m = meaning.trim()
+        if (k.length < 2 || m.isEmpty()) return
+        dict(ctx)
+        if (dict?.get(k)?.second == m) return
+        saveUserDict(ctx, userDict(ctx) + (k to (word.trim() to m)))
+        dict?.put(k, word.trim() to m)
     }
 
     /** Ekli kelimede en uzun sözlük kökünü arar: "muallimler" → "muallim". */
@@ -184,6 +231,67 @@ object Lugat {
         return (starts + inMeaning).take(limit)
     }
 
+    // ---------------- asistana sorma ----------------
+
+    fun hasAssistant(ctx: Context) = AssistantSettings.apiKey(ctx).isNotBlank()
+
+    /** Kelimenin cümledeki anlamını Claude'a sorar. İnternet ister; arka planda çağrılmalı. */
+    fun askAssistant(ctx: Context, word: String, sentence: String): String {
+        val key = AssistantSettings.apiKey(ctx)
+        if (key.isBlank()) throw AssistantException("Asistan ayarlarından API anahtarı gir.")
+        val prompt = buildString {
+            append("Risale-i Nur'da geçen \"").append(word).append("\" kelimesinin/ibaresinin anlamını ver.")
+            if (sentence.isNotBlank()) append(" Geçtiği cümle: \"").append(sentence).append("\".")
+            append(" Bu cümledeki anlamını sade Türkçeyle en fazla 12 kelimeyle yaz. Sadece anlamı yaz; tırnak, açıklama, giriş ekleme.")
+        }
+        val body = JSONObject().apply {
+            put("model", AssistantSettings.MODEL_FAST)
+            put("max_tokens", 120)
+            put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
+        }
+        val r = Assistant.post(key, body)
+        val content = r.optJSONArray("content") ?: JSONArray()
+        val text = (0 until content.length()).map { content.getJSONObject(it) }
+            .filter { it.optString("type") == "text" }.joinToString("") { it.optString("text") }
+        return text.trim().trim('"').ifBlank { throw AssistantException("Cevap alınamadı.") }
+    }
+
+    // ---------------- test ----------------
+
+    /** Doğru anlam + 3 yanlış anlam, karışık. Yanlışlar önce diğer kartlardan, yetmezse lügattan. */
+    fun options(ctx: Context, card: WordCard, cards: List<WordCard>): List<String> {
+        val wrong = LinkedHashSet<String>()
+        cards.filter { it.id != card.id && it.meaning != card.meaning }.shuffled()
+            .forEach { if (wrong.size < 3) wrong.add(it.meaning) }
+        if (wrong.size < 3) dict(ctx).values.shuffled()
+            .forEach { if (wrong.size < 3 && it.second != card.meaning) wrong.add(it.second) }
+        return (wrong.toList() + card.meaning).shuffled()
+    }
+
+    // ---------------- yedek ----------------
+
+    fun exportJson(ctx: Context): String = JSONObject().apply {
+        put("app", "Pusula Lügat"); put("version", 1)
+        put("cards", JSONArray().apply { load(ctx).forEach { put(it.toJson()) } })
+        put("mydict", JSONObject(prefs(ctx).getString("mydict", "{}") ?: "{}"))
+    }.toString(1)
+
+    /** Yedeği mevcut kartlarla birleştirir; aynı kelime iki kez eklenmez. Eklenen kart sayısını döner. */
+    fun importJson(ctx: Context, raw: String): Int {
+        val o = JSONObject(raw)
+        val cur = load(ctx)
+        val have = cur.map { norm(it.word) }.toMutableSet()
+        val fresh = parseCards(o.getJSONArray("cards")).filter { have.add(norm(it.word)) }
+        save(ctx, cur + fresh)
+        o.optJSONObject("mydict")?.let { md ->
+            val m = userDict(ctx).toMutableMap()
+            md.keys().forEach { k -> md.optJSONArray(k)?.let { a -> m[k] = a.getString(0) to a.getString(1) } }
+            saveUserDict(ctx, m)
+            dict = null
+        }
+        return fresh.size
+    }
+
     // ---------------- fotoğraftan metin ----------------
 
     /** Cihaz üzerinde (internetsiz) metin tanıma. */
@@ -196,9 +304,8 @@ object Lugat {
                     val text = r.textBlocks.joinToString("\n\n") { b ->
                         val sb = StringBuilder()
                         b.lines.forEach { l ->
-                            val t = l.text.trim()
                             if (sb.isNotEmpty() && !sb.endsWith("-")) sb.append(' ')
-                            sb.append(t)
+                            sb.append(l.text.trim())
                         }
                         sb.toString()
                     }

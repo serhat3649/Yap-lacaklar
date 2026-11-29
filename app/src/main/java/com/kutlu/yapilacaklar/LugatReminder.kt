@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,9 +14,11 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import java.util.Calendar
 
-/** Bildirimden gelince Kitap sekmesinde Lügat'ı açmak için. */
+/** Bildirimden ya da başka uygulamadan paylaşımla gelince Lügat'ı açmak için. */
 object LugatNav {
     var open by mutableStateOf(false)
+    var sharedText by mutableStateOf<String?>(null)
+    var sharedImage by mutableStateOf<Uri?>(null)
 }
 
 /** Günde birkaç kez, sırası gelen lügat kartı varsa hatırlatır. */
