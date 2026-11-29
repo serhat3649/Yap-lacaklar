@@ -255,12 +255,9 @@ private fun BubbleDialog(onDismiss: () -> Unit) {
     }
     var overlayOk by remember { mutableStateOf(BubbleSettings.canOverlay(ctx)) }
     var usageOk by remember { mutableStateOf(BubbleSettings.canUsage(ctx)) }
-    var accOk by remember { mutableStateOf(LugatAccessibility.enabled(ctx)) }
     var showAll by remember { mutableStateOf(false) }
     LaunchedEffect(focused) {
-        if (focused) {
-            overlayOk = BubbleSettings.canOverlay(ctx); usageOk = BubbleSettings.canUsage(ctx); accOk = LugatAccessibility.enabled(ctx)
-        }
+        if (focused) { overlayOk = BubbleSettings.canOverlay(ctx); usageOk = BubbleSettings.canUsage(ctx) }
     }
     fun open(action: String, withPkg: Boolean) {
         val i = Intent(action)
@@ -277,7 +274,7 @@ private fun BubbleDialog(onDismiss: () -> Unit) {
                     Text("Balon", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                     Switch(checked = on, onCheckedChange = { on = it })
                 }
-                Text("Sadece seçtiğin okuma programı açıkken ekranda görünür. Kelimeyi seç, balona dokun.",
+                Text("Sadece seçtiğin okuma programı açıkken ekranda görünür. Kelimeyi kopyala, balona dokun.",
                     fontSize = 13.sp, color = dim())
                 PermRow("Diğer uygulamaların üstünde gösterme", overlayOk) {
                     open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true)
@@ -285,11 +282,6 @@ private fun BubbleDialog(onDismiss: () -> Unit) {
                 PermRow("Kullanım erişimi (hangi program açık)", usageOk) {
                     open(Settings.ACTION_USAGE_ACCESS_SETTINGS, false)
                 }
-                PermRow("Seçili kelimeyi okuma (Erişilebilirlik → Pusula)", accOk) {
-                    open(Settings.ACTION_ACCESSIBILITY_SETTINGS, false)
-                }
-                if (!accOk) Text("İzin gri/kilitli görünürse: Ayarlar → Uygulamalar → Pusula → sağ üstteki ⋮ → \"Kısıtlı ayarlara izin ver\", sonra tekrar dene.",
-                    fontSize = 12.sp, color = dim())
                 Text("Hangi programda görünsün?", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
                 val shown = if (showAll) apps else apps.filter { BubbleSettings.isRisale(it.first) || it.second in pkgs }
                 if (shown.isEmpty()) Text("Risale programı bulunamadı; aşağıdan tüm programları göster.", fontSize = 13.sp, color = dim())
