@@ -274,7 +274,7 @@ private fun BubbleDialog(onDismiss: () -> Unit) {
                     Text("Balon", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                     Switch(checked = on, onCheckedChange = { on = it })
                 }
-                Text("Sadece seçtiğin okuma programı açıkken ekranda görünür. Kelimeyi kopyala, balona dokun.",
+                Text("Sadece seçtiğin okuma programı açıkken ekranda görünür. Balona dokun, açılan sayfada bilmediğin kelimeye dokun. İlk dokunuşta bir kez ekran paylaşımı izni ister.",
                     fontSize = 13.sp, color = dim())
                 PermRow("Diğer uygulamaların üstünde gösterme", overlayOk) {
                     open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true)
