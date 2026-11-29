@@ -110,7 +110,8 @@ object Lugat {
     /** Kartı doğrudan kaydeder (balondan ekleme). */
     fun addCard(ctx: Context, card: WordCard) = save(ctx, load(ctx) + card)
 
-    fun removeCard(ctx: Context, id: String) = save(ctx, load(ctx).filterNot { it.id == id })
+    fun removeCard(ctx: Context, id: String) = removeCards(ctx, setOf(id))
+    fun removeCards(ctx: Context, ids: Set<String>) = save(ctx, load(ctx).filterNot { it.id in ids })
 
     fun reverse(ctx: Context) = prefs(ctx).getBoolean("reverse", false)
     fun setReverse(ctx: Context, v: Boolean) = prefs(ctx).edit().putBoolean("reverse", v).apply()

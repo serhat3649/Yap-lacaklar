@@ -10,7 +10,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -146,8 +148,8 @@ fun LugatScreen() {
         revTick++
     }
 
-    fun remove(c: WordCard) {
-        Lugat.removeCard(ctx, c.id)
+    fun remove(list: List<WordCard>) {
+        Lugat.removeCards(ctx, list.map { it.id }.toSet())
         cards = Lugat.load(ctx)
     }
 
@@ -826,11 +828,12 @@ private fun DraftDialog(list: List<Draft>, cards: List<WordCard>, onDismiss: () 
 // KARTLAR + LÜGATTA ARAMA + YEDEK
 // =====================================================================
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CardsPane(
     cards: List<WordCard>,
     onSave: (WordCard) -> Unit,
-    onDelete: (WordCard) -> Unit,
+    onDelete: (List<WordCard>) -> Unit,
     onAdd: (WordCard) -> Unit,
     onReload: () -> Unit,
 ) {
@@ -838,6 +841,9 @@ private fun CardsPane(
     var q by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<WordCard?>(null) }
     var msg by remember { mutableStateOf("") }
+    var selecting by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(setOf<String>()) }
+    var confirmBulk by remember { mutableStateOf(false) }
     val nq = Lugat.norm(q)
     val list = cards.filter { nq.isEmpty() || Lugat.norm(it.word + " " + it.meaning + " " + it.book).contains(nq) }
         .sortedByDescending { it.added }
@@ -877,9 +883,22 @@ private fun CardsPane(
             )
         }
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { exportDoc.launch("lugat-yedek-${TrackStore.dayKey()}.json") }) { Text("💾 Yedekle") }
-                TextButton(onClick = { importDoc.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text("📂 Yedekten yükle") }
+            if (selecting) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${selected.size} seçili", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = {
+                        val ids = list.map { it.id }.toSet()
+                        selected = if (selected.containsAll(ids)) selected - ids else selected + ids
+                    }) { Text("Tümü") }
+                    TextButton(enabled = selected.isNotEmpty(), onClick = { confirmBulk = true }) { Text("Sil", color = L_RED) }
+                    TextButton(onClick = { selecting = false; selected = emptySet() }) { Text("Bitti") }
+                }
+            } else {
+                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                    if (cards.isNotEmpty()) TextButton(onClick = { selecting = true }) { Text("☑ Seç") }
+                    TextButton(onClick = { exportDoc.launch("lugat-yedek-${TrackStore.dayKey()}.json") }) { Text("💾 Yedekle") }
+                    TextButton(onClick = { importDoc.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text("📂 Yedekten yükle") }
+                }
             }
             if (msg.isNotEmpty()) Text(msg, fontSize = 13.sp, color = dim())
         }
@@ -888,13 +907,26 @@ private fun CardsPane(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), textAlign = TextAlign.Center)
         }
         items(list, key = { it.id }) { c ->
-            Column(Modifier.fillMaxWidth().clickable { editing = c }.padding(vertical = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(c.word, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 18.sp, modifier = Modifier.weight(1f))
-                    Text(Lugat.whenText(c.due), fontSize = 12.sp, color = dim())
+            val on = c.id in selected
+            fun toggle() { selected = if (on) selected - c.id else selected + c.id }
+            Row(
+                Modifier.fillMaxWidth()
+                    .combinedClickable(
+                        onClick = { if (selecting) toggle() else editing = c },
+                        onLongClick = { selecting = true; toggle() },
+                    )
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (selecting) Checkbox(checked = on, onCheckedChange = { toggle() })
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(c.word, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                        Text(Lugat.whenText(c.due), fontSize = 12.sp, color = dim())
+                    }
+                    Text(c.meaning, fontSize = 14.sp)
+                    if (c.book.isNotBlank()) Text("📖 ${c.book}", fontSize = 12.sp, color = dim())
                 }
-                Text(c.meaning, fontSize = 14.sp)
-                if (c.book.isNotBlank()) Text("📖 ${c.book}", fontSize = 12.sp, color = dim())
             }
         }
         if (dictRes.isNotEmpty()) {
@@ -919,7 +951,23 @@ private fun CardsPane(
         }
     }
 
-    editing?.let { c -> CardEditor(c, onDismiss = { editing = null }, onSave = onSave, onDelete = onDelete, onAdd = onAdd) }
+    editing?.let { c -> CardEditor(c, onDismiss = { editing = null }, onSave = onSave, onDelete = { onDelete(listOf(it)) }, onAdd = onAdd) }
+
+    if (confirmBulk) {
+        AlertDialog(
+            onDismissRequest = { confirmBulk = false },
+            title = { Text("${selected.size} kart silinsin mi?") },
+            text = { Text("Silinen kartlar geri gelmez. Lügattaki anlamlar silinmez.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDelete(cards.filter { it.id in selected })
+                    msg = "${selected.size} kart silindi."
+                    selected = emptySet(); selecting = false; confirmBulk = false
+                }) { Text("Sil", color = L_RED) }
+            },
+            dismissButton = { TextButton(onClick = { confirmBulk = false }) { Text("Vazgeç") } },
+        )
+    }
 }
 
 @Composable
