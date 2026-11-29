@@ -2,6 +2,13 @@
 
 package com.kutlu.yapilacaklar
 
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextDecoration
 import android.app.Activity
 import android.app.TimePickerDialog
 import android.content.ActivityNotFoundException
@@ -287,6 +294,8 @@ private fun Welcome(hasKey: Boolean, openSettings: () -> Unit) {
     }
 }
 
+private val URL_RE = Regex("https?://[^\\s)\\]]+")
+
 @Composable
 private fun Bubble(m: ChatMsg) {
     val mine = m.role == "user"
@@ -304,14 +313,32 @@ private fun Bubble(m: ChatMsg) {
             border = if (mine) null else BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant),
             modifier = Modifier.widthIn(max = (LocalConfiguration.current.screenWidthDp * 0.86f).dp),
         ) {
-            SelectionContainer {
-                Text(
-                    m.text,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                    fontSize = 15.sp,
-                    lineHeight = 21.sp,
-                    color = if (mine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                )
+            val color = if (mine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+            val style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = color)
+            val pad = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+            if (!mine && URL_RE.containsMatchIn(m.text)) {
+                // İnternet aramasındaki kaynak bağlantıları dokunulabilir
+                val uri = LocalUriHandler.current
+                val linkColor = MaterialTheme.colorScheme.primary
+                val text = remember(m.text) {
+                    buildAnnotatedString {
+                        var last = 0
+                        URL_RE.findAll(m.text).forEach { r ->
+                            append(m.text.substring(last, r.range.first))
+                            pushStringAnnotation("url", r.value)
+                            withStyle(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)) { append(r.value) }
+                            pop()
+                            last = r.range.last + 1
+                        }
+                        append(m.text.substring(last))
+                    }
+                }
+                @Suppress("DEPRECATION")
+                ClickableText(text, modifier = pad, style = style) { off ->
+                    text.getStringAnnotations("url", off, off).firstOrNull()?.let { runCatching { uri.openUri(it.item) } }
+                }
+            } else {
+                SelectionContainer { Text(m.text, modifier = pad, style = style) }
             }
         }
     }

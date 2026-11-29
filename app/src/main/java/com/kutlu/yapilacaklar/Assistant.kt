@@ -117,6 +117,7 @@ Kurallar:
 - Brifing veya gün planı istenince önce get_overview çağır; planı saat aralıklarıyla, acil ve geciken işler önde olacak şekilde öner.
 - Lügat: Kullanıcı Risale-i Nur okurken anlamadığı kelimeleri sorar. "X ne demek" derse lugat_ara ile bak, sonra kısa açıkla. "X'i ekle / karta ekle / lügata ekle" ya da sadece kelime(ler) yazıp eklenmesini isterse lugat_ekle kullan; birden çok kelimeyi tek çağrıda gönder. Lügatta olmayan kelimenin anlamını Risale bağlamında kendin, sade Türkçeyle en fazla 12 kelimeyle ver. Kelime yazımı bozuk görünüyorsa (şapka, kesme eksik) doğru yazımla ekle.
 - Yaptığın değişikliği tek cümleyle teyit et (ör. "✅ Yarın 09:00 için eklendi: Murat'ı ara").
+- İnternet: Güncel ya da emin olmadığın bilgi gerektiğinde (haber, fiyat, döviz, hava, yönetmeliğin güncel hâli, bir ürün/firma, Risale'de bir ibarenin kaynağı vb.) web_search ile ara; cevabı kendi cümlelerinle kısa özetle. Kalıcı bilgi için (tanım, hesap yöntemi) arama yapma.
 - Verileri uydurma; bilmediğin şeyi araçla kontrol et. Genel sorulara (teknik hesap, yönetmelik vb.) bilgin dahilinde cevap ver, emin olmadığın yerde belirt.
 """.trim()
 
@@ -140,6 +141,9 @@ Kurallar:
 
     private fun tools(ctx: Context): JSONArray = run {
         JSONArray().apply {
+            // Claude'un sunucu tarafında çalışan internet araması
+            put(JSONObject().put("type", "web_search_20250305").put("name", "web_search").put("max_uses", 5)
+                .put("user_location", JSONObject().put("type", "approximate").put("country", "TR").put("timezone", "Europe/Istanbul")))
             put(tool("get_overview", "Bugünün özeti: aktif/bugünkü/geciken işler, bugün ve dün namaz durumu, okuma hedefi ve serisi, okunan kitaplar."))
             put(tool("list_tasks", "İşleri listeler.", JSONObject().apply {
                 put("filter", prop("string", "Hangi işler", listOf("aktif", "bugun", "geciken", "tamamlanan", "tumu")))
@@ -354,8 +358,12 @@ Kurallar:
             }
             val content = resp.getJSONArray("content")
             msgs.put(JSONObject().put("role", "assistant").put("content", content))
+            val stop = resp.optString("stop_reason")
 
-            if (resp.optString("stop_reason") == "tool_use") {
+            // Uzun internet aramasında sunucu turu böler; aynı mesajlarla devam edilir
+            if (stop == "pause_turn") return@repeat
+
+            if (stop == "tool_use") {
                 val results = JSONArray()
                 for (i in 0 until content.length()) {
                     val b = content.getJSONObject(i)
@@ -371,9 +379,21 @@ Kurallar:
                 msgs.put(JSONObject().put("role", "user").put("content", results))
             } else {
                 val sb = StringBuilder()
+                val sources = LinkedHashMap<String, String>() // url → başlık
                 for (i in 0 until content.length()) {
                     val b = content.getJSONObject(i)
-                    if (b.optString("type") == "text") sb.append(b.optString("text"))
+                    if (b.optString("type") != "text") continue
+                    sb.append(b.optString("text"))
+                    val cites = b.optJSONArray("citations") ?: continue
+                    for (j in 0 until cites.length()) {
+                        val c = cites.getJSONObject(j)
+                        val url = c.optString("url")
+                        if (url.startsWith("http")) sources.putIfAbsent(url, c.optString("title").ifBlank { url })
+                    }
+                }
+                if (sources.isNotEmpty()) {
+                    sb.append("\n\nKaynaklar:")
+                    sources.entries.take(4).forEach { (u, t) -> sb.append("\n• ").append(t).append(" — ").append(u) }
                 }
                 return sb.toString().trim().ifEmpty { "Tamam." } to changed
             }
