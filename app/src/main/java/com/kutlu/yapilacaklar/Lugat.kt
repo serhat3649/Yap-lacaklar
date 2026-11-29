@@ -70,6 +70,23 @@ object Lugat {
     fun loadPage(ctx: Context): String = prefs(ctx).getString("page", "") ?: ""
     fun savePage(ctx: Context, text: String) = prefs(ctx).edit().putString("page", text).apply()
 
+    fun lastClip(ctx: Context) = prefs(ctx).getString("last_clip", "") ?: ""
+    fun setLastClip(ctx: Context, v: String) = prefs(ctx).edit().putString("last_clip", v).apply()
+
+    /** Panoda yeni ve kısa (en fazla 6 kelime) bir metin varsa döner. */
+    fun clipCandidate(ctx: Context, cards: List<WordCard>): String? {
+        val cm = ctx.getSystemService(android.content.ClipboardManager::class.java) ?: return null
+        val t = try {
+            cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()
+        } catch (e: Exception) {
+            null
+        }
+        if (t.isNullOrBlank() || t.length > 80 || t.split(Regex("\\s+")).size > 6) return null
+        val n = norm(t)
+        if (n.length < 2 || n == lastClip(ctx) || cards.any { norm(it.word) == n }) return null
+        return t
+    }
+
     fun reverse(ctx: Context) = prefs(ctx).getBoolean("reverse", false)
     fun setReverse(ctx: Context, v: Boolean) = prefs(ctx).edit().putBoolean("reverse", v).apply()
 

@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -148,6 +149,11 @@ fun LugatScreen() {
         Lugat.save(ctx, cards)
     }
 
+    // Okuma programında kopyalanan kelimeyi yakala
+    val focused = LocalWindowInfo.current.isWindowFocused
+    var clip by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(focused) { if (focused) clip = Lugat.clipCandidate(ctx, cards) }
+
     val dueN = Lugat.due(cards).size
     val streak = remember(revTick) { Lugat.streak(ctx) }
     val today = remember(revTick) { Lugat.todayReviews(ctx) }
@@ -170,6 +176,14 @@ fun LugatScreen() {
                 modifier = Modifier.clickable { showRem = true }.padding(vertical = 4.dp),
             )
         }
+        clip?.let { c ->
+            ClipBanner(
+                text = c,
+                meaning = remember(c) { Lugat.lookup(ctx, c) },
+                onAdd = { Lugat.setLastClip(ctx, Lugat.norm(c)); clip = null; LugatNav.sharedText = c },
+                onClose = { Lugat.setLastClip(ctx, Lugat.norm(c)); clip = null },
+            )
+        }
         Box(Modifier.weight(1f)) {
             when (mode) {
                 0 -> ReviewPane(cards, speak, onRate = ::reviewed, onGoPage = { mode = 2 })
@@ -190,6 +204,26 @@ fun LugatScreen() {
             remOn = o; slots = s
             LugatReminder.save(ctx, o, s)
             showRem = false
+        }
+    }
+}
+
+@Composable
+private fun ClipBanner(text: String, meaning: String?, onAdd: () -> Unit, onClose: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = L_GOLD.copy(alpha = 0.12f)),
+        border = BorderStroke(1.dp, L_GOLD.copy(alpha = 0.6f)),
+    ) {
+        Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("📋 Kopyaladığın", fontSize = 12.sp, color = dim())
+                Text(text, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 18.sp)
+                Text(meaning ?: "Lügatta yok", fontSize = 13.sp, color = dim(), maxLines = 2)
+            }
+            Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = L_GOLD, contentColor = Color.White)) { Text("Ekle") }
+            TextButton(onClick = onClose) { Text("✕") }
         }
     }
 }

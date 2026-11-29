@@ -75,7 +75,10 @@ class MainActivity : FragmentActivity() {
         if (i.hasExtra(Brief.EXTRA_TAB)) tab = i.getIntExtra(Brief.EXTRA_TAB, 0)
         i.getStringExtra(Brief.EXTRA_PROMPT)?.let { autoPrompt = it }
         i.removeExtra(Brief.EXTRA_PROMPT)
-        if (i.getBooleanExtra(LugatReminder.EXTRA_OPEN, false)) LugatNav.open = true
+        if (i.getBooleanExtra(LugatReminder.EXTRA_OPEN, false) || i.getStringExtra(LugatReminder.EXTRA_OPEN) == "true") {
+            tab = 3
+            LugatNav.open = true
+        }
         i.removeExtra(LugatReminder.EXTRA_OPEN)
         readShare(i)
     }
