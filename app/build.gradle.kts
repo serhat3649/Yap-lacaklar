@@ -65,4 +65,5 @@ dependencies {
     implementation("androidx.security:security-crypto:1.0.0")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.fragment:fragment-ktx:1.8.1")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }

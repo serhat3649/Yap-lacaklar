@@ -150,7 +150,7 @@ class MainActivity : FragmentActivity() {
                                 onClearDone = ::clearDone,
                             )
                             2 -> PrayerScreen()
-                            3 -> BookScreen()
+                            3 -> BookTabs()
                             else -> ExpenseScreen()
                         }
                     }

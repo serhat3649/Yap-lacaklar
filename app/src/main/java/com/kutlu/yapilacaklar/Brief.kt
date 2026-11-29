@@ -74,6 +74,8 @@ object Brief {
             if (urgent > 0) append("🔴 Toplam acil iş: $urgent\n")
             append("🕌 Dün namaz: $y/5 · 📖 Okuma serisi: $readStreak gün (hedef ${TrackStore.loadGoal(ctx)} sayfa)")
             val ex = ExpenseStore.load(ctx)
+            val lugatDue = Lugat.dueCount(ctx)
+            if (lugatDue > 0) append("\n📚 Lügat: $lugatDue kart tekrar bekliyor")
             append("\n💰 Dün: ${tl(ExpenseStore.sum(ex, ExpenseStore.dayRange(-1)))} · Bu ay: ${tl(ExpenseStore.sum(ex, ExpenseStore.monthRange(0)))}")
         }
         return title to body
