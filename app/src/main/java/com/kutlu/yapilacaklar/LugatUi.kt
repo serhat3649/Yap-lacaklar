@@ -751,6 +751,7 @@ private fun DraftDialog(list: List<Draft>, cards: List<WordCard>, onDismiss: () 
     var book by remember { mutableStateOf(books.firstOrNull() ?: "") }
 
     fun ask(i: Int) {
+        if (i in asking) return
         val d = ds[i]
         asking = asking + i; err = ""
         scope.launch {
@@ -759,6 +760,11 @@ private fun DraftDialog(list: List<Draft>, cards: List<WordCard>, onDismiss: () 
             res.onSuccess { m -> ds = ds.toMutableList().also { it[i] = it[i].copy(meaning = m, on = true) } }
                 .onFailure { err = it.message ?: "Asistana ulaşılamadı." }
         }
+    }
+
+    // Lügatta olmayanları asistana kendiliğinden sor
+    LaunchedEffect(list) {
+        if (hasAi) list.indices.filter { !list[it].fromDict && list[it].meaning.isBlank() }.forEach { ask(it) }
     }
 
     AlertDialog(

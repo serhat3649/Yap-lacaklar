@@ -385,6 +385,7 @@ class BubbleService : Service() {
     private fun showWords(paras: List<List<String>>) {
         val known = Lugat.load(this).map { Lugat.norm(it.word) }.toMutableSet()
         val added = HashMap<String, String>() // norm → kart id (bu panelde eklenenler)
+        val pending = HashSet<String>() // asistana sorulmakta olanlar
         val book = Lugat.currentBook(this)
         val ssb = SpannableStringBuilder()
         val pageView = TextView(this).apply {
@@ -400,6 +401,7 @@ class BubbleService : Service() {
         }
         val actions = LinearLayout(this).apply { gravity = Gravity.END }
         val bg = 0x552F9E6A
+        val waitBg = 0x55B8862B
         val dictColor = 0xFF3B7DD8.toInt()
         val cardColor = 0xFF2F9E6A.toInt()
 
@@ -441,28 +443,37 @@ class BubbleService : Service() {
             }
             val meaning = Lugat.lookup(this, w)
             if (meaning != null) { add(meaning); return }
-            status.text = "$w lügatta yok — anlamını yaz"
-            input.visibility = View.VISIBLE
-            actions.removeAllViews()
-            fun addTyped() {
-                val m = input.text.toString().trim()
-                if (m.isEmpty()) return
-                Lugat.learn(this, w, m)
-                add(m)
+
+            // Lügatta yok: anlamı elle yazma (asistan yoksa ya da cevap alınamazsa)
+            fun typeMeaning(msg: String) {
+                status.text = msg
+                input.visibility = View.VISIBLE
+                actions.removeAllViews()
+                fun addTyped() {
+                    val m = input.text.toString().trim()
+                    if (m.isEmpty()) return
+                    Lugat.learn(this, w, m)
+                    add(m)
+                }
+                input.setOnEditorActionListener { _, _, _ -> addTyped(); true }
+                actions.addView(button("Ekle") { addTyped() })
+                actions.addView(button("Vazgeç") { resetActions(); status.text = "" })
             }
-            input.setOnEditorActionListener { _, _, _ -> addTyped(); true }
-            if (Lugat.hasAssistant(this)) actions.addView(button("🤖 Asistana sor") {
-                status.text = "Asistana soruluyor…"
-                Thread {
-                    val r = runCatching { Lugat.askAssistant(applicationContext, w, Lugat.sentenceOf(sentence, w)) }
-                    panelUi.post {
-                        r.onSuccess { input.setText(it); status.text = "$w — asistanın cevabı, düzeltebilirsin" }
-                            .onFailure { status.text = it.message ?: "Asistana ulaşılamadı." }
-                    }
-                }.start()
-            })
-            actions.addView(button("Ekle") { addTyped() })
-            actions.addView(button("Vazgeç") { resetActions(); status.text = "" })
+            if (!Lugat.hasAssistant(this)) { typeMeaning("$w lügatta yok — anlamını yaz"); return }
+
+            // Asistan anlamı bulup kartı kendisi ekler; panel kapansa da eklenir
+            if (!pending.add(n)) return
+            if (start >= 0) { ssb.setSpan(BackgroundColorSpan(waitBg), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); pageView.text = ssb }
+            status.text = "🤖 $w asistana soruluyor…"
+            Thread {
+                val r = runCatching { Lugat.askAssistant(applicationContext, w, Lugat.sentenceOf(sentence, w)) }
+                ui.post {
+                    pending.remove(n)
+                    if (start >= 0) { ssb.getSpans(start, end, BackgroundColorSpan::class.java).forEach { ssb.removeSpan(it) }; pageView.text = ssb }
+                    r.onSuccess { m -> Lugat.learn(this, w, m); add(m) }
+                        .onFailure { e -> typeMeaning("$w: ${e.message ?: "asistana ulaşılamadı"} — anlamını yaz") }
+                }
+            }.start()
         }
 
         val pageText = paras.joinToString(" ") { it.joinToString(" ") }
@@ -503,7 +514,7 @@ class BubbleService : Service() {
 
         val box = LinearLayout(this)
         box.addView(TextView(this).apply {
-            text = "Bilmediğin kelimeye dokun · mavi: lügatta var · yeşil: kartında"
+            text = "Bilmediğin kelimeye dokun · mavi: lügatta var · yeşil: kartında · diğerlerini asistan bulur"
             textSize = 12f; setTextColor(sub)
         })
         box.addView(ScrollView(this).apply {
