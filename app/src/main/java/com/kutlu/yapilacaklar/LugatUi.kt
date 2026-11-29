@@ -1,7 +1,9 @@
 package com.kutlu.yapilacaklar
 
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -132,7 +134,7 @@ fun LugatScreen() {
     }
 
     fun upsert(list: List<WordCard>) {
-        val m = cards.associateBy { it.id }.toMutableMap()
+        val m = Lugat.load(ctx).associateBy { it.id }.toMutableMap()
         list.forEach { m[it.id] = it }
         cards = m.values.toList()
         Lugat.save(ctx, cards)
@@ -145,14 +147,20 @@ fun LugatScreen() {
     }
 
     fun remove(c: WordCard) {
-        cards = cards.filterNot { it.id == c.id }
-        Lugat.save(ctx, cards)
+        Lugat.removeCard(ctx, c.id)
+        cards = Lugat.load(ctx)
     }
 
     // Okuma programında kopyalanan kelimeyi yakala
     val focused = LocalWindowInfo.current.isWindowFocused
     var clip by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(focused) { if (focused) clip = Lugat.clipCandidate(ctx, cards) }
+    var bubbleWanted by remember { mutableStateOf(false) }
+    LaunchedEffect(focused) {
+        if (!focused) return@LaunchedEffect
+        cards = Lugat.load(ctx) // balondan eklenenler
+        clip = Lugat.clipCandidate(ctx, cards)
+        if (bubbleWanted && Settings.canDrawOverlays(ctx)) { bubbleWanted = false; BubbleService.start(ctx) }
+    }
 
     val dueN = Lugat.due(cards).size
     val streak = remember(revTick) { Lugat.streak(ctx) }
@@ -168,7 +176,21 @@ fun LugatScreen() {
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("🔥 $streak gün · bugün $today", fontSize = 13.sp, color = dim(), modifier = Modifier.weight(1f))
+            Text("🔥 $streak · bugün $today", fontSize = 13.sp, color = dim(), modifier = Modifier.weight(1f))
+            Text(
+                if (BubbleService.running) "🫧 açık" else "🫧 balon",
+                fontSize = 13.sp, color = if (BubbleService.running) L_GOLD else dim(),
+                modifier = Modifier.clickable {
+                    when {
+                        BubbleService.running -> BubbleService.stop(ctx)
+                        Settings.canDrawOverlays(ctx) -> BubbleService.start(ctx)
+                        else -> {
+                            bubbleWanted = true
+                            ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)))
+                        }
+                    }
+                }.padding(vertical = 4.dp, horizontal = 10.dp),
+            )
             Text(
                 if (remOn && slots.any { it.on }) "🔔 " + slots.filter { it.on }.joinToString(" · ") { LugatReminder.hhmm(it.minute) }
                 else "🔕 kapalı",
@@ -494,7 +516,7 @@ private fun QuizPane(cards: List<WordCard>, speak: (String) -> Unit, onRate: (Wo
 private data class Tok(val text: String, val w: Int, val para: Int)
 private data class Draft(val word: String, val meaning: String, val sentence: String, val fromDict: Boolean, val on: Boolean = true)
 
-private fun stripPunct(s: String) = s.trim { !it.isLetter() }
+private fun stripPunct(s: String) = Lugat.clean(s)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
