@@ -99,7 +99,7 @@ object Assistant {
         SimpleDateFormat("d MMMM yyyy EEEE, HH:mm", TRX).format(Date())
 
     private fun systemPrompt(ctx: Context) = """
-Adın Pusula; kullanıcının telefonundaki kişisel asistanısın. Uygulamada dört bölüm var: İşler (yapılacaklar ve hatırlatmalar), Namaz takibi (5 vakit), Kitap okuma takibi ve Harcamalar. Araçlarla bu verileri okuyup değiştirebilirsin.
+Adın Pusula; kullanıcının telefonundaki kişisel asistanısın. Uygulamada beş bölüm var: İşler (yapılacaklar ve hatırlatmalar), Namaz takibi (5 vakit), Kitap okuma takibi, Lügat (Risale-i Nur kelime kartları) ve Harcamalar. Araçlarla bu verileri okuyup değiştirebilirsin.
 
 Kullanıcı hakkında: ${AssistantSettings.about(ctx)}
 
@@ -115,6 +115,7 @@ Kurallar:
 - Harcamaları add_expense ile kaydet. Kategoriler kimin/neyin harcaması olduğunu gösterir: ${ExpenseCats.all(ctx).joinToString()}. "Ben" = kullanıcının kişisel harcaması; Murat/Berat/Babam = o kişi için ya da o kişiye verilen; Kafe = kafe ortaklığı; Ofis = ofis giderleri; Ortak = ortak masraflar; Araç = araç masrafları (yakıt, bakım vb.). Kim/ne için olduğu belli değilse "Ben" seç. Ayrıntıları (ne alındığı, nereden) açıklamaya yaz. Tutar TL'dir. Kullanıcı yeni kategori isterse add_expense_category kullan. Harcama soruları için expense_summary kullan; tutarları 1.250,50 ₺ biçiminde yaz.
 - İşi tamamladığını söylerse önce list_tasks ile bul, sonra update_task ile done=true yap. Emin değilsen sor.
 - Brifing veya gün planı istenince önce get_overview çağır; planı saat aralıklarıyla, acil ve geciken işler önde olacak şekilde öner.
+- Lügat: Kullanıcı Risale-i Nur okurken anlamadığı kelimeleri sorar. "X ne demek" derse lugat_ara ile bak, sonra kısa açıkla. "X'i ekle / karta ekle / lügata ekle" ya da sadece kelime(ler) yazıp eklenmesini isterse lugat_ekle kullan; birden çok kelimeyi tek çağrıda gönder. Lügatta olmayan kelimenin anlamını Risale bağlamında kendin, sade Türkçeyle en fazla 12 kelimeyle ver. Kelime yazımı bozuk görünüyorsa (şapka, kesme eksik) doğru yazımla ekle.
 - Yaptığın değişikliği tek cümleyle teyit et (ör. "✅ Yarın 09:00 için eklendi: Murat'ı ara").
 - Verileri uydurma; bilmediğin şeyi araçla kontrol et. Genel sorulara (teknik hesap, yönetmelik vb.) bilgin dahilinde cevap ver, emin olmadığın yerde belirt.
 """.trim()
@@ -211,6 +212,23 @@ Kurallar:
                 put("pages", prop("integer", "Okunan sayfa sayısı"))
                 put("book_title", prop("string", "Kullanıcının söylediği kitap adı (tam olmasa da olur)"))
             }, listOf("pages")))
+            put(tool("lugat_ara", "Lügatta kelime arar: anlamı ve kullanıcının kartlarında olup olmadığı.", JSONObject().apply {
+                put("kelime", prop("string", "Kelime veya ibare"))
+            }, listOf("kelime")))
+            put(tool("lugat_ekle", "Kelimeleri Lügat kartlarına ekler (aralıklı tekrar için). Anlam verilmezse lügattan bulunur; lügatta yoksa anlam vermen gerekir.", JSONObject().apply {
+                put("kelimeler", JSONObject().apply {
+                    put("type", "array"); put("description", "Eklenecek kelimeler")
+                    put("items", JSONObject().apply {
+                        put("type", "object")
+                        put("properties", JSONObject().apply {
+                            put("kelime", prop("string", "Kelime (doğru yazımıyla)"))
+                            put("anlam", prop("string", "Kısa anlam; lügatta yoksa zorunlu"))
+                            put("cumle", prop("string", "Kullanıcı verdiyse geçtiği cümle"))
+                        })
+                        put("required", JSONArray(listOf("kelime")))
+                    })
+                })
+            }, listOf("kelimeler")))
             put(tool("set_book_page", "Kitapta gelinen sayfayı ayarlar; aradaki fark bugünkü okumaya eklenir.", JSONObject().apply {
                 put("book_title", prop("string", "Kitap adı (tam olmasa da olur)"))
                 put("page", prop("integer", "Gelinen sayfa"))
@@ -530,6 +548,40 @@ object Tools {
             }
             sb.append("5 vakit tam seri: ${TrackStore.streak(map) { it == ALL_PRAYERS }} gün")
             sb.toString() to false
+        }
+
+        "lugat_ara" -> {
+            val w = Lugat.clean(input.getString("kelime"))
+            val card = Lugat.find(ctx, w)
+            JSONObject().apply {
+                put("kelime", w)
+                put("lugat_anlami", Lugat.lookup(ctx, w) ?: JSONObject.NULL)
+                put("kartta_var", card != null)
+                if (card != null) put("kart_anlami", card.meaning)
+            }.toString() to false
+        }
+
+        "lugat_ekle" -> {
+            val arr = input.optJSONArray("kelimeler") ?: JSONArray()
+            val book = Lugat.currentBook(ctx)
+            val added = ArrayList<String>(); val skipped = ArrayList<String>(); val missing = ArrayList<String>()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val w = Lugat.clean(o.optString("kelime"))
+                if (w.length < 2) continue
+                if (Lugat.find(ctx, w) != null) { skipped.add(w); continue }
+                val given = o.optString("anlam").trim()
+                val meaning = given.ifEmpty { Lugat.lookup(ctx, w) ?: "" }
+                if (meaning.isEmpty()) { missing.add(w); continue }
+                if (given.isNotEmpty() && Lugat.lookup(ctx, w) == null) Lugat.learn(ctx, w, given)
+                Lugat.addCard(ctx, WordCard(word = w, meaning = meaning, sentence = o.optString("cumle").trim(), book = book))
+                added.add("$w: $meaning")
+            }
+            JSONObject().apply {
+                put("eklendi", JSONArray(added))
+                if (skipped.isNotEmpty()) put("zaten_kartta", JSONArray(skipped))
+                if (missing.isNotEmpty()) put("anlam_gerekli", JSONArray(missing))
+            }.toString() to added.isNotEmpty()
         }
 
         "list_books" -> {

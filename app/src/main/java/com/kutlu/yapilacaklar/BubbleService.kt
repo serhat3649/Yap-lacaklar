@@ -403,11 +403,15 @@ class BubbleService : Service() {
         val dictColor = 0xFF3B7DD8.toInt()
         val cardColor = 0xFF2F9E6A.toInt()
 
+        lateinit var typeWord: () -> Unit
+
         fun resetActions() {
-            actions.removeAllViews(); input.visibility = View.GONE; input.setText("")
+            actions.removeAllViews(); input.visibility = View.GONE; input.setText(""); input.hint = "Anlamını yaz"
+            actions.addView(button("✍️ Kelime yaz") { typeWord() })
             actions.addView(button("Kapat") { closePanel() })
         }
 
+        /** start/end -1 ise kelime elle yazılmıştır, sayfada işaretlenmez. */
         fun onWord(raw: String, start: Int, end: Int, sentence: String) {
             val w = Lugat.clean(raw)
             if (w.length < 2) return
@@ -415,7 +419,7 @@ class BubbleService : Service() {
             resetActions()
             added[n]?.let { id ->
                 Lugat.removeCard(this, id); added.remove(n); known.remove(n)
-                ssb.getSpans(start, end, BackgroundColorSpan::class.java).forEach { ssb.removeSpan(it) }
+                if (start >= 0) ssb.getSpans(start, end, BackgroundColorSpan::class.java).forEach { ssb.removeSpan(it) }
                 pageView.text = ssb
                 status.text = "↩ $w geri alındı"
                 return
@@ -428,9 +432,11 @@ class BubbleService : Service() {
                 val c = WordCard(word = w, meaning = meaning, sentence = Lugat.sentenceOf(sentence, w), book = book)
                 Lugat.addCard(this, c)
                 added[n] = c.id; known.add(n)
-                ssb.setSpan(BackgroundColorSpan(bg), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                pageView.text = ssb
-                status.text = "✓ $w: $meaning   (geri almak için tekrar dokun)"
+                if (start >= 0) {
+                    ssb.setSpan(BackgroundColorSpan(bg), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    pageView.text = ssb
+                }
+                status.text = if (start >= 0) "✓ $w: $meaning   (geri almak için tekrar dokun)" else "✓ $w: $meaning"
                 resetActions()
             }
             val meaning = Lugat.lookup(this, w)
@@ -456,6 +462,21 @@ class BubbleService : Service() {
                 }.start()
             })
             actions.addView(button("Ekle") { addTyped() })
+            actions.addView(button("Vazgeç") { resetActions(); status.text = "" })
+        }
+
+        val pageText = paras.joinToString(" ") { it.joinToString(" ") }
+        typeWord = {
+            resetActions()
+            actions.removeAllViews()
+            status.text = "Seçemediğin kelimeyi ya da ibareyi yaz"
+            input.hint = "Kelime"; input.visibility = View.VISIBLE
+            fun find() {
+                val w = input.text.toString().trim()
+                if (w.isNotEmpty()) { input.setText(""); onWord(w, -1, -1, pageText) }
+            }
+            input.setOnEditorActionListener { _, _, _ -> find(); true }
+            actions.addView(button("Bul") { find() })
             actions.addView(button("Vazgeç") { resetActions(); status.text = "" })
         }
 
