@@ -77,10 +77,16 @@ object Lugat {
     fun clipText(ctx: Context): String? {
         val cm = ctx.getSystemService(android.content.ClipboardManager::class.java) ?: return null
         val t = try {
-            cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.let(::clean)
+            cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()
         } catch (e: Exception) {
             null
         }
+        return shortText(t)
+    }
+
+    /** Kısa metni (en fazla 6 kelime) temizleyip döner; uzunsa null. */
+    fun shortText(raw: String?): String? {
+        val t = raw?.let(::clean)
         if (t.isNullOrBlank() || t.length > 80 || t.split(Regex("\\s+")).size > 6) return null
         return t
     }

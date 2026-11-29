@@ -85,6 +85,19 @@
             android:exported="false" />
 
         <service
+            android:name=".LugatAccessibility"
+            android:exported="true"
+            android:label="Pusula Lügat (seçili kelime)"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lugat_accessibility" />
+        </service>
+
+        <service
             android:name=".BubbleService"
             android:exported="false"
             android:foregroundServiceType="specialUse">

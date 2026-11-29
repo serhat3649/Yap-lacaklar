@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">Pusula</string>
     <string name="shortcut_lugat">Lügat</string>
+    <string name="acc_desc">Risale okurken seçtiğin kelimeyi, 📚 balona dokununca Lügat kartı olarak ekler. Sadece balon ayarında seçtiğin okuma programındaki seçimi okur; başka hiçbir şey okunmaz ve hiçbir yere gönderilmez.</string>
 </resources>

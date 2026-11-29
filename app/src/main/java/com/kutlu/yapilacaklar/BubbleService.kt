@@ -205,6 +205,9 @@ class BubbleService : Service() {
     @SuppressLint("ClickableViewAccessibility")
     private fun openPanel() {
         closePanel()
+        // Panel odak almadan önce okuma programındaki seçimi yakala
+        val selected = Lugat.shortText(LugatAccessibility.selection())
+        if (selected == null) LugatAccessibility.copySelection()
         val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         val fg = if (dark) Color.WHITE else 0xFF1A1F2B.toInt()
@@ -218,7 +221,7 @@ class BubbleService : Service() {
         }
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
 
-        val box = FocusBox(this) { onPanelFocus(title, body, input, buttons) }.apply {
+        val box = FocusBox(this) { onPanelFocus(selected, title, body, input, buttons) }.apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(14), dp(12), dp(8))
             background = GradientDrawable().apply {
@@ -255,11 +258,13 @@ class BubbleService : Service() {
         setOnClickListener { onClick() }
     }
 
-    private fun onPanelFocus(title: TextView, body: TextView, input: EditText, buttons: LinearLayout) {
-        val word = Lugat.clipText(this)
+    private fun onPanelFocus(selected: String?, title: TextView, body: TextView, input: EditText, buttons: LinearLayout) {
+        val word = selected ?: Lugat.clipText(this)
         if (word == null) {
             title.text = "📚 Lügat"
-            body.text = "Önce okuma programında kelimeyi seçip Kopyala de, sonra balona dokun."
+            body.text = if (LugatAccessibility.enabled(this))
+                "Seçili kelimeyi okuyamadım. Kelimeyi seç (en fazla 6 kelime) ya da Kopyala de, sonra balona dokun."
+            else "Seçili kelimeyi okuyabilmem için Lügat → 🫧 balon ayarından \"Seçili kelimeyi okuma\" iznini aç. Şimdilik Kopyala ile de olur."
             buttons.addView(button("Tamam") { closePanel() })
             return
         }
