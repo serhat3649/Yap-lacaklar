@@ -154,12 +154,11 @@ fun LugatScreen() {
     // Okuma programında kopyalanan kelimeyi yakala
     val focused = LocalWindowInfo.current.isWindowFocused
     var clip by remember { mutableStateOf<String?>(null) }
-    var bubbleWanted by remember { mutableStateOf(false) }
+    var showBubble by remember { mutableStateOf(false) }
     LaunchedEffect(focused) {
         if (!focused) return@LaunchedEffect
         cards = Lugat.load(ctx) // balondan eklenenler
         clip = Lugat.clipCandidate(ctx, cards)
-        if (bubbleWanted && Settings.canDrawOverlays(ctx)) { bubbleWanted = false; BubbleService.start(ctx) }
     }
 
     val dueN = Lugat.due(cards).size
@@ -180,16 +179,7 @@ fun LugatScreen() {
             Text(
                 if (BubbleService.running) "🫧 açık" else "🫧 balon",
                 fontSize = 13.sp, color = if (BubbleService.running) L_GOLD else dim(),
-                modifier = Modifier.clickable {
-                    when {
-                        BubbleService.running -> BubbleService.stop(ctx)
-                        Settings.canDrawOverlays(ctx) -> BubbleService.start(ctx)
-                        else -> {
-                            bubbleWanted = true
-                            ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)))
-                        }
-                    }
-                }.padding(vertical = 4.dp, horizontal = 10.dp),
+                modifier = Modifier.clickable { showBubble = true }.padding(vertical = 4.dp, horizontal = 10.dp),
             )
             Text(
                 if (remOn && slots.any { it.on }) "🔔 " + slots.filter { it.on }.joinToString(" · ") { LugatReminder.hhmm(it.minute) }
@@ -221,6 +211,7 @@ fun LugatScreen() {
             }
         }
     }
+    if (showBubble) BubbleDialog(onDismiss = { showBubble = false })
     if (showRem) {
         ReminderDialog(remOn, slots, onDismiss = { showRem = false }) { o, s ->
             remOn = o; slots = s
@@ -247,6 +238,79 @@ private fun ClipBanner(text: String, meaning: String?, onAdd: () -> Unit, onClos
             Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = L_GOLD, contentColor = Color.White)) { Text("Ekle") }
             TextButton(onClick = onClose) { Text("✕") }
         }
+    }
+}
+
+/** Balon ayarı: açık/kapalı, hangi okuma programında görüneceği ve gereken iki izin. */
+@Composable
+private fun BubbleDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val focused = LocalWindowInfo.current.isWindowFocused
+    val apps = remember { BubbleSettings.apps(ctx) }
+    var on by remember { mutableStateOf(BubbleSettings.on(ctx) || BubbleSettings.pkgs(ctx).isEmpty()) }
+    var pkgs by remember {
+        mutableStateOf(BubbleSettings.pkgs(ctx).ifEmpty {
+            apps.filter { BubbleSettings.isRisale(it.first) }.map { it.second }.toSet()
+        })
+    }
+    var overlayOk by remember { mutableStateOf(BubbleSettings.canOverlay(ctx)) }
+    var usageOk by remember { mutableStateOf(BubbleSettings.canUsage(ctx)) }
+    var showAll by remember { mutableStateOf(false) }
+    LaunchedEffect(focused) {
+        if (focused) { overlayOk = BubbleSettings.canOverlay(ctx); usageOk = BubbleSettings.canUsage(ctx) }
+    }
+    fun open(action: String, withPkg: Boolean) {
+        val i = Intent(action)
+        if (withPkg) i.data = Uri.parse("package:" + ctx.packageName)
+        runCatching { ctx.startActivity(i) }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("📚 Lügat balonu") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Balon", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    Switch(checked = on, onCheckedChange = { on = it })
+                }
+                Text("Sadece seçtiğin okuma programı açıkken ekranda görünür. Kelimeyi kopyala, balona dokun.",
+                    fontSize = 13.sp, color = dim())
+                PermRow("Diğer uygulamaların üstünde gösterme", overlayOk) {
+                    open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true)
+                }
+                PermRow("Kullanım erişimi (hangi program açık)", usageOk) {
+                    open(Settings.ACTION_USAGE_ACCESS_SETTINGS, false)
+                }
+                Text("Hangi programda görünsün?", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                val shown = if (showAll) apps else apps.filter { BubbleSettings.isRisale(it.first) || it.second in pkgs }
+                if (shown.isEmpty()) Text("Risale programı bulunamadı; aşağıdan tüm programları göster.", fontSize = 13.sp, color = dim())
+                shown.forEach { (label, pkg) ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()
+                        .clickable { pkgs = if (pkg in pkgs) pkgs - pkg else pkgs + pkg }) {
+                        Checkbox(checked = pkg in pkgs, onCheckedChange = { v -> pkgs = if (v) pkgs + pkg else pkgs - pkg })
+                        Text(label)
+                    }
+                }
+                if (!showAll) TextButton(onClick = { showAll = true }) { Text("Tüm programları göster") }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                BubbleSettings.save(ctx, on, pkgs)
+                BubbleService.apply(ctx)
+                onDismiss()
+            }) { Text("Kaydet") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } },
+    )
+}
+
+@Composable
+private fun PermRow(label: String, ok: Boolean, onGrant: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text((if (ok) "✅ " else "⚠️ ") + label, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        if (!ok) TextButton(onClick = onGrant) { Text("İzin ver") }
     }
 }
 

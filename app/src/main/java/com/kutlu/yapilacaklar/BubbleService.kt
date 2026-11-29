@@ -6,6 +6,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.app.AppOpsManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -17,6 +20,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
+import android.os.Process
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -53,12 +58,46 @@ class BubbleService : Service() {
         }
 
         fun stop(ctx: Context) = ctx.stopService(Intent(ctx, BubbleService::class.java))
+
+        /** Ayarlar açık ve izinler tamamsa başlatır, değilse durdurur. */
+        fun apply(ctx: Context) {
+            if (BubbleSettings.ready(ctx)) start(ctx) else stop(ctx)
+        }
     }
 
     private lateinit var wm: WindowManager
     private var bubble: View? = null
     private var panel: View? = null
     private val ui = Handler(Looper.getMainLooper())
+    private val panelUi = Handler(Looper.getMainLooper())
+    private var lastFg: String? = null
+
+    /** Önde hangi program varsa ona göre balonu gösterir/gizler. */
+    private val tick = object : Runnable {
+        override fun run() {
+            if (getSystemService(PowerManager::class.java).isInteractive) {
+                currentApp()?.let { lastFg = it }
+                val show = lastFg != null && lastFg in BubbleSettings.pkgs(this@BubbleService)
+                bubble?.visibility = if (show) View.VISIBLE else View.GONE
+                if (!show) closePanel()
+            }
+            ui.postDelayed(this, 1500)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun currentApp(): String? {
+        val usm = getSystemService(UsageStatsManager::class.java) ?: return null
+        val now = System.currentTimeMillis()
+        val ev = usm.queryEvents(now - if (lastFg == null) 3_600_000L else 10_000L, now) ?: return null
+        val e = UsageEvents.Event()
+        var last: String? = null
+        while (ev.hasNextEvent()) {
+            ev.getNextEvent(e)
+            if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) last = e.packageName
+        }
+        return last
+    }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private val prefs by lazy { getSharedPreferences("lugat", Context.MODE_PRIVATE) }
@@ -68,13 +107,14 @@ class BubbleService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
         startInForeground()
-        if (bubble == null) showBubble()
+        if (bubble == null) { showBubble(); ui.post(tick) }
         running = true
         return START_STICKY
     }
 
     override fun onDestroy() {
         running = false
+        ui.removeCallbacksAndMessages(null)
         closePanel()
         bubble?.let { runCatching { wm.removeView(it) } }
         bubble = null
@@ -92,8 +132,8 @@ class BubbleService : Service() {
         )
         val n: Notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("📚 Lügat balonu açık")
-            .setContentText("Kelimeyi kopyala, balona dokun.")
+            .setContentTitle("📚 Lügat balonu hazır")
+            .setContentText("Seçtiğin okuma programında görünür. Kelimeyi kopyala, balona dokun.")
             .setOngoing(true)
             .addAction(0, "Kapat", stop)
             .build()
@@ -113,6 +153,7 @@ class BubbleService : Service() {
             gravity = Gravity.CENTER
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xE61F4E79.toInt()) }
             elevation = dp(6).toFloat()
+            visibility = View.GONE
         }
         val lp = WindowManager.LayoutParams(
             size, size,
@@ -156,7 +197,7 @@ class BubbleService : Service() {
     }
 
     private fun closePanel() {
-        ui.removeCallbacksAndMessages(null)
+        panelUi.removeCallbacksAndMessages(null)
         panel?.let { runCatching { wm.removeView(it) } }
         panel = null
     }
@@ -226,7 +267,7 @@ class BubbleService : Service() {
         Lugat.find(this, word)?.let { c ->
             body.text = "Zaten kartında: ${c.meaning}"
             buttons.addView(button("Tamam") { closePanel() })
-            ui.postDelayed({ closePanel() }, 4000)
+            panelUi.postDelayed({ closePanel() }, 4000)
             return
         }
         val meaning = Lugat.lookup(this, word)
@@ -236,7 +277,7 @@ class BubbleService : Service() {
             body.text = "✓ Eklendi — $meaning"
             buttons.addView(button("Geri al") { Lugat.removeCard(this, card.id); closePanel() })
             buttons.addView(button("Tamam") { closePanel() })
-            ui.postDelayed({ closePanel() }, 4000)
+            panelUi.postDelayed({ closePanel() }, 4000)
             return
         }
         // Lügatta yok: anlamı yaz ya da asistana sor
@@ -254,7 +295,7 @@ class BubbleService : Service() {
             body.text = "Asistana soruluyor…"
             Thread {
                 val r = runCatching { Lugat.askAssistant(applicationContext, word, "") }
-                ui.post {
+                panelUi.post {
                     r.onSuccess { input.setText(it); body.text = "Asistanın cevabı — düzeltebilirsin." }
                         .onFailure { body.text = it.message ?: "Asistana ulaşılamadı." }
                 }
@@ -262,5 +303,46 @@ class BubbleService : Service() {
         })
         buttons.addView(button("Ekle") { add() })
         buttons.addView(button("Kapat") { closePanel() })
+    }
+}
+
+/** Balon ayarları: açık mı, hangi okuma programlarında görünsün, izinler. */
+object BubbleSettings {
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("lugat", Context.MODE_PRIVATE)
+
+    fun on(ctx: Context) = prefs(ctx).getBoolean("bubble_on", false)
+    fun pkgs(ctx: Context): Set<String> = prefs(ctx).getStringSet("bubble_pkgs", emptySet()) ?: emptySet()
+
+    fun save(ctx: Context, on: Boolean, pkgs: Set<String>) {
+        prefs(ctx).edit().putBoolean("bubble_on", on).putStringSet("bubble_pkgs", HashSet(pkgs)).apply()
+    }
+
+    fun canOverlay(ctx: Context) = Settings.canDrawOverlays(ctx)
+
+    @Suppress("DEPRECATION")
+    fun canUsage(ctx: Context): Boolean {
+        val ops = ctx.getSystemService(AppOpsManager::class.java)
+        val mode = if (Build.VERSION.SDK_INT >= 29)
+            ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
+        else ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
+        return mode == AppOpsManager.MODE_ALLOWED
+    }
+
+    fun ready(ctx: Context) = on(ctx) && pkgs(ctx).isNotEmpty() && canOverlay(ctx) && canUsage(ctx)
+
+    /** Telefondaki uygulamalar (ad, paket); Risale/Nur geçenler başta. */
+    fun apps(ctx: Context): List<Pair<String, String>> {
+        val pm = ctx.packageManager
+        val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return pm.queryIntentActivities(i, 0)
+            .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }
+            .filter { it.second != ctx.packageName }
+            .distinctBy { it.second }
+            .sortedWith(compareBy<Pair<String, String>>({ !isRisale(it.first) }, { it.first.lowercase() }))
+    }
+
+    fun isRisale(label: String): Boolean {
+        val l = label.lowercase()
+        return "risale" in l || "nur" in l || "söz" in l || "lem'a" in l || "mektubat" in l
     }
 }

@@ -33,5 +33,6 @@ class BootReceiver : BroadcastReceiver() {
         Reminders.rescheduleAll(ctx)
         Brief.schedule(ctx)
         LugatReminder.schedule(ctx)
+        if (BubbleSettings.ready(ctx)) runCatching { BubbleService.start(ctx) }
     }
 }
