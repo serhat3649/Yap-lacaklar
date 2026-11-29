@@ -32,5 +32,6 @@ class BootReceiver : BroadcastReceiver() {
         Reminders.ensureChannel(ctx)
         Reminders.rescheduleAll(ctx)
         Brief.schedule(ctx)
+        LugatReminder.schedule(ctx)
     }
 }

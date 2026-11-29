@@ -1,5 +1,6 @@
 package com.kutlu.yapilacaklar
 
+import android.app.TimePickerDialog
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -39,11 +40,13 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +83,7 @@ private fun dim() = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
 @Composable
 fun BookTabs() {
     var sub by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(LugatNav.open) { if (LugatNav.open) { sub = 1; LugatNav.open = false } }
     Column(Modifier.fillMaxSize()) {
         TabRow(selectedTabIndex = sub, containerColor = MaterialTheme.colorScheme.background) {
             Tab(selected = sub == 0, onClick = { sub = 0 }, text = { Text("📖 Kitaplar") })
@@ -97,6 +101,9 @@ fun LugatScreen() {
     val ctx = LocalContext.current
     var cards by remember { mutableStateOf(Lugat.load(ctx)) }
     var mode by rememberSaveable { mutableIntStateOf(0) }
+    var remOn by remember { mutableStateOf(LugatReminder.enabled(ctx)) }
+    var slots by remember { mutableStateOf(LugatReminder.slots(ctx)) }
+    var showRem by remember { mutableStateOf(false) }
 
     fun upsert(list: List<WordCard>) {
         val m = cards.associateBy { it.id }.toMutableMap()
@@ -120,6 +127,12 @@ fun LugatScreen() {
                 FilterChip(selected = mode == i, onClick = { mode = i }, label = { Text(s) })
             }
         }
+        Text(
+            if (remOn && slots.any { it.on }) "🔔 Hatırlatma: " + slots.filter { it.on }.joinToString(" · ") { LugatReminder.hhmm(it.minute) }
+            else "🔕 Hatırlatma kapalı",
+            fontSize = 13.sp, color = dim(),
+            modifier = Modifier.fillMaxWidth().clickable { showRem = true }.padding(horizontal = 18.dp, vertical = 4.dp),
+        )
         Box(Modifier.weight(1f)) {
             when (mode) {
                 0 -> ReviewPane(cards, onRate = { upsert(listOf(it)) }, onGoPage = { mode = 1 })
@@ -128,6 +141,51 @@ fun LugatScreen() {
             }
         }
     }
+    if (showRem) {
+        ReminderDialog(remOn, slots, onDismiss = { showRem = false }) { o, s ->
+            remOn = o; slots = s
+            LugatReminder.save(ctx, o, s)
+            showRem = false
+        }
+    }
+}
+
+@Composable
+private fun ReminderDialog(
+    on: Boolean,
+    slots: List<LugatReminder.Slot>,
+    onDismiss: () -> Unit,
+    onSave: (Boolean, List<LugatReminder.Slot>) -> Unit,
+) {
+    val ctx = LocalContext.current
+    var o by remember { mutableStateOf(on) }
+    var s by remember { mutableStateOf(slots) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Lügat hatırlatması") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Hatırlat", modifier = Modifier.weight(1f))
+                    Switch(checked = o, onCheckedChange = { o = it })
+                }
+                Text("Sırası gelen kart varsa bu saatlerde bildirim gelir.", fontSize = 13.sp, color = dim())
+                s.forEachIndexed { i, sl ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = sl.on, enabled = o,
+                            onCheckedChange = { v -> s = s.toMutableList().also { it[i] = sl.copy(on = v) } })
+                        TextButton(enabled = o && sl.on, onClick = {
+                            TimePickerDialog(ctx, { _, h, m ->
+                                s = s.toMutableList().also { it[i] = sl.copy(minute = h * 60 + m) }
+                            }, sl.minute / 60, sl.minute % 60, true).show()
+                        }) { Text(LugatReminder.hhmm(sl.minute), fontSize = 20.sp) }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(o, s) }) { Text("Kaydet") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } },
+    )
 }
 
 // =====================================================================
@@ -181,8 +239,8 @@ private fun ReviewPane(cards: List<WordCard>, onRate: (WordCard) -> Unit, onGoPa
             if (shown) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RateButton("Bilmedim", "yine sor", L_RED, Modifier.weight(1f)) { onRate(Lugat.rate(cur, 0)) }
-                    RateButton("Zor", "${Lugat.INTERVALS[Lugat.hardBox(cur)]} gün", L_GOLD, Modifier.weight(1f)) { onRate(Lugat.rate(cur, 1)) }
-                    RateButton("Bildim", "${Lugat.INTERVALS[Lugat.nextBox(cur)]} gün", L_GREEN, Modifier.weight(1f)) { onRate(Lugat.rate(cur, 2)) }
+                    RateButton("Zor", Lugat.label(Lugat.hardBox(cur)), L_GOLD, Modifier.weight(1f)) { onRate(Lugat.rate(cur, 1)) }
+                    RateButton("Bildim", Lugat.label(Lugat.nextBox(cur)), L_GREEN, Modifier.weight(1f)) { onRate(Lugat.rate(cur, 2)) }
                 }
             }
         }
@@ -222,7 +280,6 @@ private fun RateButton(title: String, sub: String, color: Color, modifier: Modif
 
 @Composable
 private fun BoxChart(cards: List<WordCard>) {
-    val labels = listOf("yeni", "1g", "3g", "1h", "15g", "1a", "2a")
     val n = Lugat.INTERVALS.indices.map { i -> cards.count { it.box == i } }
     val mx = maxOf(1, n.maxOrNull() ?: 1)
     Column {
@@ -236,11 +293,11 @@ private fun BoxChart(cards: List<WordCard>) {
                         Modifier.width(20.dp).height(maxOf(50f * v / mx, 3f).dp)
                             .background(if (v > 0) L_GOLD else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(4.dp))
                     )
-                    Text(labels[i], fontSize = 10.sp, color = dim())
+                    Text(Lugat.LABELS[i], fontSize = 10.sp, color = dim())
                 }
             }
         }
-        Text("Bildikçe kart sağa geçer, tekrar aralığı uzar. Kutu 4'ten sonrası oturmuş sayılır.",
+        Text("Bildikçe kart sağa geçer, tekrar aralığı uzar. Yeni kelime aynı gün bir kez daha sorulur.",
             fontSize = 12.sp, color = dim())
     }
 }

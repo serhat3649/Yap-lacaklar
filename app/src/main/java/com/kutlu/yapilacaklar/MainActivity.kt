@@ -74,6 +74,8 @@ class MainActivity : FragmentActivity() {
         if (i.hasExtra(Brief.EXTRA_TAB)) tab = i.getIntExtra(Brief.EXTRA_TAB, 0)
         i.getStringExtra(Brief.EXTRA_PROMPT)?.let { autoPrompt = it }
         i.removeExtra(Brief.EXTRA_PROMPT)
+        if (i.getBooleanExtra(LugatReminder.EXTRA_OPEN, false)) LugatNav.open = true
+        i.removeExtra(LugatReminder.EXTRA_OPEN)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -97,6 +99,7 @@ class MainActivity : FragmentActivity() {
         locked = savedInstanceState == null && AppLock.active(this)
         if (savedInstanceState == null) readIntent(intent) else tab = savedInstanceState.getInt("tab", 0)
         Brief.schedule(this)
+        LugatReminder.schedule(this)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !Reminders.canNotify(this)) {
             askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)

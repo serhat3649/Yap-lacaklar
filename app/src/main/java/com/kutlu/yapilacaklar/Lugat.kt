@@ -40,8 +40,11 @@ data class WordCard(
 }
 
 object Lugat {
-    /** Kutulara göre tekrar aralığı (gün). */
-    val INTERVALS = intArrayOf(0, 1, 3, 7, 15, 30, 60)
+    /** Kutulara göre tekrar aralığı (gün). Kutu 1 aynı gün, 4 saat sonra sorulur. */
+    val INTERVALS = intArrayOf(0, 0, 1, 3, 7, 15, 30, 60)
+    val LABELS = listOf("yeni", "4 sa", "1 g", "3 g", "1 hf", "15 g", "1 ay", "2 ay")
+    const val LEARNED_BOX = 5
+    private const val SAME_DAY_MS = 4 * 3_600_000L
     private const val PREFS = "lugat"
     private val TR: Locale = Locale.forLanguageTag("tr-TR")
 
@@ -84,14 +87,21 @@ object Lugat {
     /** 0 = bilmedim (hemen tekrar), 1 = zor (aynı aralık), 2 = bildim (bir sonraki aralık). */
     fun rate(c: WordCard, grade: Int): WordCard = when (grade) {
         0 -> c.copy(box = 0, due = System.currentTimeMillis())
-        1 -> hardBox(c).let { b -> c.copy(box = b, due = startOfToday() + INTERVALS[b] * DAY) }
-        else -> nextBox(c).let { b -> c.copy(box = b, due = startOfToday() + INTERVALS[b] * DAY) }
+        1 -> hardBox(c).let { b -> c.copy(box = b, due = dueFor(b)) }
+        else -> nextBox(c).let { b -> c.copy(box = b, due = dueFor(b)) }
     }
+
+    private fun dueFor(box: Int): Long =
+        if (box == 1) System.currentTimeMillis() + SAME_DAY_MS else startOfToday() + INTERVALS[box] * DAY
+
+    fun label(box: Int): String = if (box == 1) "4 saat" else "${INTERVALS[box]} gün"
 
     fun whenText(due: Long): String {
         val d = ((due - startOfToday()) / DAY).toInt()
         return when {
-            d <= 0 -> "bugün"
+            d <= 0 && due > System.currentTimeMillis() -> "bugün " + LugatReminder.hhmm(
+                Calendar.getInstance().apply { timeInMillis = due }.let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) })
+            d <= 0 -> "şimdi"
             d == 1 -> "yarın"
             else -> "$d gün sonra"
         }
