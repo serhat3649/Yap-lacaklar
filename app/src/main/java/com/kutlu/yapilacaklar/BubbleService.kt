@@ -387,7 +387,7 @@ class BubbleService : Service() {
         val added = HashMap<String, String>() // norm → kart id (bu panelde eklenenler)
         val book = Lugat.currentBook(this)
         val ssb = SpannableStringBuilder()
-        val text = TextView(this).apply {
+        val pageView = TextView(this).apply {
             textSize = 18f; setTextColor(fg); typeface = Typeface.SERIF
             setLineSpacing(dp(4).toFloat(), 1f)
             movementMethod = LinkMovementMethod.getInstance()
@@ -416,7 +416,7 @@ class BubbleService : Service() {
             added[n]?.let { id ->
                 Lugat.removeCard(this, id); added.remove(n); known.remove(n)
                 ssb.getSpans(start, end, BackgroundColorSpan::class.java).forEach { ssb.removeSpan(it) }
-                text.text = ssb
+                pageView.text = ssb
                 status.text = "↩ $w geri alındı"
                 return
             }
@@ -429,7 +429,7 @@ class BubbleService : Service() {
                 Lugat.addCard(this, c)
                 added[n] = c.id; known.add(n)
                 ssb.setSpan(BackgroundColorSpan(bg), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                text.text = ssb
+                pageView.text = ssb
                 status.text = "✓ $w: $meaning   (geri almak için tekrar dokun)"
                 resetActions()
             }
@@ -478,7 +478,7 @@ class BubbleService : Service() {
                 }, s, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        text.text = ssb
+        pageView.text = ssb
 
         val box = LinearLayout(this)
         box.addView(TextView(this).apply {
@@ -486,7 +486,7 @@ class BubbleService : Service() {
             textSize = 12f; setTextColor(sub)
         })
         box.addView(ScrollView(this).apply {
-            addView(text)
+            addView(pageView)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.45f).toInt())
         })
         box.addView(status)
