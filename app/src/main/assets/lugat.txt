@@ -1,214 +1,567 @@
+âb-ı hayat|hayat suyu
+abâ|kaba kumaştan üstlük, cübbe
+âbâd|bayındır, mamur
+âbâdî|ebedî, sonsuz
 abd|kul
+abdal|derviş, dünyadan el etek çekmiş
+abdest|namaz için yapılan temizlik
 abdiyet|kulluk
+abdiyet-i külliye|tam ve kapsamlı kulluk
+abdülaziz|Aziz olan Allah'ın kulu
+abdüssamed|Samed olan Allah'ın kulu
 abes|boş, anlamsız, faydasız
+abes-i mutlak|tamamen anlamsız
+âbid|ibadet eden
+âbide|anıt
+abus|asık suratlı
 acaib|tuhaf, şaşılacak şeyler
 acele|çabukluk
+aceleten|aceleyle
 acib|şaşılacak, tuhaf
 âcil|çabuk, peşin
+âcilen|hemen, ivedilikle
 âciz|güçsüz, beceriksiz
+âcizane|acizce, alçakgönüllülükle
+âcize|zayıf, güçsüz (dişil)
 âciziyet|güçsüzlük hâli
 acz|güçsüzlük, âcizlik
+acz-i mutlak|tam güçsüzlük
+âdâb|edepler, usuller
+âdab-ı muaşeret|görgü kuralları
 adalet|hak ve hukuka uygunluk, doğruluk
+âdât|âdetler
+adavet|düşmanlık
+addetmek|saymak
 adem|yokluk, hiçlik
+adem-i itimad|güvensizlik
+adem-i kabul|kabul etmeme
+adem-i mutlak|tam yokluk
 âdemî|yokluğa ait
+âdemiyet|insanlık
+âdemoğlu|insan
+adesât|mercekler
 âdet|alışkanlık
+adid|sayısız, pek çok
 âdil|adaletli
 adl|adalet, doğruluk
+adl-i İlahî|Allah'ın adaleti
+adn|Adn cenneti
+advâr|devirler, dönemler
 âfak|ufuklar; dış âlem
 âfâkî|dış âleme ait
+afet|belâ, felaket
+âfitab|güneş
 âfiyet|sağlık, esenlik
 afv|affetme
+afüvv|çok affeden
+ahar|başka
 ahbab|dostlar
+ahbar|haberler
 ahd|söz, antlaşma
+ahd-i atîk|Tevrat
+ahd-i cedid|İncil
 ahfad|torunlar
+âhir|son
 ahiret|ölümden sonraki ebedî hayat
+âhirzaman|dünyanın son dönemi
 ahkâm|hükümler
+ahkâm-ı şer'iye|dinî hükümler
 ahlâk|huylar, karakter, ahlak
+ahlâk-ı hasene|güzel ahlak
+ahlâk-ı rezile|kötü ahlak
+ahlâkî|ahlaka ait
+ahmak|akılsız
 ahsen|en güzel
+ahsen-i takvim|en güzel yaratılış
 ahvâl|hâller, durumlar
+ahval-i âlem|dünya hâlleri
 ahz|alma, tutma
+ahz u atâ|alışveriş
 ahz-ı sâr|intikam alma
+ahçe|karşılıksız
 aid|ilgili, ait
+akabinde|hemen sonra
+akaid|inanç esasları
+akaid-i imaniye|iman esasları
+akâlim|iklimler
+akarib|akrabalar
+akdes|en kutsal
 akibet|son, sonuç
+akibetü'l-umur|işlerin sonu
 akîde|inanç
 âkil|akıllı
+akil-i baliğ|akıllı ve ergin
+akim|sonuçsuz, kısır
 akis|yankı, yansıma
 akl|akıl
 akl-ı selim|sağlıklı akıl
 aklî|akla ait
+akr|kısırlık
 akrep|saatin kısa kolu; akrep
 aks|yansıma, tersi
+aks-i sada|yankı
+aksâ|en uzak
 aksam|kısımlar, parçalar
+aktâr|bölgeler, çevreler
+akvâ|en kuvvetli
+akvâl|sözler
 akvam|kavimler, milletler
+akvâs|yaylar
+akvât|gıdalar, yiyecekler
 akıbet|son
+âkıl|akıllı
+akıl-dâne|akıllı
+akıncı|öncü
+âl|aile, soy
+alâ|üzerine
+alâ külli hâl|her hâlde
 alâim|işaretler, alametler
+alâim-i semâviye|gökkuşağı
 alâka|ilgi, bağ
 alâkadar|ilgili
 alâkadarane|ilgi göstererek
+alâmet|işaret
+alâmet-i kıyamet|kıyamet işareti
+alâyiş|gösteriş
 âlem|dünya, kâinat; topluluk
+âlem-i ahiret|ahiret âlemi
+âlem-i bekâ|ebedî âlem
 âlem-i berzah|kabir âlemi
+âlem-i emir|Allah'ın emirleriyle idare edilen manevi âlem
+âlem-i ervah|ruhlar âlemi
 âlem-i gayb|görünmeyen âlem
+âlem-i hayvanî|hayvanlar âlemi
 âlem-i İslâm|İslam dünyası
+âlem-i kebir|büyük âlem, kâinat
+âlem-i melekût|eşyanın iç yüzü âlemi
+âlem-i misal|ruhlar ile cisimler arasındaki âlem
+âlem-i mülk|görünen maddi âlem
+âlem-i sağir|küçük âlem, insan
+âlem-i şahadet|görünen âlem
 âlem-i şehadet|görünen âlem
 âleme|dünyaya
+âlemin|âlemler
+âlemiyan|dünyadakiler
 âlemşümul|bütün dünyayı kaplayan
+alenen|açıkça
+alenî|açık
+âlet|araç
 âlî|yüce
+âlicenap|yüce gönüllü
+alîl|hasta
 alîm|her şeyi bilen (Allah)
+âlim-i mutlak|her şeyi bilen
+âlimane|bilgince
 âliye|yüce, yüksek
+âliyy|yüce
+allâm|çok bilen
+allâmü'l-guyub|gaybleri bilen Allah
+âma|kör
 âmâl|emeller, istekler
 amel|iş, yapılan iş; ibadet
+amel-i salih|iyi iş, sevaplı amel
 amele|işçiler
+amelî|uygulamaya ait
 amîk|derin
 amîm|genel
 âmir|emreden
+âmiyane|halk ağzıyla
+âmm|genel
 ammâ|ama
+amme|genel, halk
+an-karib|yakında
+anane|gelenek
 anasır|unsurlar, elementler
+anasır-ı erbaa|dört unsur
+anbean|an be an, her an
 ancak|yalnız, sadece
 âni|ansızın olan
+ankâ|Zümrüdüanka kuşu; olmayan şey
+anlatmak|beyan etmek
 anlayış|kavrayış
+anlaşılmak|fehmedilmek
 antika|eski ve değerli
+ârâ|görüşler
+arab|Arap
+arabî|Arapça
+arazî|arızî, geçici
+ârif|Allah'ı tanıyan
+ârifane|bilgece
+âriz|sonradan olan, geçici
+arsa|meydan, alan
+arsa-i haşir|haşir meydanı
 arz|yeryüzü; sunma, takdim
+arz-ı hal|dilekçe
+arziyat|dünyaya ait şeyler
 arzu|istek
 arş|Allah'ın hükmünün ve yüceliğinin tecelli ettiği en yüksek makam
+arş-ı a'zam|büyük Arş
+arşî|Arş'a ait
 asâ|baston, değnek
 asâ-yı Mûsâ|Hz. Musa'nın asası
 asabî|sinirli
 asabiyet|sinirlilik; aşırı taraftarlık
+asabiyet-i milliye|ırkçılık
+asâkir|askerler
+asâlet|soyluluk
 âsâr|eserler, izler
+âsâr-ı kudret|kudret eserleri
+âsâr-ı rahmet|rahmet eserleri
+asfiya|seçkin veliler
 âsi|isyan eden
 asîl|soylu
+asîr|zor
+asker|er
+askerî|askerlikle ilgili
+asl|kök
+aslâ|hiçbir zaman
+aslî|asıl
 asr|çağ
+asr-ı hazır|şimdiki çağ
 asr-ı saadet|Peygamberimizin yaşadığı mutlu çağ
+asrî|modern, çağdaş
+asriler|modernler
 âsuman|gök, gökyüzü
 asır|yüzyıl, çağ
+atâ|bağış, ihsan
 atâlet|işsizlik, tembellik
 âtî|gelecek
 atiyye|bağış
 atıf|yöneltme, bağlama
+âtıl|işsiz
+avâlim|âlemler
 avam|halk, sıradan insanlar
+avâm-ı nâs|halk
+avâmil|etkenler
+avâre|işsiz, boş gezen
+avarız|ârızalar, engeller
+avât|ölüler
 avdet|dönüş
 avn|yardım
+avn-i İlahî|Allah'ın yardımı
 ayan|açık; ileri gelenler
+ayan beyan|apaçık
 âyât|ayetler
 ayet|Kur'an cümlesi; delil, işaret
 ayn|göz; kaynak; aynı, kendisi
+ayn-ül yakin|görerek kesin bilme
+ayn-ı hakikat|gerçeğin ta kendisi
+ayn-ı hikmet|hikmetin kendisi
+ayn-ı rahmet|rahmetin kendisi
 aynen|olduğu gibi
 ayniyet|aynılık
+ayniyle|aynen
+aynı|aynı
 âzâ|organlar; üyeler
 azab|eziyet, ceza
+azad|hür, serbest
 azamet|büyüklük, yücelik
+azamet-i İlahiye|Allah'ın büyüklüğü
+azametli|heybetli
 azamî|en büyük
+âzâr|eziyet
 azîm|çok büyük
+azîme|büyük (dişil)
+azîmet|gidiş; dinin asıl hükmü
+azimkâr|kararlı
 aziz|izzetli, çok değerli, sevgili
+azl|görevden alma
+azm|kararlılık
+âzûrde|incinmiş
+ağâ|ağa
+ağlebî|çoğunlukla
 ağraz|garazlar, kötü niyetler
+ağyâr|yabancılar, başkaları
+aşair|aşiretler
+aşere|on
 aşikâr|açık, belli
+aşikâre|açıkça
 aşk|aşırı sevgi
+aşk-ı İlahî|Allah aşkı
+aşr|on
+âşub|karışıklık
 âşık|seven
 bâb|kapı; bölüm
+bâb-ı âlî|yüce kapı (hükümet)
 bâb-ı rahmet|rahmet kapısı
+babullah|Allah'ın kapısı
+bâde|şarap; sonra
+badî|sebep
+bahâ|değer
+bahadır|yiğit
+bahâne|bahane
+baharat|baharlar
+bâhir|açık, parlak
+bahis|konu
 bahr|deniz
+bahr-i muhit|okyanus
 bahs|konu, söz etme
 bâhusus|özellikle
 bahçe|bahçe
+bahşetmek|bağışlamak
+bahşiş|bağış
 bais|sebep olan
 bais olmak|sebep olmak
 bâki|kalıcı, sonsuz
 bâki kalmak|kalıcı olmak
+bâki-i bizzat|zatıyla kalıcı (Allah)
 bâkiye|kalıcı, devamlı
+bakkal|bakkal
+balâ|yukarı
+bâligan|ulaşarak, olgun olarak
+bâliğ|ergin
+bâr|yük
+bârân|yağmur
+bârek|mübarek
+bârgâh|yüce makam
+bâri|yaratan
+bârid|soğuk
+bârik|parlak
+barika|parlayan şey; ışık
+bârikalı|parlak
+basar|görme
+basîr|her şeyi gören
+basiret|kalp gözü, sezgi
+basît|basit, yalın
+basmak|tabetmek
+bâtinî|içe ait
+batn|karın, iç
+batt|yavaş
 bâtıl|boş, asılsız, gerçek dışı
 batın|iç, gizli taraf
 bâtın-ı Kur'an|Kur'an'ın iç manaları
+bâtıniye|dinin iç yorumunu esas alan sapık fırka
+bayağı|sıradan
+bazen|ara sıra
+bağteten|ansızın
+bed|kötü
 bedahet|apaçıklık
+bedbaht|bahtsız
+bedbin|kötümser
 bedel|karşılık
 beden|vücut
 bedevî|göçebe
 bedî|eşsiz güzel, benzersiz
+bedî-ül cemal|eşsiz güzellikte
+bedia|eşsiz güzel (dişil)
 bedihî|apaçık, kendiliğinden belli
+bedihiyat|apaçık gerçekler
+bedî'üssemavat|gökleri eşsiz yaratan
+bediüzzaman|zamanın eşsizi
 beka|kalıcılık, sonsuzluk
+bekâ-yı ebedî|sonsuz kalıcılık
 beka-yı ruh|ruhun ölümsüzlüğü
+bekâret|bakirelik
 belâ|musibet
 belâgat|sözü yerinde ve etkili söyleme
+belâgat-ı Kur'aniye|Kur'an'ın belagati
+belâhet|aptallık
+belde|şehir
+beliyye|belâ
 beliğ|etkili ve yerinde söz
 belki|bilakis, aksine (Risale'de çoğu yerde)
+belki de|belki
+bende|kul
+bendegân|kullar
+benî|oğulları
+beni âdem|insanoğlu
 beraber|birlikte
 beraet|aklanma
+berahin|bürhanlar, deliller
+berat|belge; kurtuluş
+berekât|bereketler
 bereket|bolluk
 berk|şimşek
+berrak|duru
 berzah|ölümle kıyamet arasındaki âlem; iki şey arasındaki engel
+berzahî|berzaha ait
 beyan|açıklama, bildirme
+beyhude|boşuna
 beyne|arasında
+beyne'n-nâs|insanlar arasında
+beytullah|Kâbe
+bezl|cömertçe verme
 bezm|meclis
+beşaret|müjde
 beşer|insan
+beşer-i cedid|yeni insan
 beşerî|insana ait
 beşeriyet|insanlık
 bî|-sız, -siz
 bid'a|dinde sonradan çıkan şey
+bid'akâr|bid'atçi
 bid'at|dine sonradan sokulan şey
+bidayet|başlangıç
+bihakkın|hakkıyla
+bihuzur|rahatsız
 bilâ|-sız
+bilâ-fasıl|aralıksız
+bilâ-istisna|istisnasız
+bilâ-kayd ü şart|kayıtsız şartsız
+bilâ-perva|çekinmeden
+bilâ-tereddüt|tereddütsüz
 bilâkis|tersine
+bilcümle|bütün
+bilerek|kasten
 bilfarz|farz edelim ki
 bilfiil|fiilen
+bilhakika|gerçekten
 bilhassa|özellikle
 bilistidlal|delil getirerek
+bilistihsan|beğenerek
+bilittifak|birlikte, oybirliğiyle
+billâh|Allah'a yemin olsun
 bilmecburiye|zorunlu olarak
+bilmüşahede|görerek
 bina|yapı; dayanma
 binaen|-den dolayı
 binaenaleyh|bundan dolayı
+binlerce|elfler
 bîpayan|sonsuz
+birbiri|birbiri
 birr|iyilik
 bi'set|peygamber olarak gönderilme
+bizzarure|zorunlu olarak
 bizzat|kendisi
 bîçare|çaresiz
+bîşümar|sayısız
 bu'd|uzaklık
+buhar|buhar
 buhran|bunalım
 burhan|kesin delil
+buğz|kin, nefret
 bühtan|iftira
+bürc|burç
 bürhan|kesin delil, ispat
+bürhan-ı kat'î|kesin delil
+bürhan-ı tevhid|tevhid delili
+bürhanî|delile dayanan
 büruc|burçlar
+bürudet|soğukluk
+bürûz|ortaya çıkma
 bütün|tamamı
+büzürg|büyük
+câ|yer
+câbecâ|yer yer
+câbir|zorlayan; kırığı saran
+cadde|yol
 cahil|bilgisiz
+câ'il|yapan, yaratan
+câiz|dine uygun, olabilir
+câlib|çeken
+câlib-i dikkat|dikkat çekici
 cami|toplayan, kapsayan
+câmid|cansız, katı
+câmidat|cansızlar
 câmiiyet|kapsamlılık
+câmiü'l-ezdad|zıtları toplayan
+can|ruh, hayat
+cânân|sevgili
+canavar|yırtıcı hayvan
+cânî|suçlu
+cânib|taraf
+câri|akan, geçerli
+câriye|cariye; akan
 câzibe|çekim, cazibe
+cazibedar|çekici
 cebbar|her şeyi dilediği gibi yapan (Allah)
+cebbâr-ı mutlak|dilediğini yaptıran Allah
+cebel|dağ
 cebr|zorlama
+cebr-i mutlak|tam zorlama
+cebrî|zoraki
+cedd|dede, ata
+cedel|tartışma
 cedid|yeni
 cedide|yeni (dişil)
 cefa|eziyet
 cehalet|bilgisizlik
 cehennem|ahirette ceza yeri
+celâdet|yiğitlik
 celâl|ululuk, heybet
+celâlî|celale ait
+celb|çekme
 celî|açık, belli
+celil|yüce
 cem|toplama
 cemaat|topluluk
 cemâdat|cansızlar
 cemal|güzellik
+cemâl-i İlahî|Allah'ın güzelliği
+cem'an|toplam
+cemî'|bütün
 cemîl|güzel
+cemîl-i mutlak|sonsuz güzel
 cemiyet|topluluk, toplum
+cemiyet-i beşeriye|insan toplumu
+cenâb|yüce kişi
+cenab-ı Hak|Allah
+cenân|cennetler; kalp
+cenaze|ölü
+cenge|savaş
 cennet|ahirette mükâfat yeri
+cennet-i bâkiye|ebedî cennet
+cennetü'l-me'va|barınma cenneti
+cerbeze|aldatıcı söz ustalığı
 cereyan|akım, gidiş
+ceride|gazete; tek
+cerîme|suç
 cesaret|yüreklilik
 cesed|ceset, beden
+cesur|yürekli
 cevab|cevap
+cevab-ı kat'î|kesin cevap
+cevâhir|cevherler, mücevherler
+cevâmi|camiler; kapsayıcılar
+cevân|genç
 cevaz|caizlik, izin
 cevelan|dolaşma
+cevelângâh|dolaşma yeri
 cevher|öz, değerli taş, esas
+cevher-i ferd|bölünmez parça, atom
+cevr|eziyet
 cevv|hava, atmosfer
+cevşen|zırh; Cevşenü'l-Kebir duası
 cezâ|karşılık; ceza
+ceza-yı a'mal|amellerin karşılığı
 cezb|çekme
+cezbe|kendinden geçme
+cezr|kök
+cezri|kökten
 ciddiyet|ağırbaşlılık
+cifa|cefa
 cihad|Allah yolunda çaba
+cihan|dünya
 cihet|yön, taraf
+cihet-i vahdet|birlik yönü
 cilve|görünüş, tecelli, naz
+cilve-i esma|isimlerin tecellisi
 cin|gözle görülmeyen varlık
 cinayet|suç
+cinnet|delilik
+cinnî|cine ait
 cism|cisim, beden
+cism-i latif|ince ve şeffaf cisim
 cismanî|maddî, cisme ait
+civar|yakın çevre
+cûd|cömertlik
+cûş|coşku
+cüda|ayrı
+cümle|hepsi; cümle
+cümlesi|hepsi
 cüret|cesaret, küstahlık
 cürüm|suç
 cüz|parça
+cüz'-i ihtiyarî|insanın küçük iradesi
+cüz-i lâyetecezza|bölünmez parça
 cüz'î|küçük, az, parçaya ait
 cüz'iyat|tek tek şeyler, ayrıntılar
+dâb|âdet
+dâfi'|defeden, gideren
+dahi|da, de; bile
+dâhil|iç
+dâhilî|iç
+dahl|karışma, müdahale
 daî|çağıran, davet eden
 dâim|sürekli
 daima|her zaman
@@ -216,247 +569,540 @@ dâimî|sürekli
 dair|ilgili
 daire|çevre, alan
 dâire-i esbab|sebepler dairesi
+dâiresi|dairesi
 dalalet|doğru yoldan sapma
+dalâlet-i mutlaka|tam sapıklık
 dâll|sapkın
 damar|damar
+dâmen|etek
+dâr|ev, yurt
+dar-ül hikmet|hikmet yurdu
+dâr-ı ahiret|ahiret yurdu
+dâr-ı beka|ebedî yurt
+dâr-ı dünya|dünya yurdu
+dâr-ı fena|fâni dünya
+dâr-ı hikmet|hikmet yurdu
+dâr-ı imtihan|sınav yurdu
+dâr-ı saadet|mutluluk yurdu
 darb|vurma
+darb-ı mesel|atasözü
+dâreyn|iki dünya
 davâ|iddia, dava
 dâvet|çağırma
+dâyi|dayı
 daüssıla|sıla hasreti
+dağdağa|gürültü, karışıklık
+deavat|dualar
+debdebe|gösteriş
+dedikodu|gıybet
+def'|giderme
+defa|kere
+defâin|defineler
+defter|defter
 deha|üstün zekâ
+dehr|zaman, dünya
+dehrî|dinsiz, maddeci
 dehşet|korkunçluk
 dehşetli|korkunç
+dekaik|incelikler
+delâil|deliller
 delâlet|gösterme, kılavuzluk
 delil|kanıt
+delîl-i kat'î|kesin delil
+delk|sürtme
+dem|an; kan
+demâ|kanlar
+deni|alçak
+derecât|dereceler
 derece|basamak, mertebe
 dergâh|kapı, eşik; tekke
 derk|anlama, kavrama
 derman|ilaç, güç
+derûn|iç
 derunî|iç, içten
 dessas|hilekâr
+destan|destan
+destgir|yardımcı
+devâ|ilaç
+devâir|daireler
 devam|sürme
 devir|dönem; dönme
 devlet|yönetim; talih
+devr|devir
+dîbace|önsöz
 dîdar|yüz, görme
+dihî|verici
+dikkat|özen
+dil|gönül, kalp
+dilâlet|gösterme
+dilhâh|istenen
 din|din
 dinî|dine ait
+dirâyet|anlayış, kavrayış
+dirhem|ağırlık birimi
+dirlik|huzur
+divan|meclis
 diyanet|dindarlık
 dua|yalvarma, istek
+dua-yı fiilî|fiilî dua
+duhan|duman
 dûr|uzak
 dünyevî|dünyaya ait
+dürr|inci
+dürûs|dersler
 düstur|kural, prensip
+düvel|devletler
+düşvar|zor
+ebâ|babalar
 ebed|sonu olmayan zaman
 ebedî|sonsuz
 ebedü'l-âbâd|sonsuza kadar
 ebedü'l-ebed|sonsuza dek
 ebkem|dilsiz
 ebna-yı dünya|dünyaya düşkünler
+ebrar|iyiler
+ebvab|kapılar, bölümler
+ecâib|acayip şeyler
+ecânib|yabancılar
 ecdad|atalar
 ecel|ölüm vakti
+ecel-i kaza|ölüm vakti
+ecell|en ulu
 ecir|ücret, sevap
 ecirli|sevaplı
+ecnas|cinsler
 ecnebî|yabancı
+ecrâm|cisimler
+ecram-ı semaviye|gök cisimleri
 ecza|parçalar, cüzler; ilaçlar
 eda|yerine getirme
 edeb|terbiye, ahlak
+edebî|edebiyata ait
+edebiyat|edebiyat
+edhal|daha uygun
 edille|deliller
+edille-i kat'iye|kesin deliller
 ednâ|en aşağı
+edyan|dinler
 efâl|fiiller, işler
+efdal|daha faziletli
 efendi|sahip, bey
+efendimiz|Peygamberimiz
 efkâr|fikirler
+efkâr-ı âmme|kamuoyu
+eflâk|felekler, gökler
 efrad|fertler
+efsane|masal
+efsûn|büyü
+efzûn|artan
+ehadis|hadisler
 ehadiyet|Allah'ın her şeyde birliğinin görünmesi
+ehakk|daha haklı
+ehemm|daha önemli
 ehemmiyet|önem
 ehemmiyetli|önemli
 ehl|sahip, erbab
+ehl-i bid'a|bid'atçiler
 ehl-i dalalet|doğru yoldan sapmış kimseler
 ehl-i dünya|dünyaya düşkün kimseler
 ehl-i felsefe|filozoflar
 ehl-i fen|bilim adamları
 ehl-i gaflet|gafiller
+ehl-i hak|hak yolundakiler
 ehl-i hakikat|hakikati bilenler
+ehl-i ihlâs|ihlâslılar
+ehl-i ilhad|dinsizler
 ehl-i ilim|bilginler
 ehl-i iman|inananlar
+ehl-i İslâm|Müslümanlar
 ehl-i kalb|gönül ehli
+ehl-i kitap|Yahudi ve Hristiyanlar
+ehl-i küfr|kâfirler
+ehl-i namaz|namaz kılanlar
+ehl-i nifak|münafıklar
 ehl-i siyaset|siyasetçiler
 ehl-i sünnet|sünnet yolunda olanlar
+ehl-i tarikat|tarikat ehli
+ehl-i velayet|veliler
+ehlullah|Allah dostları
+ehven|daha kolay
+ekâbir|büyükler
 ekâlim|iklimler, ülkeler
+ekall|en az
+ekalliyet|azınlık
 ekl|yeme
 ekmel|en mükemmel
 ekser|çoğu, en çok
 ekser-i mutlak|büyük çoğunluk
 ekseriya|çoğunlukla
 ekseriyet|çoğunluk
+ekseriyet-i mutlaka|büyük çoğunluk
+elân|şimdi
 elbette|kesinlikle
+elbise|giysi
 elem|acı, keder
 elfaz|lafızlar, sözler
+elhamdülillah|Allah'a hamd olsun
+elhâsıl|kısacası
 elîm|acı veren
+elsine|diller
 eltaf|lütuflar
+elvah|levhalar
 elvan|renkler
+emâkin|mekânlar
+emânât|emanetler
 emanet|geri verilmek üzere bırakılan şey
+emârât|emareler
 emare|belirti, işaret
+emel|istek
 emin|güvenilir
 emir|buyruk
+emirdağ|Afyon'da bir ilçe
+emn|güven
+emniyet|güven
 emr|buyruk; iş
 emr-i bi'l-maruf|iyiliği emretme
+emr-i İlahî|Allah'ın emri
+emr-i teklifî|yükümlülük getiren emir
+emr-i tekvinî|yaratmaya ait emir
+emrâz|hastalıklar
 emsal|benzerler
+emvâc|dalgalar
+emvâl|mallar
+emvât|ölüler
 ena|ben, benlik
+en'âm|nimetler; hayvanlar
 enâniyet|benlik, egoizm
+enbiyâ|peygamberler
+encam|son
+encümen|kurul
+endâm|boy bos
 endişe|kaygı
 ene|ben
+enfâs|nefesler
 enfüs|iç âlem
 enfüsî|insanın iç dünyasına ait
+enîn|inleme
+enmûzec|örnek
 enva|çeşitler
 enva-ı mahlukat|yaratık çeşitleri
+envâr|nurlar
+erâzil|rezil kimseler
+erbaa|dört
 erbab|sahipler, ehli
+erbâb-ı akıl|akıl sahipleri
+erbâb-ı dünya|dünya ehli
+erbâb-ı siyaset|siyasetçiler
+erhamü'r-râhimîn|merhametlilerin en merhametlisi
 erkân|rükünler, temel kısımlar; ileri gelenler
 erkân-ı iman|imanın şartları
+ervâh|ruhlar
+erzâk|rızıklar
+esâret|tutsaklık
 esas|temel
 esas-ı iman|imanın temeli
+esasat|esaslar
 esbab|sebepler
+esbab-ı zahiriye|görünüşteki sebepler
 eser|iz, yapıt
+eser-i rahmet|rahmet eseri
+esfel|en aşağı
+esfel-i safilin|aşağıların en aşağısı
+eshâb|sahipler; sahabeler
 esir|tutsak
 esma|isimler
 esmâ-i hüsnâ|Allah'ın güzel isimleri
+esmâ-i İlahiye|Allah'ın isimleri
+esmâr|meyveler
+esna|ara, sıra
 esnaf|sınıflar; esnaf
 esrar|sırlar
+esrâr-ı Kur'aniye|Kur'an'ın sırları
+esvab|elbiseler
+etba'|uyanlar
+etrâf|taraflar
 etvar|tavırlar, hâller
 etıbba|doktorlar
+evâil|ilk zamanlar
 evâmir|emirler
+evâmir-i İlahiye|Allah'ın emirleri
+evbaş|ayak takımı
+evc|doruk
 evham|vehimler, kuruntular
+evkaf|vakıflar
 evkat|vakitler
 evlâ|daha uygun
+evlâd|çocuklar
 evliya|veliler, Allah dostları
+evrad|virdler, düzenli dualar
+evrak|yapraklar; kâğıtlar
 evsaf|vasıflar, nitelikler
+evtad|kutup veliler; kazıklar
 evvel|ilk, önce
 evvelâ|önce
 evvelce|önceden
 eyyam|günler
+ezân|ezan
 ezel|başlangıcı olmayan zaman
 ezelî|başlangıcı olmayan
 ezhan|zihinler
+ezhâr|çiçekler
+ezkâr|zikirler
+ezmine|zamanlar
+ezvâc|eşler, çiftler
+ezvâk|zevkler
 eğer|şayet
+eşcar|ağaçlar
 eşedd|en şiddetli
 eşhas|şahıslar
 eşkâl|şekiller
+eşkiya|haydutlar
 eşrâf|ileri gelenler
 eşref|en şerefli
+eşref-i mahlukat|yaratılmışların en şereflisi
 eşya|şeyler, varlıklar
+fâcia|felaket
+fâcir|günahkâr
 fahiş|aşırı, ölçüsüz
 fahr|övünme
+fahr-i kâinat|kâinatın övüncü (Peygamberimiz)
+fahş|çirkin söz
 fâide|fayda
 fâik|üstün
 fâil|yapan
+fâil-i hakiki|gerçek yapıcı (Allah)
+fâil-i muhtar|dileyerek yapan (Allah)
 fakat|ama
 fakir|yoksul
 fakr|yoksulluk, muhtaçlık
+fakr-ı mutlak|tam muhtaçlık
 fâl|iyi uğur
+falaka|kırılma; şafak
 fâni|geçici, yok olacak
+fâni-i mahz|tamamen fâni
 fâniye|geçici
+fânus|kandil camı
+farazâ|farz edelim
 fark|ayrım
 farz|kesin emir; varsayma
+fârık|ayıran
+fâsid|bozuk
 fasl|bölüm
+fasl-ı ahir|son bölüm
 fâsık|günahkâr
 fasıl|bölüm
+fâtiha|başlangıç; Fatiha suresi
 fâtır|yoktan yaratan
 fazilet|erdem, üstünlük
 fazl|ihsan, lütuf; üstünlük
+fazl-ı İlahî|Allah'ın lütfu
+fazla|artık
 fecî|acıklı
 feda|uğruna verme
 fedakâr|özveri sahibi
 fedakârlık|özveri
+fehim|anlayışlı
 fehm|anlama
+fehvâ|anlam
+fekat|ama
+felâh|kurtuluş
 felâket|belâ
 felâsife|filozoflar
 felek|gök, sema; kader
 felsefe|filozofların düşünce sistemi
+felsefî|felsefeye ait
+fen|bilim
 fena|yok olma; kötü
+fenâfillâh|Allah'ta yok olma (tasavvuf)
 fenn|bilim dalı, fen
+fenn-i hikmet|felsefe ilmi
 fennî|bilimsel
 ferah|genişlik, sevinç
 ferahfeza|ferahlatıcı
+ferâset|sezgi
+ferasetli|sezgili
+ferağ|vazgeçme
 ferd|birey, tek
+ferd-i vâhid|tek kişi
 ferdiyet|teklik, birlik
 ferman|emir
+feryad|haykırış
 ferş|yaygı; yeryüzü
 fesad|bozukluk
+fesahat|düzgün ve açık konuşma
+fetret|ara dönem
 fevaid|faydalar
 fevk|üst
 fevkalâde|olağanüstü
 fevt|kaçırma, ölüm
 feyz|bolluk, bereket; manevi ilham
+feyz-i İlahî|ilahî bereket
 fezâ|uzay, boşluk
+fezâil|faziletler
+fî sebilillah|Allah yolunda
 fiil|iş, eylem
+fiil-i İlahî|Allah'ın işi
 fiilen|eylemli olarak
 fiilî|fiile ait
 fikir|düşünce
 fikir-i mücerred|soyut düşünce
 fikr|düşünce
+fikr-i hürriyet|özgürlük düşüncesi
+fikr-i milliyet|milliyetçilik düşüncesi
 fikren|düşünce olarak
+filcümle|kısmen
+filhakika|gerçekten
+filhal|hemen
 firak|ayrılık
 fiten|fitneler
 fitne|karışıklık, ayartma
+fitne-i âhirzaman|âhir zaman fitnesi
 fuad|kalp, gönül
+fukara|yoksullar
+furkan|hakla batılı ayıran; Kur'an
+futûhat|fetihler
+füc'eten|ansızın
+fühul|büyük âlimler
 fünun|fenler, bilimler
+fünûn-u cedide|yeni bilimler
+füsûn|büyü
 füyuzat|feyizler, bereketler
+füyuzat-ı Kur'aniye|Kur'an'ın feyizleri
+fıkdan|yokluk
 fıkıh|İslam hukuku
+fırak|fırkalar
 fırka|grup
+fırsat|uygun zaman
 fıtrat|yaratılış
+fıtrat-ı insaniye|insan yaratılışı
 fıtratî|yaratılıştan
 fıtrî|yaratılıştan gelen
 gabavet|anlayışsızlık
 gadab|öfke
 gaddar|zalim
 gâfil|habersiz, dalgın
+gâfilâne|gaflet içinde
+gâfiller|gafiller
 gaflet|dikkatsizlik, Allah'ı unutma hâli
+gaflet-i mutlaka|tam gaflet
+gâh|bazen
 gaib|görünmeyen, kayıp
+gâile|dert, sıkıntı
 gaiye|gaye, son amaç
+galat|yanlış
 galebe|üstün gelme
+galebe-i dalalet|sapıklığın üstünlüğü
 galib|üstün
 galiba|herhalde
+gâlibiyet|üstünlük
 gamm|gam, keder
+gamz|kaş göz işareti
+gânî|zengin, ihtiyaçsız
+ganîmet|savaş kazancı; fırsat
+garâib|tuhaf şeyler
 garaz|kötü niyet; amaç
+garb|batı
+garbî|batılı
 garib|tuhaf; gurbette olan
+garîk|boğulmuş, batmış
+garîzî|doğuştan
+garr|aldatma
+gaseyan|bulantı
+gâsıb|gasbeden
+gavr|derinlik
+gavs|yardım eden büyük veli
 gayb|duyularla bilinemeyen âlem
+gayb-ı mutlak|tamamen görünmeyen
+gaybî|gayba ait
 gaye|amaç
 gâye-i hayal|ideal
 gayet|son derece
 gayr|başka
+gayr-i ihtiyarî|istemeden
+gayr-i kabil|imkânsız
+gayr-i mahdut|sınırsız
+gayr-i meşru|haram
+gayr-i mütenahi|sonsuz
 gayr-ı meşru|dine ve hukuka aykırı
 gayret|çaba
+gayret-i diniye|din gayreti
+gayur|gayretli
+gazâ|savaş
 gazab|öfke
+gazab-ı İlahî|Allah'ın gazabı
 gazete|gazete
+gazûb|öfkeli
+gidâ|besin
 gina|zenginlik
+girdab|girdap
+giryân|ağlayan
 gizli|saklı
 gufran|bağışlama
+gûnâgûn|çeşit çeşit
 gurbet|yabancı yer
+gurûb|batma
 gurur|kibir, kendini beğenme
 gusl|boy abdesti
+gusül|boy abdesti
+güfte|söz
 güya|sanki
 gıda|besin
+gıll u gış|kin ve hile
 gınâ|zenginlik, ihtiyaçsızlık
+gınâ-yı mutlak|tam ihtiyaçsızlık
 gıybet|arkadan çekiştirme
+gıybetçi|gıybet eden
+habâset|kötülük
 habbe|tane, tohum
 habbe-i hardal|hardal tanesi
+habîb|sevgili
+habîbullah|Allah'ın sevgilisi
+habîs|kötü, pis
+hacâlet|utanç
+hâcât|ihtiyaçlar
+hacc|hac
 hâce|hoca
+hacer|taş
 hacet|ihtiyaç
+had|sınır
+hadâik|bahçeler
+hâdd|keskin
+hadîka|bahçe
 hâdim|hizmet eden
+hâdim-i Kur'an|Kur'an hizmetkârı
 hâdis|sonradan olan
+hâdis-i Kudsî|anlamı Allah'tan, sözü Peygamberden olan hadis
+hâdisât|olaylar
 hâdise|olay
 hadsiz|sınırsız
 hafî|gizli
+hafîf|hafif
+hafiyye|gizli (dişil)
 hafîz|koruyan
+hâfız|koruyan; Kur'an'ı ezberleyen
 hâfıza|bellek
+hâhiş|istek
 hak|gerçek, doğru; Allah
 hak-perest|hakka bağlı
 hakaik|hakikatler
+hakâik-i imaniye|iman hakikatleri
+hakâik-i Kur'aniye|Kur'an hakikatleri
+hakaret|aşağılama
 hakikat|gerçek, işin aslı
+hakikat-bin|hakikati gören
+hakîkat-ı Muhammediye|Muhammedî hakikat
 hakikî|gerçek
 hakîm|hikmet sahibi
+hâkim-i mutlak|tek hükümran
 hâkimiyet|egemenlik
 hakir|değersiz
 hakk-ul yakin|yaşayarak kesin bilme
+hakk-ı hayat|yaşama hakkı
+hakkaniyet|doğruluk, adalet
+hakkıyla|layıkıyla
 hâl|durum
+hâl-i hazır|şimdiki durum
+hâlâ|şimdi bile
 halâs|kurtuluş
 halâvet|tatlılık
 halef|sonra gelen
@@ -464,129 +1110,294 @@ halef-selef|sonraki ve önceki
 hâlet|hâl
 hâlet-i ruhiye|ruh hâli
 halîk|yakışır
+hâlik-ı külli şey|her şeyin yaratıcısı
 hâlis|saf, katıksız
+hâlisane|içtenlikle
 halk|yaratma; insanlar
+hallâk|çok yaratan
+hallak-ı alîm|her şeyi bilen yaratıcı
 hâlık|yaratan
 hâlık-ı kâinat|evrenin yaratıcısı
 hamakat|ahmaklık
 hamd|övme, şükür
+hamele|taşıyanlar
+hamele-i Arş|Arş'ı taşıyan melekler
+hâmi|koruyucu
 hamiyet|gayret, vatanseverlik
+hamiyet-i diniye|din gayreti
+hamiyet-i milliye|millet sevgisi
 hamiyetkârane|gayretle
 hamle|atılış
+hammal|yük taşıyan
+hamûş|susmuş
+hande|gülüş
+hâne|ev
+hânedan|soy
+hâr|diken
+harâb|yıkık
+harâbe|yıkıntı
+haram|yasak
 hararet|sıcaklık
 hareket|hareket, davranış
+hârik|yakan
 harika|olağanüstü şey
+harika-i kudret|kudret harikası
+hârikulâde|olağanüstü
+harîm|iç bölüm, kutsal alan
 hâris|hırslı
+hark|yakma
+harp|savaş
+hârr|sıcak
 has|özel
+hasâis|özellikler
+hasâret|zarar
+hasbî|karşılıksız
 hasebiyle|dolayısıyla
+hased|kıskançlık
+hasenât|iyilikler, sevaplar
+hasene|iyilik
+hâsiyet|özellik
+haslet|huy
+hasm|düşman
 hasret|özlem
 hâssa|özellik
 hassas|duyarlı
+hassasiyet|duyarlılık
+hastalık|maraz
 hâsıl|ortaya çıkan
+hâsılat|ürünler
 hâsılı|kısacası
 hatâ|yanlış
+hatâyâ|hatalar
 hâtem|mühür, son
+hatem-ül enbiya|son peygamber
+hatîb|hatip
+hatîr|önemli
+hatm|bitirme; hatim
 hatt|çizgi, yazı
+hatt-ı istiva|ekvator
 hatır|gönül, hatır
 hatıra|anı
+hâtırât|anılar
+havâdis|olaylar
+havâric|dışarıdakiler
 havas|seçkinler
 havf|korku
+havf u reca|korku ve ümit
+hâvi|içine alan
+havl|güç
+havz|havuz
+hayâ|utanma
+hayâl|hayal
+hayâlât|hayaller
 hayalî|hayale ait
 hayat|yaşam
+hayât-ı bâkiye|ebedî hayat
 hayat-ı dünyeviye|dünya hayatı
 hayat-ı ebediye|sonsuz hayat
 hayat-ı içtimaiye|toplum hayatı
+hayât-ı kalbiye|kalp hayatı
+hayât-ı maneviye|manevi hayat
+hayât-ı ruhiye|ruh hayatı
 hayat-ı şahsiye|kişisel hayat
+hayf|yazık
 hayr|iyilik, hayır
 hayret|şaşkınlık
 hayret-engiz|hayret verici
+hayret-feza|hayret verici
 hayvanat|hayvanlar
 hayvanî|hayvana ait
+hayvâniyet|hayvanlık
+hayy|diri (Allah)
+hayy-ı kayyum|diri ve her şeyi ayakta tutan
 hayır-hah|iyilik isteyen
+hayırhah|iyilik isteyen
+hazâin|hazineler
 hazakat|ustalık
+hazer|sakınma
+hazf|çıkarma
 hazin|hüzünlü
 hazine|değerli şeylerin saklandığı yer
+hazîne-i rahmet|rahmet hazinesi
 hazret|saygı sözü
 hazz|zevk, lezzet
+hazz-ı nefs|nefsin zevki
+hazzetmek|hoşlanmak
+hazık|usta
+hazırlık|hazırlanma
+haşerat|böcekler
 haşir|öldükten sonra dirilip toplanma
+haşir ve neşir|diriliş ve toplanma
 haşmet|büyüklük
+haşmetli|heybetli
 haşr|yeniden diriliş
+haşr-i cismanî|bedenle diriliş
+haşyet|Allah korkusu
+hecr|ayrılık
+hedâyâ|hediyeler
+hedef|amaç
+hediye|armağan
+hekîm|doktor
+helâk|yok olma
+helâl|dine uygun
+hem|ve, de
+hemdem|arkadaş
+hemen|derhal
+hemşire|kız kardeş
+hendese|geometri
+hengâme|gürültü
 hevâ|nefsin arzusu
 hevâ-i nefs|nefsin keyfi istekleri
+hevâ-perest|nefsine düşkün
+heva-yı nefsâniye|nefsin istekleri
 heves|geçici istek
+hevesât|hevesler
+hevl|korku
 heyecan|coşku
 heyet|topluluk, kurul; biçim
+heyûla|ilk madde; korkunç hayal
+hezâr|bin
 hezeyan|saçmalama
+hezimet|yenilgi
+hicâb|perde; utanma
+hicr|ayrılık
+hicret|göç
 hidayet|doğru yol
+hidâyet-i İlahiye|Allah'ın doğru yolu göstermesi
 hiddet|öfke
+hikâyât|hikâyeler
 hikâye|öykü
 hikmet|bir şeyin gizli faydası, gaye; bilgelik
 hikmet-i cedide|yeni felsefe, modern bilim
+hikmet-i İlahiye|Allah'ın hikmeti
 hikmet-i Kur'aniye|Kur'an'ın hikmeti
+hikmetli|gayeli
+hiks|duygu
 hilâf|aykırı
+hilâfet|halifelik
+hilâl|yeni ay
+hile|aldatma
 hilkat|yaratılış
 hilkat-i âlem|evrenin yaratılışı
+hilm|yumuşak huyluluk
 himaye|koruma
 himmet|gayret, yardım
+himmet-i Kur'aniye|Kur'an'ın himmeti
+hirfet|sanat, meslek
 his|duygu
 hiss|duyu, duygu
+hiss-i bekâ|ebedîlik duygusu
 hiss-i diniye|din duygusu
 hiss-i kable'l-vuku|olmadan önce sezme
+hissiyat|duygular
+hissiyat-ı insaniye|insani duygular
+hitâb|sesleniş
+hitam|son
+hizb|taraf, grup; okunan dua bölümü
 hizmet|hizmet
 hiç|yok
+hûb|güzel
 hubb|sevgi
+hubb-u câh|makam sevgisi
+hubb-u dünya|dünya sevgisi
 hudud|sınırlar
+hudud-u şer'iye|dinin sınırları
+hufre|çukur
 hulâsa|özet
+hûn|kan
+hurde|ufak
+hurûf|harfler
+husûf|ay tutulması
+husus|konu
+hususât|konular
 hususî|özel
 hususiyet|özellik
 hutbe|hutbe
+hutut|çizgiler
 huzur|huzur; birinin yanında bulunma
+huzur-u İlahî|Allah huzuru
+huzûzat|zevkler
 huşu|saygıyla boyun eğme
 hücre|göz, oda; hücre
 hücum|saldırı
 hüda|hidayet
 hükema|filozoflar, hikmet sahipleri
+hükkâm|hâkimler
 hükm|hüküm, karar
 hükmen|hüküm olarak
 hükûmet|yönetim
+hükûmet-i İslâmiye|İslam devleti
 hüküm|karar, emir
+hükümran|hükmeden
+hümâ|devlet kuşu
+hüner|beceri
 hür|özgür
 hürmet|saygı
 hürmeten|saygı için
+hürmetkâr|saygılı
 hürriyet|özgürlük
 hüsn|güzellik
+hüsn-ü hâtime|güzel son
+hüsn-ü niyet|iyi niyet
 hüsn-ü zan|iyi düşünme
 hüsran|zarar, ziyan
+hüsün|güzellik
 hüviyet|kimlik, öz
+hüviyet-i insaniye|insanın kimliği
+hüzün|keder
 hıfz|koruma, ezberleme
+hıfz-ı İlahî|Allah'ın koruması
+hıfzetmek|korumak
 hıfzıssıhha|sağlığı koruma
+hırs|aşırı istek
 hıssiyat|duygular
 hıyanet|hainlik
+hıyâr|seçme hakkı
+ibâd|kullar
+ibâdât|ibadetler
 ibadet|kulluk görevleri
 ibadullah|Allah'ın kulları
 ibare|ifade, söz
 ibda|örneksiz yaratma
+ibdal|değiştirme; veli sınıfı
 ibka|devam ettirme
 iblis|şeytan
+ibn|oğul
+ibrâz|gösterme
 ibret|ders alınacak şey
+ibrik|ibrik
+ibtal|geçersiz kılma
 ibtida|başlangıç
 ibtidaî|ilkel
+ibtila|düşkünlük
 icab|gerek, gerektirme
+icâbe|cevap verme
 icabet|kabul etme, cevap verme
 icad|var etme
+icâd-ı eşya|eşyanın yaratılması
+icâdî|yaratmaya ait
+icâzet|izin
 iclal|yüceltme
 icma|birleşme, oybirliği
 icmal|özet
 icmalen|özetle
+icmâlî|özet hâlinde
 icra|yapma, uygulama
 ictihad|dinî hüküm çıkarma
+ictima|toplanma
+ictimâ-i zıddeyn|iki zıddın birleşmesi
 ictimaî|toplumsal
 ictimaiyat|sosyal bilimler
+ictinab|kaçınma
 idam|yok etme
 idare|yönetme
+idâre-i umumiye|genel yönetim
 iddia|sav
+idhal|sokma
 idlal|saptırma
+idman|alıştırma
 idrak|anlama, kavrama
+idrâk-i maali|yüce şeyleri kavrama
 ifadat|ifadeler
 ifade|anlatım
 iffet|namus, haya
@@ -595,34 +1406,60 @@ ifrat|aşırılık
 ifsad|bozma
 iftihar|övünme
 iftira|yalan suçlama
+iftirâk|ayrılık
+ifşa|açığa vurma
 ihata|kuşatma, kapsama
 ihatalı|kuşatıcı, geniş
 ihbar|haber verme
+ihdas|meydana getirme
+ihlâl|bozma
 ihlâs|samimiyet, her şeyi Allah rızası için yapma
+ihlâs-ı tâmme|tam ihlâs
 ihmal|önemsememe
+ihrac|çıkarma
 ihsan|iyilik, bağış
+ihsan-ı İlahî|Allah'ın ihsanı
 ihtar|hatırlatma
+ihtifal|tören
+ihtikâr|karaborsacılık
 ihtilâf|anlaşmazlık
 ihtilâl|karışıklık
 ihtimal|olasılık
+ihtimam|özen
+ihtira'|icat
 ihtiram|saygı
 ihtiras|hırs
 ihtisas|uzmanlık
+ihtiyac-ı fıtrî|doğal ihtiyaç
 ihtiyar|seçme, irade; yaşlı
+ihtiyâr-ı cüz'î|küçük irade
 ihtiyarî|iradeye bağlı
 ihtiyat|tedbir, ihtiyatlılık
 ihtiyaç|gereksinim
 ihya|diriltme
+ihya-yı din|dini canlandırma
+ihya-yı mevta|ölüleri diriltme
 ikame|yerleştirme
+ikamet|oturma
 ikaz|uyarma
 ikbal|talih
 ikna|inandırma
+ikrâh|iğrenme; zorlama
 ikram|ağırlama
+ikram-ı İlahî|Allah'ın ikramı
+ikrar|kabul etme
 iktibas|alıntı
+iktidâ|uyma
 iktidar|güç
+iktiran|birleşme
+iktisab|kazanma
+iktisad|tutumluluk
 iktiza|gerektirme
 ilâ|-e kadar
+ilâc|ilaç
 ilâhî|Allah'a ait
+ilâhiyat|ilahiyat
+ilân|duyurma
 ilânihaye|sonsuza kadar
 ilâve|ek
 ilcâ|zorlama
@@ -630,376 +1467,789 @@ ilel|sebepler
 ilerleme|terakki
 ilhad|dinsizlik, dinden sapma
 ilham|kalbe doğan bilgi
+ilham-ı İlahî|ilahî ilham
+ilhamât|ilhamlar
+ilhamî|ilhama dayanan
 ilim|bilgi
 illâ|mutlaka; ancak
 illet|sebep; hastalık
+illiyet|sebeplilik
 ilm|bilgi, ilim
+ilm-i İlahî|Allah'ın ilmi
+ilm-i kelâm|inanç ilmi
+ilm-i yakin|delille kesin bilme
 ilmî|bilimsel
 iltibas|karışma
 iltica|sığınma
 iltifat|güzel söz, ilgi
+iltifat-ı İlahî|Allah'ın iltifatı
+iltihak|katılma
 iltizam|taraf tutma
+ilçe|kaza
+imâ|işaret
 imal|yapma
 iman|inanç
+imaret|bina; aşevi
 imdad|yardım
+imdâd-ı İlahî|Allah'ın yardımı
 imkân|mümkünlük
+imkân-ı zâtî|özünde mümkün olma
 imkânat|olanaklar
 imtihan|sınav, deneme
+imtisal|uyma
 imtiyaz|ayrıcalık
+imtizaç|uyum
+inâd|inat
 inayet|yardım, lütuf
+inâyet-i İlahiye|ilahî yardım
+inbisat|genişleme
+indî|kişisel görüş
+infaz|yerine getirme
 infial|gücenme
+infilak|patlama
+infisah|bozulma
+inhiraf|sapma
+inhisar|tekel
 inkâr|reddetme
 inkişaf|açılma, gelişme
 inkılab|değişim, devrim
+inkıraz|yok olma
+inkıta|kesilme
 insaf|vicdan, hakkaniyet
+insân-ı kâmil|olgun insan
 insanî|insana ait
 insaniyet|insanlık
+insaniyet-i kübra|büyük insanlık (İslam)
 intak|konuşturma
 intibah|uyanma
 intiha|son
+intihab|seçim
 intihar|kendini öldürme
 intikal|geçme, göç
 intikam|öç
+intisab|bağlanma
 intizam|düzen
 intişar|yayılma
+inzal|indirme
+inzıbat|disiplin
 inşa|yapma
 inşallah|Allah dilerse
+inşirah|ferahlık
 irade|dileme, isteme gücü
+irâde-i cüz'iye|insanın küçük iradesi
+irade-i İlahiye|Allah'ın iradesi
+irade-i külliye|Allah'ın sınırsız iradesi
+irfan|bilgi, kültür
+irsal|gönderme
 irtibat|bağlantı
+irtica|gericilik
+irtidat|dinden dönme
+irtihal|ölüm, göç
 irtikab|kötü iş yapma
 irşad|doğru yolu gösterme
 isabet|yerinde olma
 isbat|ispat, kanıtlama
+isfend|üzerlik
 ishal|kolaylaştırma
 isim|ad
 isimler|adlar
+iskân|yerleştirme
 iskat|susturma, düşürme
 iskele|iskele
 islâm|İslam dini
 islâmiyet|İslam dini
 ism|isim
+ism-i Adl|Adl ismi
 ism-i a'zam|Allah'ın en büyük ismi
+ism-i Celil|Allah ismi
+ism-i Ferd|Ferd ismi
+ism-i Hakem|Hakem ismi
+ism-i Hakîm|Hakîm ismi
+ism-i Hayy|Hayy ismi
+ism-i Kayyum|Kayyum ismi
+ism-i Kuddüs|Kuddüs ismi
+ism-i Rahîm|Rahîm ismi
+ism-i Rahman|Rahman ismi
+isnad|dayandırma
 israf|savurganlık
+istiane|yardım isteme
+istiare|eğretileme
 istibdad|baskı, despotluk
+istibdat|baskı
+istibşar|müjdeyle sevinme
+istidâ|dilekçe
 istidad|kabiliyet, yetenek
+istidat-ı fıtrî|doğuştan yetenek
+istidlal|delil getirme
+istifade|yararlanma
 istihdam|çalıştırma
 istihfaf|hafife alma
+istihkak|hak etme
+istihlak|tüketme
 istihrac|çıkarma
+istihsal|elde etme
 istihza|alay
 istikamet|doğruluk, yön
 istikbal|gelecek; karşılama
+istiklal|bağımsızlık
+istikrar|kararlılık
+istikraz|borç alma
 istimal|kullanma
+istimdad|yardım isteme
 istimdad noktası|yardım istenecek nokta
 istinad|dayanma
 istinad noktası|dayanak noktası
+istinbat|sonuç çıkarma
+istinsah|kopya etme
+istintak|sorgulama
 istirahat|dinlenme
 istiska|su isteme; bir hastalık
+istitar|gizlenme
+istiva|eşitlik
+istizah|açıklama isteme
+istiçal|acele
 istiğfar|bağış dileme
 istiğna|ihtiyaç duymama, tok gözlülük
 istiğrak|kendinden geçme
+istişare|danışma
 itaat|boyun eğme
+itaat-i mutlaka|tam itaat
+itâb|azarlama
 itikad|inanç
+itikâf|inziva
 itimad|güvenme
+itiraf|kabul etme
+itiraz|karşı çıkma
+itlak|genelleme
+itmam|tamamlama
+itmi'nan|gönül rahatlığı
 ittiba|uyma
 ittifak|birlik, anlaşma
 ittihad|birleşme
+ittihâd-ı İslâm|İslam birliği
 ittiham|suçlama
+ittisal|bitişme
 izafe|bağlama, ekleme
 izafî|göreceli
 izah|açıklama
 izale|giderme
+izâm|büyütme
+izâz|ağırlama
+izdivaç|evlilik
+izhar|gösterme
+izmihlal|çöküş
+izn|izin
 izzet|yücelik, şeref
+izzet-i ilmiye|ilmin şerefi
 izzet-i nefs|onur
 içtihad|yorum
+içtihat|yorum
 içtimaî|toplumsal
 içtimaiye|toplumsal
+işârât|işaretler
+işârât-ül İ'caz|Bediüzzaman'ın tefsiri
 işaret|belirti
 işrak|aydınlanma
+iştibah|şüphe
 iştigal|uğraşma
+iştihâ|iştah
+iştirak|katılma
 iştiyak|özlem, istek
+kabâhat|kusur
 kabil|mümkün, olabilir
+kâbil-i inkâr|inkâr edilebilir
 kabiliyet|yetenek
 kabir|mezar
 kable|önce
+kabr|mezar
+kabristan|mezarlık
+kabz|tutma, alma
+kabz-ı ruh|ruhu alma
+kadem|ayak, adım
 kader|Allah'ın ezelî takdiri
 kadîm|başlangıcı olmayan; eski
 kadir|gücü yeten
+kâdir-i mutlak|her şeye gücü yeten
 kadr|değer
 kâfi|yeterli
+kâfil|kefil
 kâfir|inanmayan
 kâfirane|kâfirce
 kahhar|yenen, kahreden (Allah)
 kahr|ezme, kahretme
+kahraman|yiğit
+kahtıyet|kıtlık
 kaide|kural
+kâil|razı, inanan
 kâim|ayakta duran
+kâime|dikey
 kâinat|evren
 kainatın|evrenin
 kalb|kalp
 kalbî|kalbe ait
 kalem|yazı aleti
+kalem-i kudret|kudret kalemi
+kalib|kalıp
 kalîl|az
 kâmil|olgun, mükemmel
+kâmilen|tamamen
 kanaat|elindekiyle yetinme; inanç
+kanaat-ı kat'iye|kesin kanaat
 kanaatkâr|yetinen
+kanâdil|kandiller
 kanun|yasa
+kânun-u esasi|anayasa
+kânun-u İlahî|ilahî kanun
 karar|karar
+kârgir|taş bina
+kâri|okuyucu
+karîb|yakın
+karîha|düşünme gücü
+karin|yakın, bitişik
+karine|ipucu
 kasd|kast, niyet
+kâse|kâse
 kasem|yemin
+kasîde|şiir türü
+kasır|köşk
 kat|kesme
+kat'â|asla
 kat'î|kesin
 kâtib|yazıcı
+katil|öldüren
 kat'iyen|kesinlikle
+katiyyen|kesinlikle
+katl|öldürme
 katre|damla
 kavaid|kurallar
 kavanin|kanunlar
+kavanin-i fıtriye|yaratılış kanunları
+kavanin-i İlahiye|ilahî kanunlar
 kavî|kuvvetli
 kaviyy|güçlü
 kavl|söz
 kavm|kavim, topluluk
+kavs|yay
 kayd|kayıt, bağ
+kâyinat|kâinat
 kayyum|her şeyi ayakta tutan (Allah)
+kayyûmiyet|her şeyi ayakta tutma
 kayıd|kayıt
 kazâ|kaderin gerçekleşmesi; kaza
+kazâ ve kader|Allah'ın takdiri ve yerine getirmesi
 kâzib|yalancı
+kazıyye|önerme, mesele
+kâşif|keşfeden
 kebâir|büyük günahlar
 kebir|büyük
 keder|üzüntü
+kefâlet|kefillik
+kefaret|ceza karşılığı
+kefen|kefen
 kelâm|söz; Allah'ın sözü
 kelâm-ı ezelî|Allah'ın ezelî sözü
+kelâm-ı İlahî|Allah'ın kelâmı
 kelime|söz, kelime
+kelîmullah|Allah'la konuşan (Hz. Musa)
 kemâl|olgunluk, mükemmellik
+kemâl-i adalet|tam adalet
 kemâl-i dikkat|tam dikkat
 kemâl-i emniyet|tam güven
+kemâl-i hikmet|tam hikmet
+kemâl-i intizam|tam düzen
+kemâl-i rahmet|tam rahmet
 kemalât|olgunluklar, faziletler
+kemâlât-ı ilmiye|ilmî olgunluklar
 kemalât-ı insaniye|insanî olgunluklar
+kemer|kuşak
 kemiyet|nicelik
 kenz|hazine
+kenz-i mahfi|gizli hazine
 kerahet|hoşlanmama
+keramât|kerametler
 keramet|velinin olağanüstü hâli
 kerem|cömertlik
+kerem-i İlahî|Allah'ın cömertliği
 kerim|cömert
+kesâfet|yoğunluk
 kesb|kazanma
+kesb-i kemal|olgunluk kazanma
+kesbî|kazanılmış
 kesif|yoğun, koyu
 kesret|çokluk
+kesret-i mahlukat|yaratıkların çokluğu
+kevâkib|yıldızlar
 kevn|varlık, oluş
+kevn ü fesad|oluş ve bozuluş
 kevnî|varlığa ait
+kevser|cennet ırmağı
 keyf|keyif
+keyfe mâ yeşâ|dilediği gibi
+keyfî|keyfe bağlı
 keyfiyet|nitelik, durum
 keşf|açma, bulma
+keşf-i hakikat|gerçeği bulma
+keşfiyat|keşifler
+keşmekeş|kargaşa
 kibir|büyüklenme
 kibr|kibir
+kibr ü gurur|kibir ve gurur
+kibriya|büyüklük (Allah'a ait)
 kifayet|yeterlilik
 kinaye|dolaylı anlatım
 kitab|kitap
 kitab-ı kâinat|evren kitabı
+kitâbet|yazıcılık
+kitabullah|Kur'an
+kizb|yalan
+kubbe|kubbe
 kudret|güç, kuvvet
+kudret-i ezeliye|ezelî kudret
+kudret-i İlahiye|Allah'ın kudreti
+kudret-i mutlaka|sonsuz güç
 kuds|kutsallık
 kudsî|kutsal
 kudsiyet|kutsallık
 kulûb|kalpler
 kurb|yakınlık
+kurb-u İlahî|Allah'a yakınlık
+kurban|kurban
 kurbiyet|yakınlık
+kurûn|asırlar
+kurûn-u ulâ|ilk çağlar
 kusur|eksiklik
+kut|yiyecek, rızık
+kutub|kutup; büyük veli
 kuvve|kuvvet, güç
+kuvve-i akliye|akıl gücü
+kuvve-i gazabiye|öfke gücü
+kuvve-i hafıza|hafıza gücü
+kuvve-i hayaliye|hayal gücü
 kuvve-i maneviye|manevi güç
+kuvve-i vâhime|vehim gücü
+kuvve-i şeheviye|istek gücü
 kuvvet|güç
 kuvvetli|güçlü
 kuvvetullah|Allah'ın kuvveti
+küffar|kâfirler
 küfr|inkâr
+küfr-ü mutlak|tam inkâr
+küfrân|nankörlük
+küfrân-ı nimet|nimete nankörlük
+külfet|zahmet
 küllî|kapsamlı, genel
 külliyat|bütün eserler
+külliyat-ı Risale-i Nur|Risale-i Nur'un tüm eserleri
 külliyet|genellik, bütünlük
 küre|yuvarlak
 küre-i arz|dünya
+kürre|küre
+kürre-i arz|dünya
+kıble|namazda yönelinen yön
 kıdem|eskilik; başlangıçsızlık
 kıl|kıl
 kıllet|azlık
+kılıç|seyf
+kınâ|kanaat
+kırâat|okuma
 kısm|kısım, bölüm
+kısm-ı a'zam|büyük kısım
 kısmet|pay
+kıssa|hikâye
+kıst|pay
+kıtâl|savaş
 kıyamet|dünyanın sonu
 kıyas|karşılaştırma
 kıymet|değer
 kıymetdar|değerli
 lâakal|en azından
 lâfz|söz
+lâfz-ı Celal|Allah lafzı
 lâfzî|söze ait
+lâhika|ek, mektup derlemesi
+lâhut|ilahî âlem
 lâkayd|ilgisiz
+lâkaydî|ilgisizlik
 lâkin|ama
+lâle|lale
+lâmi'|parlayan
+lâmisse|dokunma duyusu
+lânet|lanet
 lâtif|hoş, ince
 lâtife|ince duygu; şaka
+lâtife-i Rabbaniye|ilahî ince duygu (kalp)
 lâyemut|ölümsüz
 lâyetegayyer|değişmez
+lâyezal|sonsuz
 lâyık|uygun
 lâzime|gerekli olan
 lâzım|gerekli
+lâzım-ı zâtî|özünden ayrılmaz
 lâşey|hiç
+lebbeyk|buyur, emrindeyim
+ledün|Allah katı
+ledünnî|Allah katından gelen
 lehv|eğlence, oyun
+lehv ü lâ'b|eğlence ve oyun
 lehviyat|eğlenceler, oyalayıcı şeyler
+lehçe|ağız, dil
 lem'a|parıltı
+levazımat|gereçler
+levh|levha
+levh-i mahfuz|her şeyin yazılı olduğu korunmuş levha
+levha|tablo
+leyl|gece
+leyl ü nehar|gece gündüz
+lezâiz|lezzetler
 leziz|lezzetli
 lezzet|tat, zevk
+lezzet-i ruhaniye|ruhani lezzet
+leşker|ordu
 lisan|dil
 lisan-ı hal|hâl dili
+lisan-ı kal|söz dili
+lisân-ı nübüvvet|peygamber dili
 lisanen|dil ile
+livâ|sancak
 lûtf|iyilik, ihsan
+lügat|sözlük
+lügavî|sözlüğe ait
 lütf|iyilik
+lütf-u İlahî|Allah'ın lütfu
 lüzum|gereklilik
+mâ|su; şey
 maâd|ahirete dönüş
+maaile|ailesiyle
 maarif|bilgiler, eğitim
+maarifet|bilgi
+maaş|geçim
 maaşa|geçim
+mâbâd|sonrası
 mabeyn|ara
 mabud|ibadet edilen
 mabud-u bilhak|gerçek ibadet edilen
+mâbud-u mutlak|tek ibadet edilen
 madalya|nişan
 madde|madde, cisim
 maddî|maddeye ait
+maddiyat|maddi şeyler
 maddiyyun|maddeciler
 mâdem|-dığı için, -dığına göre
 mâdenî|madene ait
+mâdeniyat|madenler
+mâdum|yok
+mâdum-u mutlak|tamamen yok
+mâfevk|üstte olan
+mafsal|eklem
+mahal|yer
+mahall|yer
 mahbub|sevilen
+mahbus|hapsedilmiş
 mahcub|utangaç
 mahdud|sınırlı
 mahfî|gizli
+mahfil|toplantı yeri
 mahfuz|korunmuş
 mahiyet|iç yüz, öz
 mahiyet-i insaniye|insanın özü
 mahkeme|mahkeme
+mahkeme-i kübra|büyük mahkeme (ahiret)
 mahkûm|hüküm giymiş
+mahkûmiyet|mahkûm olma
 mahlûk|yaratılmış
 mahlûkat|yaratıklar
+mahrem|gizli; yakın
 mahrum|yoksun
+mahrumiyet|yoksunluk
 mahsul|ürün
 mahsus|özel; duyulan
+mahsûsat|duyulur şeyler
 mahv|yok olma
+mahviyet|kendini hiçe sayma
+mahz|saf, sırf
+mahzen|depo
 mahzun|üzgün
 mahşer|kıyamette toplanma yeri
+mahşer-i kübra|büyük mahşer
+mâil|eğilimli
+makal|söz
+makale|yazı
 makam|yer, mevki
 makam-ı kurbiyet|yakınlık makamı
+makam-ı Mahmud|övülmüş makam
+makâsıd|maksatlar
+makber|mezar
+makbere|mezarlık
 makbul|kabul edilmiş
+maklûb|ters çevrilmiş
 maksad|amaç
+maksad-ı aksâ|en son amaç
 maksud|amaçlanan
+maktul|öldürülmüş
 makul|akla uygun
+makulât|akli konular
 mâlâyani|boş, faydasız
 mâlik|sahip
 malik-ül mülk|mülkün sahibi
+mâlikü'l-mülk|mülkün sahibi
 malûm|bilinen
+malûmat|bilgiler
+malzeme|gereç
+mâmur|bayındır
 ma'na|anlam
 mana-yı harfî|bir şeyi kendi adına değil, başkasını gösteren yönüyle görme
 mana-yı ismî|bir şeye kendi adına bakma
+mânen|manevi olarak
 manevî|manaya ait, ruhanî
+mânevî lezzet|manevi lezzet
+mânevî vazife|manevi görev
 maneviyat|manevi şeyler
 mani|engel
+mânzara|görünüş
+manzum|şiir hâlinde
+manzume|şiir
 maraz|hastalık
 marifet|tanıma, bilme; hüner
 marifetli|becerikli
 marifetullah|Allah'ı tanıma
+marîz|hasta
+mârûf|iyilik; bilinen
 mâsiva|Allah'tan başka her şey
+maslahat|fayda
 masnu|yapılmış, sanat eseri
 masnuat|yaratılmış sanat eserleri
+masruf|harcanan
 masum|günahsız
+masun|korunmuş
+matbaa|basımevi
+matbu'|basılmış
+mâtem|yas
+matlab|istek
 matlub|istenen
+mazarrat|zararlar
 mazeret|özür
 mazhar|bir şeyin göründüğü yer
+mazhar-ı esma|isimlerin göründüğü yer
 mazhariyet|erişme, nail olma
 mazi|geçmiş
 mazlum|haksızlığa uğrayan
+mazlûmiyet|mazlumluk
+mağarа|mağara
+mağfiret|bağışlanma
 mağlub|yenilmiş
+mağlubiyet|yenilgi
+mağrib|batı
 mağrur|gururlu
+maşrık|doğu
+meâl|anlam
+meâlî|yüce şeyler
+mebâdi|başlangıçlar
+mebde|başlangıç
+mebde ve mead|başlangıç ve dönüş
+mebhut|şaşırmış
+mebnî|dayalı
+mebus|milletvekili
+mebzul|bol
+mecâz|mecaz
+mecazî|mecaz yoluyla
+mecbur|zorunlu
+mecburiyet|zorunluluk
+meclis|toplantı
+mecmû|toplam
+mecmua|dergi; toplanmış
+mecnun|deli
 medar|sebep, dayanak
+medar-ı ibret|ibret sebebi
 medâr-ı nazar|dikkat merkezi
+medâr-ı tesellî|teselli sebebi
 meded|yardım
 medenî|uygar
 medeniyet|uygarlık
+medeniyet-i garbiye|Batı medeniyeti
+medfun|gömülü
 medh|övme
 medrese|eski okul
 mefhum|kavram
+mefkûd|yok olmuş
 mefkûre|ideal
+meftun|tutkun
+meftûniyet|tutkunluk
 mehabet|heybet
+mehâsin|güzellikler
+mehd|beşik
+mehdî|âhirzamanda gelecek hidayet önderi
 mekân|yer
+mekânsız|yersiz
+mekâyid|hileler
+mekr|hile
 mekteb|okul
 mektebli|okullu, öğrenci
 mektub|mektup
+mektubat|mektuplar; Risale'den bir kitap
 melâike|melekler
 melâl|usanç
 melce|sığınak
 melek|melek
+melekût|eşyanın iç yüzü
+melekûtiyet|iç yüz
+melhuz|düşünülen
+memat|ölüm
 memba|kaynak
+memdûh|övülen
 memleket|ülke
+memlûk|köle; sahiplenilmiş
 memnu|yasak
 memnun|hoşnut
+memnûniyet|hoşnutluk
+me'mûl|umulan
 memur|görevli; emir almış
+menâfi|faydalar
+menâfi-i şahsiye|kişisel çıkarlar
+menâzil|konaklar
 menba|kaynak
+menba-ı hakikat|hakikat kaynağı
 menba-ı hayat|hayat kaynağı
+menfa|sürgün yeri
 menfaat|çıkar, fayda
+menfaat-perest|çıkarcı
 menfaatperest|çıkarcı
 menfî|olumsuz
+menhus|uğursuz
+menkul|aktarılan
 menkıbe|hikâye
+mensub|bağlı
 menzil|konak, durak
+menzil-i âhiret|ahiret konağı
 menşe|kaynak
+menşur|yayılmış; prizma
 merak|merak
+merâtib|mertebeler
 merci|başvuru yeri
+merdud|reddedilmiş
+merhale|aşama
 merhamet|acıma, şefkat
+merhamet-i İlahiye|Allah'ın merhameti
+merhum|rahmetli
+merkez|orta
+merkûz|yerleşmiş
 mertebe|derece
 mertebe-i kemal|olgunluk derecesi
 mesâil|meseleler
 mesail-i imaniye|iman meseleleri
+mesâvi|kötülükler
+mesbûk|geçmiş
 mesele|sorun, konu
 meslek|yol, tutum
+mesmû|işitilen
+mesrur|sevinçli
+mesrûrâne|sevinçle
+mesud|mutlu
 mesuliyet|sorumluluk
 metanet|sağlamlık
+metin|sağlam; yazı
+metrûk|terk edilmiş
+me'va|barınak
+mevâd|maddeler
+mevâni|engeller
 mevcud|var olan
 mevcudat|varlıklar
+mevcudiyet|varlık
+mevhibe|bağış
 mevhum|vehme dayanan, hayalî
 mevki|yer, konum
+mevkuf|tutuklu
+mevlâ|Rab, efendi
+mevlûd|doğan; mevlit
+mevsim|mevsim
 mevt|ölüm
+mevzu|konu
 meydan|alan
 meyelan|eğilim
 meyl|eğilim
+me'yus|ümitsiz
+meyve|semere
+meyyit|ölü
+mezâhir|görünme yerleri
 mezaya|meziyetler
+mezbaha|kesimhane
 mezheb|mezhep, görüş
+mezhebî|mezhebe ait
 meziyet|üstün nitelik
 mezkûr|adı geçen
+mezra|tarla
+mezraa-i âhiret|ahiretin tarlası (dünya)
 meşakkat|zorluk
+meşâyih|şeyhler
+meşgale|uğraş
 meşgul|uğraşan
 meşhud|görülen
 meşhur|ünlü
+meşiet|dileme
+meşietullah|Allah'ın dilemesi
+meşreb|huy, yaradılış
 meşru|dine uygun
+meşrutiyet|anayasal monarşi
 meşveret|danışma
+midad|mürekkep
 miftah|anahtar
 mihnet|sıkıntı
+mihrab|mihrap
 mihver|eksen
 mikdar|miktar
+mikyas|ölçü
+milel|milletler
 millet|ulus
+millet-i İslâmiye|İslam milleti
+milliyetçilik|kavmiyetçilik
+minhac|yol, yöntem
 minnet|iyilik borcu
+mirac|göğe yükseliş
 miras|kalıt
 mir'at|ayna
 miri|devlete ait
 misal|örnek
+misâl-i musağğar|küçültülmüş örnek
 misal-i mücessem|cisimleşmiş örnek
 misil|benzer
 miyar|ölçü
 mizan|ölçü, terazi
+mizan-ı adalet|adalet terazisi
 mizaç|huy
+mişkat|kandillik
+muaccel|peşin
 muahede|antlaşma
+muahhar|sonra gelen
 muallak|asılı, belirsiz
 muallim|öğretmen
+muallim-i ekber|en büyük öğretmen
 muamele|davranış, işlem
 muamma|bilmece
 muannid|inatçı
 muaraza|karşı koyma, çatışma
 muarız|karşı çıkan
+muasır|çağdaş
 muavenet|yardım
 muavin|yardımcı
 muayyen|belirli
 muazzam|çok büyük
+muazzeb|azaplı
 muazzez|aziz
 mucib|gerektiren
+mucib-i hayret|hayret verici
+mucid|icat eden
+mu'cizât|mucizeler
 mu'cize|mucize
+mu'cize-i Kur'aniye|Kur'an mucizesi
 mu'cizekâr|mucize gibi, olağanüstü
 mudhiş|korkunç
 mufassal|ayrıntılı
+mufassalan|ayrıntılı olarak
+mufavvaz|bırakılmış
+mugalâta|safsata
 muhabbet|sevgi
+muhabbet-i İlahiye|Allah sevgisi
 muhabbetullah|Allah sevgisi
+muhabere|haberleşme
 muhafaza|koruma
 muhafız|koruyucu
 muhakeme|düşünüp karar verme
@@ -1007,9 +2257,23 @@ muhakkak|kesin
 muhakkik|araştırmacı âlim
 muhakkikîn|araştırıcı âlimler
 muhal|imkânsız
+muhalefet|karşı olma
 muhalif|karşı
+muharref|değiştirilmiş
+muharrik|harekete geçiren
+muharrir|yazar
+muhassala|sonuç
 muhatab|hitap edilen
+muhataralı|tehlikeli
+muhayyel|hayal edilen
+muhayyer|serbest
+muhbir|haber veren
+muhîb|korkunç
+muhik|haklı
 muhit|çevre; kuşatan
+muhkem|sağlam
+muhtac|muhtaç
+muhtar|seçen; serbest
 muhtasar|kısa
 muhtaç|ihtiyacı olan
 muhtelif|çeşitli
@@ -1018,15 +2282,22 @@ mukabele|karşılık
 mukabil|karşılık
 mukaddemat|girişler
 mukaddeme|giriş
+mukadder|takdir edilmiş
 mukaddes|kutsal
+mukaddesât|kutsal değerler
+mukallid|taklitçi
 mukarreb|yakın kılınmış
+mukarrebîn|Allah'a yakın kılınanlar
 mukarrer|kararlaşmış
 mukavemet|direnç
 mukayese|karşılaştırma
 mukayyed|bağlı
+mukim|oturan
+muktedâ|uyulan önder
 muktedir|gücü yeten
 mukteza|gereken, gerek
 mukteza-yı hal|duruma uygun
+muktezâ-yı hikmet|hikmetin gereği
 munis|cana yakın
 murad|istek
 murakabe|kendini denetleme
@@ -1040,6 +2311,7 @@ mutabık|uygun
 mutasavvıf|sufi
 mutavassıt|orta
 mutedil|ölçülü
+mu'tezile|akla aşırı yer veren bir mezhep
 mutlak|kayıtsız şartsız, genel
 mutlaka|kesinlikle
 mutlakıyet|mutlaklık
@@ -1052,6 +2324,7 @@ muvazene|denge, karşılaştırma
 muzaaf|kat kat
 muzlim|karanlık
 muzır|zararlı
+muğlak|anlaşılması güç
 mübalağa|abartma
 mübarek|kutlu
 mübarezе|savaş
@@ -1084,257 +2357,556 @@ mükemmel|kusursuz
 mükemmeliyet|kusursuzluk
 mükerrer|tekrarlı
 mülâhaza|düşünce, dikkat
+mülâyim|yumuşak
+mülâzım|yanında bulunan
 mülevves|kirli
+mülhem|ilham olunan
+mülhid|dinsiz
 mülk|mal, mülk; görünen âlem
 mülk ve melekût|görünen âlem ve iç yüzü
+mülk-ü İlahî|Allah'ın mülkü
+mülkiyet|sahiplik
+mümâreset|alışkanlık
+mümessil|temsilci
 mü'min|inanan
+mümkin|mümkün varlık
 mümkinat|var olması mümkün şeyler
 mümkün|olabilir
 mümtaz|seçkin
+münâcât|yakarış
+münafî|aykırı
 münafık|iki yüzlü
 münakaşa|tartışma
+münâsebât|ilişkiler
 münasebet|ilgi, ilişki
+münâsebetsiz|uygunsuz
 münasib|uygun
 münazara|karşılıklı tartışma
+münbit|verimli
+müncer|varan
+münderic|içinde bulunan
+müneccim|yıldız falcısı
 münevver|aydın, nurlu
 münezzeh|uzak, temiz
+münfail|etkilenen
 münferid|tek başına
 münhasır|sınırlı
 münkesir|kırık
 münkir|inkâr eden
 müntehâ|son
+müntesib|bağlı
 münteşir|yayılmış
+münzevi|yalnız yaşayan
+münşeat|yazılar
+müphem|belirsiz
 müracaat|başvurma
 müracaatgâh|başvuru yeri
+mürakabe|denetleme
+mürebbi|eğitici
 mürekkeb|birleşik; mürekkep
+mürid|talebe
+mürted|dinden dönen
+müruneti|esneklik
+mürûr|geçiş
 mürşid|yol gösterici
+mürşid-i kâmil|olgun mürşit
 müsaade|izin
 müsabaka|yarışma
 müsabih|lambalar
+müsaid|uygun
 müsalemet|barış
+müsamaha|hoşgörü
 müsavat|eşitlik
 müsavi|eşit
 müsbet|olumlu
+müsebbib|sebep olan
+müsebbibü'l-esbab|sebepleri yaratan (Allah)
+müslim|Müslüman
+müsta'cel|acele
+müstahsen|beğenilmiş
 müstakar|sabit yer
 müstakbel|gelecek
 müstakil|bağımsız
 müstakim|doğru
 müstağni|ihtiyaç duymayan
+müstağrak|dalmış
 müstebid|baskıcı
+müstefid|faydalanan
 müstehak|hak etmiş
+müstehcen|açık saçık
+müstehzi|alaycı
+müstemleke|sömürge
 müstesna|istisna
+müstevli|istilacı
 müsteşar|danışman
 mütalaa|okuma, inceleme
 müteaddid|çok sayıda
+mütebessim|gülümseyen
+mütecaviz|aşan, saldırgan
 müteessif|üzgün
 müteessir|etkilenmiş
 mütefekkir|düşünür
 müteferrik|dağınık
 mütehakkim|baskıcı
+mütehammil|dayanıklı
+mütehassis|duygulanmış
 mütehayyir|şaşkın
+mütekâbil|karşılıklı
 mütekâmil|olgun
 mütekebbir|kibirli
+mütekellim|konuşan
 mütemadi|sürekli
 mütemadiyen|sürekli
 mütemayiz|ayrılan
+mütemeddin|medeni
 mütenasib|orantılı
+müteradif|eşanlamlı
+müteselli|teselli bulan
 müteselsil|zincirleme
 mütevazi|alçakgönüllü
+müteyakkız|uyanık
+müteşebbis|girişken
 müteşekkir|teşekkür eden
+müttakî|takva sahibi
 müttefik|birleşmiş
 müttehid|birleşmiş
 müvazenet|denge
+müvekkel|görevli
+müvezzi|dağıtıcı
+müyesser|kolay
 müzakere|görüşme
+müzâyaka|darlık
+müzehheb|yaldızlı
 müzevvir|yalancı
+müzmin|süregen
 müşahede|görme, gözlem
+müşahhas|somut
 müşerref|şereflenmiş
 müşfik|şefkatli
 müşkilât|güçlükler
 müşkül|zorluk
 müştak|özleyen
+mıknatıs|mıknatıs
+mıntıka|bölge
 mısdak|doğrulayan
+mısır|Mısır
 nâdir|seyrek
+nâfi|faydalı
 nafile|boşuna; nafile ibadet
+nâfiz|etkili, geçerli
+nâgâh|ansızın
+nâhak|haksız
+nahiv|dil bilgisi
 nail|kavuşan
+nakâis|eksiklikler
 nakil|aktarma
+nakîs|eksik
 nakkaş|nakış yapan
+nakkaş-ı ezelî|ezelî nakkaş (Allah)
 naks|eksiklik
+nakz|bozma
 nakıs|eksik
 nakış|süsleme
 nakş|süs, nakış
+nakşibendî|Nakşibendî tarikatı
+nâm|ad
+nâmahdud|sınırsız
 nâmahrem|yabancı
 namaz|namaz
+nâme|mektup
+nâmus|şeref; kanun
 nâmütenahi|sonsuz
+nâr|ateş
+nârin|narin
 nâs|insanlar
+nasb|dikme, atama
 nâsih|öğüt veren
 nasihat|öğüt
+nâsıh|öğüt veren
 nasıl|nasıl
+nâtüvan|güçsüz
 natık|konuşan
+nâtıka|konuşma gücü
 nazar|bakış, görüş
 nazar-ı dikkat|dikkat
+nazar-ı ibret|ibret bakışı
+nazar-ı İlahî|Allah'ın nazarı
+nazaran|göre
 nazargâh|bakılan yer
 nazarî|teorik
+nazariyat|teoriler
 nazenin|nazlı
+nazif|temiz
 nazik|ince, kibar
 nazîr|benzer
+nazm|düzen
+nazım|düzenleyen; şiir
+nâşir|yayan
+nâşirân|yayanlar
 nebat|bitki
 nebatat|bitkiler
+nebevî|peygambere ait
+nebi|peygamber
+nebiyy|peygamber
+necâbet|soyluluk
 necat|kurtuluş
+necm|yıldız
+nedamet|pişmanlık
+nefha|üfürük; koku
 nefis|can, benlik
 nefret|iğrenme
 nefs|benlik, nefs
 nefs-i emmare|kötülüğü emreden nefs
+nefs-i levvame|kendini kınayan nefs
+nefs-i mutmainne|huzura ermiş nefs
 nefsanî|nefse ait
 nefy|olumsuzlama
+nehâr|gündüz
+nehir|ırmak
 nehy|yasaklama
+nehy-i ani'l-münker|kötülükten sakındırma
+nekre|belirsiz
 nesh|kaldırma
 nesil|kuşak
+nesim|hafif rüzgâr
+nesl-i âtî|gelecek nesil
 netayic|sonuçlar
 netice|sonuç
 nev|çeşit
+nev-i beşer|insan türü
+nev-i insan|insanlık
+nevâfil|nafileler
 nevi|tür, çeşit
+nevm|uyku
 nevmid|ümitsiz
+nezâfet|temizlik
 nezaket|incelik
+nezâret|gözetim; bakanlık
 nezih|temiz
 neşe|sevinç
 neşr|yayma
+neşv ü nema|büyüyüp gelişme
 nihayet|son
 nihayetsiz|sonsuz
+nikab|peçe
 nikâh|evlilik
 nimet|lütuf, iyilik
+nimet-i İlahiye|Allah'ın nimeti
+nisâ|kadınlar
+nisab|ölçü, zekât sınırı
 nisbet|oran, ilişki
+nisbetsiz|oransız
 nisbî|göreceli
+nisf|yarım
 nisyan|unutma
 niyet|maksat
 nizam|düzen
+nizam-ı âlem|âlemin düzeni
 nizamat|düzenler
+nokta|nokta
+nokta-i istimdad|yardım istenecek nokta
+nokta-i istinad|dayanak noktası
 nuh|dokuz
+nukud|paralar
+nukûş|nakışlar
 nûr|ışık, aydınlık
+nur-u iman|iman nuru
 nurani|nurlu
+nurâniyet|nurluluk
 nübüvvet|peygamberlik
+nübüvvet-i Ahmediye|Hz. Muhammed'in peygamberliği
 nücum|yıldızlar
+nüfus|nüfus; nefisler
+nüfuz|etki
+nükte|ince anlam
 nümune|örnek
 nüsha|kopya
 nüzul|iniş
+pâdişah|hükümdar
+pâk|temiz
+pâre|parça
+pây|ayak
+pâyân|son
+pâyidar|sağlam, kalıcı
+peder|baba
+pekâlâ|çok iyi
+pend|öğüt
+pergel|pergel
+perişan|dağınık
+perva|korku
+peyda|meydana çıkan
+peygamber|nebi
+peyk|haberci
+pîr|yaşlı; tarikat kurucusu
+puthane|puthane
 rabbanî|Allah'a ait
+rabbü'l-âlemin|âlemlerin Rabbi
 rabıta|bağ
+rabıta-i ihlâs|ihlâs bağı
 rabıta-i kudsiye|kutsal bağ
+râci|dönen, ilgili
+râgıb|isteyen
 rahatsız|huzursuz
 rahim|merhametli
+rahm|merhamet
+rahmân|merhamet eden (Allah)
 rahmet|merhamet, acıma
+rahmet-i İlahiye|Allah'ın rahmeti
+rahmet-i vâsia|geniş rahmet
+rahmetullah|Allah'ın rahmeti
 rakib|rakip
+rakîk|ince, yumuşak
+ramazan|oruç ayı
+râsih|sağlam
 rast|doğru
 râzı|hoşnut
 rağbet|istek
+reaya|halk
+rebi'|bahar
 redd|geri çevirme
 refah|bolluk
+refakat|arkadaşlık
+refi'|yüce
+refik|arkadaş
+rehâ|kurtuluş
 rehber|yol gösterici
 rehin|rehine
 reis|başkan
 rekabet|yarış, çekişme
+rekâik|incelikler
 rekâket|konuşma bozukluğu
 remz|işaret, sembol
+remzî|sembolik
+resâil|risaleler
 resul|elçi, peygamber
+resûl-i Ekrem|Peygamberimiz
+resûlullah|Allah'ın elçisi
+revâ|layık
+revân|ruhlar; akan
 revaç|itibar
+reviş|gidiş
 rey|görüş
+rezâlet|rezillik
+rezil|aşağılık
 reşha|sızıntı
+ricâ|yalvarma
+ricâl|adamlar
+rical-i gayb|gizli veliler
+rikkat|incelik
+risale|küçük kitap
+risale-i Nur|Bediüzzaman'ın eserleri
+risalet|elçilik
+rivâyât|rivayetler
 rivayet|anlatma
 riya|gösteriş
+riyâzet|nefsi terbiye
 rububiyet|Allah'ın terbiye ve idare ediciliği
+rubûbiyet-i mutlaka|sonsuz terbiye ediciliği
 ruh|can, ruh
 ruh-u insanî|insan ruhu
 ruhanî|ruhla ilgili
 ruhanîler|maddeten görünmeyen varlıklar
+ruhsat|izin; kolaylık
+rûy-i zemin|yeryüzü
 rükû|eğilme
 rüsûm|resimler; vergiler
+rüyâ|düş
 rüyet|görme
+rüzgâr|yel
 rüşd|olgunluk, doğruluk
+rıfk|yumuşaklık
+rıkkat|incelik
 rıza|razı olma
+rıza-yı İlahî|Allah'ın rızası
 rızık|yiyecek, geçim
 saadet|mutluluk
+saâdet-i dâreyn|iki dünya mutluluğu
 saâdet-i ebediye|sonsuz mutluluk
 sabit|değişmez
 sabr|sabır
+sabûr|çok sabırlı
+sâbık|önceki
 sabıka|geçmiş
+sabır|sabır
 sadâ|ses
+sadaka|yardım
 sadakat|bağlılık
+sadedinde|konusunda
+sadr|göğüs; baş
 sâdık|doğru, sadık
+sâdır|çıkan
+safâ|zevk
+saff|sıra
+safha|sayfa, aşama
 safi|saf
+safsata|aldatıcı söz
+sahâbe|sahabeler
+sahabî|sahabe
+sahâif|sayfalar
+sahâvet|cömertlik
+sahî|cömert
 sahib|sahip
+sâhib-i kerem|cömert
 sahife|sayfa
 sahîh|doğru
+sâhil|kıyı
 sâhir|büyücü
 sahra|çöl
 saîd|mutlu
+sâik|sevk eden sebep
+sâika|sevk eden
 sakîm|hastalıklı, yanlış
 sakin|duran, oturan
+salâbet|sağlamlık
 salâh|iyilik, düzelme
+salât|namaz
+salâvat|Peygambere dua
+salîb|haç
 sâlih|iyi, dindar
+sâlihat|iyi işler
+sâlik|yolcu
 sâlim|sağlam
 saltanat|hükümdarlık
+sâmi|yüce
+sâmia|işitme duyusu
 samimî|içten
 san'at|sanat, ustalık
+san'at-ı İlahiye|Allah'ın sanatı
 sâni|yaratan, sanatkâr; ikinci
+sâni'-i hakîm|hikmet sahibi yaratıcı
+sânihat|akla gelenler
+sarâhat|açıklık
 sarf|harcama
+sarfetmek|harcamak
+sâri|yayılan
 sarih|açık
 sarsılmaz|sağlam
 sath|yüzey
+sath-ı arz|yeryüzü
 sathî|yüzeysel
+satvet|güç, şiddet
+sayd|av
 sayesinde|yardımıyla
+seadet|mutluluk
 sebat|kararlılık
 sebeb|sebep
+sebeb-i hakiki|gerçek sebep
 sebeb-i hikmet|hikmetin sebebi
+sebeb-i zahirî|görünüşteki sebep
 sebebiyet|sebep olma
+sebîl|yol; çeşme
+secaya|huylar
+secde|alnı yere koyma
 sefahet|eğlenceye dalma, ahlaksızlık
+sefâret|elçilik
+sefer|yolculuk
 sefih|sefahete düşkün
 sefil|düşkün
+sehâvet|cömertlik
+seher|tan vakti
 sehhar|büyüleyici
 sehv|yanılma
+sekerât|can çekişme
 sekînet|huzur
+sekr|sarhoşluk
+selâm|barış
 selâmet|kurtuluş, esenlik
+selâmet-i kalb|kalbin selameti
 selef|önce geçenler
+selef-i salihin|ilk dönemin iyileri
+selîka|zevk
 selîm|sağlam
 sem|işitme
 semâ|gök
 semavat|gökler
+semâvî|göğe ait
 semerat|meyveler
 semere|meyve, sonuç
+semî|işiten
+senâ|övgü
+sene|yıl
+serâir|sırlar
 serbest|özgür
+serbestî|serbestlik
 serbestiyet|özgürlük
+serdar|komutan
+serî|hızlı
+serîr|taht
+serkeş|dik başlı
 sermaye|anamal
+sermedî|sonsuz
 sermest|kendinden geçmiş
 servet|zenginlik
+serçeşme|kaynak
 sevab|sevap
+seyahat|yolculuk
 seyr|gezme, seyretme
 seyyiat|günahlar
+seyyid|efendi
 sihir|büyü
+sikke|para
+sikke-i tasdik-i gaybî|gaybî tasdik mührü
 silsile|zincir, sıra
+silsile-i esbab|sebepler zinciri
+simâ|yüz
+sirâc|kandil
+siret|huy
 siyaset|politika
 siyasî|politik
 sohbet|konuşma
+su-i ahlâk|kötü ahlak
 su-i istimal|kötüye kullanma
 sû-i zan|kötü düşünme
+suâl|soru
+subh|sabah
+suhulet|kolaylık
 sukut|düşme
 sultan|hükümdar
+sultan-ı ezel|ezelî sultan
+sun'|yapma, sanat
+sun'-u İlahî|Allah'ın sanatı
 suret|görünüş, biçim
+sûret-i hakk|hak görünüşü
 sûret-i katiyede|kesin olarak
 surî|görünüşte olan
+sûz|yakma
+sübhan|noksansız (Allah)
+sübhanallah|Allah'ı tenzih ederim
+sükûn|durgunluk
 sükût|susma
+sülûk|tarikata girme
 sünnet|Peygamberimizin yolu
+sünnet-i seniyye|Peygamberimizin yolu
+sünnetullah|Allah'ın kanunu
 sür'at|hız
+sürûr|sevinç
 süruru|sevinç
+süveyda|kalbin içindeki siyah nokta
+sıbyan|çocuklar
 sıddık|çok doğru, sadakatli
 sıdk|doğruluk
+sıdk-ı mahz|tam doğruluk
 sıfat|nitelik
+sıfat-ı İlahiye|Allah'ın sıfatları
+sıfat-ı zâtiye|zatî sıfatlar
 sıhhat|sağlık
 sıkıntı|darlık
+sılâ|kavuşma; sıla
 sınıf|kategori
+sırat|yol; sırat köprüsü
+sırat-ı müstakim|doğru yol
 sırr|sır
+sırr-ı ihlâs|ihlâs sırrı
+sırr-ı tevhid|tevhid sırrı
 sıyanet|koruma
 taabbüd|ibadet etme
 taaccüb|şaşma
+taaddüt|çoğalma
+taaffün|kokuşma
 taahhüd|üstlenme
+taakkul|akletme
 taalluk|ilgi
+taallüm|öğrenme
 taammüm|genelleşme, yaygınlaşma
 taarruz|saldırı
 taassub|bağnazlık
@@ -1342,194 +2914,364 @@ taayyün|belirme
 tab'|baskı; tabiat
 tabakat|tabakalar
 tabakat-ı beşer|insan tabakaları
+tâbi|bağlı
 tabiat|doğa; huy
+tabib|doktor
 tabiî|doğal
+tâbiîn|sahabeyi görenler
 tabiiyyun|her şeyi tabiata veren maddeciler
 tabir|ifade
 tabir-i diğerle|başka deyişle
 tacir|tüccar
 taciz|rahatsız etme
+tadâd|sayma
 tadil|düzeltme
 tafsil|ayrıntılı anlatma
+tâgut|azgın; put
 tahakkuk|gerçekleşme
 tahakküm|baskı
 tahammül|dayanma
+taharet|temizlik
+tahassür|özlem
 tahavvül|değişme
+tahavvülât|değişimler
 tahayyül|hayal etme
+tahdid|sınırlama
 tahkik|araştırma, doğrulama
 tahkikî|araştırmaya dayanan
+tahkikî iman|araştırarak kazanılan iman
 tahkir|aşağılama
+tahlil|çözümleme
+tahliye|boşaltma
+tahmid|Allah'a hamd
 tahrib|yıkma
+tahrif|değiştirme
+tahrip|yıkma
+tahriş|kaşıma
 tahsil|öğrenim; elde etme
+tahsis|ayırma
+tahtessarâ|yer altı
+tahvil|çevirme
+tahşid|yığma
 tahşidat|yığınak
 takdir|değer biçme; Allah'ın ölçüyle yaratması
+takdir-i İlahî|Allah'ın takdiri
 takdis|kutsama
+tâ'kib|izleme
 taklid|körü körüne uyma
+taklidî|taklide dayanan
+takrib|yaklaştırma
+takrir|anlatım
 taksim|bölme
 taksir|kusur
+taktir|damıtma
 takva|Allah'tan korkup günahtan sakınma
 takviye|güçlendirme
 talebe|öğrenciler
+tâlî|ikincil
 tâlib|isteyen
 talim|öğretme
 tâm|tam
 tamah|açgözlülük
 tamamen|bütünüyle
 tamir|onarma
+tanin|yankı
 tanzim|düzenleme
+tanzimat|düzenlemeler
 tarafgir|taraf tutan
 tarif|tanımlama
+tarih|tarih
+tarihçe-i hayat|hayat hikâyesi
 tarik|yol
+tarîk-ı hak|hak yolu
 tarikat|tasavvuf yolu
+tasallut|saldırı
 tasarruf|idare etme; biriktirme
+tasarruf-u İlahî|Allah'ın tasarrufu
+tasavvuf|tasavvuf
 tasavvur|zihinde canlandırma
+tasavvurat|düşünceler
 tasdik|doğrulama
 tasdik etmek|doğrulamak
+tasfiye|arıtma
 tashih|düzeltme
+taslih|barıştırma
+tasvib|uygun bulma
 tasvir|anlatma, resmetme
 tatbik|uygulama
 tatil|ara verme
+tavâif|taifeler
 tavsiye|öneri
+tâvus|tavus kuşu
 tavır|davranış
 tayin|belirleme
+tayy|dürme
+tayy-i mekân|mekânı dürerek geçme
 tayyare|uçak
+tayyib|temiz, güzel
+tazarru|yalvarma
 tazib|eziyet etme
 tazim|saygı
+tazyik|baskı
 tağyir|değiştirme
+taşkın|coşkun
 taşra|dış
+teâli|yücelme
+teâmül|alışkanlık
 teavün|yardımlaşma
+tebâüd|uzaklaşma
 tebdil|değiştirme
+tebeddül|değişme
 tebessüm|gülümseme
 tebeyyün|açığa çıkma
 tebliğ|bildirme
+tebrik|kutlama
+tebşir|müjdeleme
 tecavüz|saldırı
 tecdid|yenileme
 teceddüd|yenilenme
+teceddüd-ü emsal|benzerlerin yenilenmesi
 tecelli|görünme, yansıma
+tecelli-i esma|isimlerin tecellisi
 tecelliyat|tecelliler
+tecessüm|cisimleşme
 tecezzi|bölünme
+tecrid|soyutlama
 tecrübe|deneme
+tecvid|Kur'an okuma kuralları
 tecziye|cezalandırma
+tedâbir|tedbirler
 tedavi|iyileştirme
 tedbir|önlem
+tedbir-i İlahî|Allah'ın tedbiri
+tedenni|gerileme
+tedkik|inceleme
 tedric|yavaş yavaş olma
 tedris|ders verme
+tedvin|toplama
 teemmül|derin düşünme
 teessüf|üzülme
 teessür|etkilenme
 tefahur|övünme
+tefahür|övünme
 tefekkür|derin düşünme
+tefekkür-ü İlahî|Allah'ı düşünme
 tefekkürî|düşünmeye ait
+tefelsüf|felsefecilik
+tefrika|ayrılık
 tefsir|açıklama, Kur'an yorumu
+tefsir-i Kur'an|Kur'an tefsiri
+tefviz|havale etme
+tehâlük|can atma
 tehdid|gözdağı
+tehevvür|öfke
 tehlike|tehlike
+tehlike-i küfr|küfür tehlikesi
+tekâlif|yükümlülükler
 tekâmül|olgunlaşma
 tekâsül|tembellik
+tekbir|Allah'ı yüceltme
+tekebbür|büyüklenme
 tekellüf|zorlama, gösteriş
+tekemmül|olgunlaşma
+tekessür|çoğalma
 tekfir|kâfir sayma
 teklif|öneri; yükümlülük
 teklifat|yükümlülükler
+tekmil|tamamlama
 tekrar|yineleme
 tekvin|yaratma
+tekvinî|yaratılışa ait
 tekzib|yalanlama
+telâfi|karşılama
 telakki|anlayış
+telakkiyat|anlayışlar
 telâş|acele, endişe
 telif|yazma, uzlaştırma
+telmih|ima
 temas|dokunma
 temayül|eğilim
 temaşa|seyretme
+temdid|uzatma
+temelluk|dalkavukluk
+temessül|görünme, benzeme
+temevvüc|dalgalanma
 temin|sağlama
 temizlik|temizlik
+temkin|ağırbaşlılık
 temsil|benzetme, örnekle anlatma
+temsilî|temsille
 temyiz|ayırt etme
+tenâsül|üreme
+tenevvür|aydınlanma
 tenezzül|alçalma
 tenkid|eleştiri
+tenkis|azaltma
 tensik|düzenleme
 tenvir|aydınlatma
 tenvir etmek|aydınlatmak
+tenzih|Allah'ı noksanlıklardan arındırma
+tenzil|indirme
 terakki|ilerleme
+terakki-i maddi|maddi ilerleme
 terakkiyat|ilerlemeler
 terakkiyat-ı medeniye|uygarlık ilerlemeleri
 teraküm|yığılma
 terbiye|eğitim, yetiştirme
 tercih|yeğleme
+tercüman|çevirmen
+tercüme|çeviri
+terdid|tereddüt
 tereddüd|kararsızlık
 tereşşuh|sızma
+terhib|korkutma
 terk|bırakma
+terkib|birleştirme
+terğib|özendirme
 tesadüf|rastlantı
+tesahub|sahip çıkma
 tesahüb|sahip çıkma
 tesanüd|dayanışma
 tesbih|Allah'ı noksanlıklardan tenzih etme
 tesbit|belirleme
 teselli|avutma
+teshil|kolaylaştırma
 teshir|boyun eğdirme
 tesir|etki
+te'sis|kurma
 teslim|teslim etme, boyun eğme
+teslimiyet|boyun eğme
+tesmiye|adlandırma
+tesri|hızlandırma
+tesvid|karalama
 tesviye|düzeltme
+tetebbu|inceleme
 tevafuk|denk gelme
 tevakkuf|durma
+tevâlüd|doğma
+tevârüs|miras alma
 tevazu|alçakgönüllülük
 tevcih|yöneltme
 tevehhüm|kuruntu
 tevekkül|Allah'a dayanma
+tevekkül-ü tâm|tam tevekkül
 tevellüd|doğma
 tevessü|genişleme
+tevessül|başvurma
+tevfik|başarı
 tevhid|Allah'ın birliği
+tevhid-i hakiki|gerçek tevhid
+te'vil|yorum
+tevkif|tutuklama
+tevzi|dağıtma
 tezahür|görünme
 tezahürat|görünüşler
+tezelzül|sarsılma
 tezkiye|temize çıkarma
+tezyid|artırma
 tezyin|süsleme
+teşahhus|kişilik kazanma
 teşbih|benzetme
 teşebbüs|girişim
+teşekkül|oluşma
 teşekkür|şükran
+teşettüt|dağınıklık
 teşevvüş|karışıklık
 teşhir|gösterme
 teşkil|oluşturma
 teşkilât|örgüt
+teşrif|şereflendirme
 teşvik|özendirme
 tibb|tıp
+tilâvet|Kur'an okuma
 tilmiz|öğrenci
 tiryak|panzehir, ilaç
+tufan|sel
 tûl|uzunluk
 tûl-i emel|uzun emel
 tuğyan|azgınlık
+tüccar|tüccar
 türab|toprak
+türbe|kabir yapısı
+tüvana|güçlü
+tıflî|çocukça
 tılsım|sır
+tıynet|yaradılış
 ubudiyet|kulluk
+ubûdiyet-i külliye|kapsamlı kulluk
+ucb|kendini beğenme
+uhrevî|ahirete ait
+uhuvvet|kardeşlik
+ukbâ|ahiret
 ukde|düğüm
+ukûl|akıllar
 ulema|âlimler
+ulûhiyet|ilahlık
 ulûm|ilimler
+ulûm-u cedide|yeni ilimler
+ulûm-u imaniye|iman ilimleri
 ulvî|yüce
+ulviyet|yücelik
 umum|genel
 umumî|genel
 umumiyet|genellik
+umûr|işler
+umûr-u âhiret|ahiret işleri
+umûr-u dünya|dünya işleri
 unsur|öğe
 usûl|yöntem
+usûl-ü din|dinin esasları
 uzuv|organ
+uzviyet|organik yapı
+vaad|söz
+vaaz|öğüt
 vâcib|zorunlu
+vâcib-ül vücud|varlığı zorunlu olan Allah
 vâcibü'l-vücud|varlığı zorunlu olan (Allah)
+vâdi|vadi
 vahdaniyet|Allah'ın birliği
 vahdet|birlik
+vahdet-i İslâmiye|İslam birliği
+vahdet-i vücud|varlığın birliği görüşü
+vahdet-i şuhud|görünenin birliği görüşü
 vâhid|bir, tek
+vahim|tehlikeli
 vâhime|kuruntu gücü
 vahy|Allah'tan gelen bildirim
 vahşet|yalnızlık, ürküntü
+vahşi|yabani
+vakar|ağırbaşlılık
 vakf|adama
 vaki|olan, meydana gelen
 vakit|zaman
+vakt|zaman
 vakıa|olay
 vâkıf|bilen, haberdar
+vâlâ|yüce
+vâlid|baba
+vâlidat|anneler
 valide|anne
+vârid|gelen
+vâris|mirasçı
 vasat|orta
+vasf|nitelik
 vâsi|geniş
 vasiyet|son istek
 vasıf|nitelik
+vâsıl|kavuşan
 vasıta|araç
 vatan|yurt
+vatandaş|yurttaş
 vatanperver|yurtsever
+vaz'|koyma
 vazife|görev
+vazife-i fıtriye|yaratılış görevi
+vazife-i ubudiyet|kulluk görevi
 vazih|açık
+vâzıh|açık
+vecd|kendinden geçme
 vech|yüz; yön
+vech-i İlahî|Allah'ın vechi
 vecih|yön, yüz
 vefa|sadakat
 vefat|ölüm
@@ -1537,107 +3279,217 @@ vehbî|Allah vergisi
 vehim|kuruntu
 velâkin|fakat
 velayet|velilik
+velâyet-i kübra|büyük velilik
 velhasıl|kısacası
 velî|Allah dostu
 verâ|şüphelilerden sakınma
+vesâit|vasıtalar
+vesika|belge
 vesile|sebep, araç
 vesvese|şüphe, kuruntu
+vesveseli|şüpheli
 veya|ya da
 vezaif|vazifeler
 vicdan|iç ses
+vifak|uyum
+visal|kavuşma
+vukû|olma
 vukuat|olaylar
 vukuf|bilgi
+vurûd|geliş
 vücub|zorunluluk
 vücud|varlık; beden
+vücûd-u hakiki|gerçek varlık
 vüs'at|genişlik
 vüsul|ulaşma
+yâd|anma
 yakîn|kesin bilgi
+yâr|dost
+yaver|yardımcı
 yed|el
+yed-i kudret|kudret eli
 yegâne|biricik
 yeis|ümitsizlik
+yekdiğer|birbiri
+yekpare|tek parça
+yemin|sağ; ant
+yevm|gün
+yevm-i kıyamet|kıyamet günü
+yevmî|günlük
+yüsr|kolaylık
+zâbit|subay
+zâhid|dünyadan el çeken
 zâhir|açık, dış görünüş
+zâhir-i hal|görünüş
+zahîre|erzak
 zâhiren|görünüşte
 zahirî|görünüşteki
 zahmet|sıkıntı
 zaif|zayıf
+zâil|geçici
+zâim|sanan
+zâkir|zikreden
+zalâm|karanlık
 zalim|haksızlık eden
+zâlimane|zalimce
+zalûm|çok zalim
 zaman|vakit
 zaman-ı hal|şimdiki zaman
+zamir|iç, gönül
+zan|sanı
+zann-ı galib|kuvvetli tahmin
 zâr|inleme
+zarafet|incelik
 zarar|ziyan
 zarf|kap; zarf
 zarif|ince
 zaruret|zorunluluk
+zaruret-i diniye|dinin zorunlu esası
 zarurî|zorunlu
 zât|kişi, öz
 zâtî|kendine ait
+zâtiye|özle ilgili
 zâyi|kayıp
+zeban|dil
+zehir|ağı
 zeka|zekâ
 zekât|zekât
+zelil|aşağılık
+zelzele|deprem
 zemin|yer
+zemistan|kış
 zemmi|kötüleme
 zeval|yok olma
+zevâlsiz|sonsuz
 zevk|lezzet
+zevk-i hayat|yaşama zevki
+zevk-i ruhanî|ruhani zevk
 zîhayat|canlı
 zikr|anma
+zikr-i hafî|gizli zikir
+zikr-i İlahî|Allah'ı anma
 zikrullah|Allah'ı anma
 zillet|aşağılık
+zimmet|borç
+zinde|canlı
+zînet|süs
+zîruh|ruhlu, canlı
 ziya|ışık
 ziyade|fazla
+ziyafet|şölen
+ziyan|zarar
 zîşuur|bilinçli
 zuhur|ortaya çıkma
 zuhurat|olaylar
 zulm|haksızlık
 zulmanî|karanlık
 zulmet|karanlık
+zulmet-i küfr|küfür karanlığı
+zurefa|zarifler
 züccaciye|cam eşya
 zühd|dünyaya gönül bağlamama
+zühre|Venüs
+zümre|grup
+zümrüd|zümrüt
 zıdd|karşıt
+zıddiyet|karşıtlık
 zıll|gölge
+zıll-ı zâil|geçici gölge
 zındık|dinsiz
 ölçü|mizan
 ölüm|ölüm
+ömür|hayat süresi
+üdeba|edipler
 ülfet|alışkanlık
+ümera|emirler
 ümid|umut
 ümmet|bir peygambere inananlar topluluğu
+ümmetî|ümmete ait
 ümmî|okuma yazma bilmeyen
 üns|alışma, ünsiyet
 ünsiyet|alışma, yakınlık
+üss|temel
+üstad|öğretmen
+ıhtar|uyarı
 ıslah|düzeltme
 ıstılah|terim
+ızhar|gösterme
 ıztırab|acı, sıkıntı
 ıztırar|çaresizlik
+ıztırârî|zorunlu
+şaheser|başyapıt
 şahid|tanık
+şahidane|şahit olarak
 şahs|kişi
 şahsî|kişisel
 şahsiyet|kişilik
+şahsiyet-i maneviye|tüzel kişilik
+şâkir|şükreden
 şakird|öğrenci
 şakirdân|öğrenciler
 şakirt|öğrenci
+şâmil|kapsayan
+şân|şeref
 şark|doğu
 şart|koşul
 şâyân|layık
 şa'şaa|parlaklık
+şebek|maymun
 şebeke|ağ
 şecaat|yiğitlik
+şecere|ağaç; soy kütüğü
 şefaat|aracılık
+şefik|şefkatli
 şefkat|acıma, sevgi
+şefkat-i İlahiye|Allah'ın şefkati
 şehadet|şahitlik
 şehid|şehit
+şehir|belde
 şehvet|aşırı istek
+şehvet-perest|şehvet düşkünü
+şekavet|haydutluk; kötülük
+şekk|şüphe
 şekl|biçim
 şems|güneş
+şemsiye|güneşe ait
 şer|kötülük
+şerâfet|şeref
+şerâit|şartlar
 şeref|onur
+şerefli|onurlu
 şerh|açıklama
 şeriat|Allah'ın kanunları, din
 şeriat-ı fıtriye|yaratılış kanunları
+şeriat-ı garra|parlak şeriat
+şerik|ortak
+şerîr|kötü
+şetm|sövme
 şevk|istek, heves
+şeyh|şeyh
+şeytan|iblis
+şeytanî|şeytana ait
+şiar|alamet
 şiddet|sertlik, kuvvet
 şiddetli|sert
+şifâ|iyileşme
+şifâhen|sözlü olarak
+şikâyât|şikâyetler
+şikâyet|yakınma
 şimdi|şimdi
 şirk|Allah'a ortak koşma
+şirk-i celî|açık şirk
+şirk-i hafî|gizli şirk
+şirket|ortaklık
+şuâ|ışın
+şuâlar|Risale'den bir kitap; ışınlar
+şûra|danışma kurulu
 şuun|işler, hâller
+şuûnat|işler, hâller
 şuur|bilinç
+şuur-u imanî|iman bilinci
 şükr|şükür
+şükr-ü örfî|sözlü şükür
 şükran|teşekkür
+şümûl|kapsam
+şüphe|kuşku
+şüpheler|kuşkular
