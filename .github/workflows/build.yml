@@ -40,7 +40,9 @@ jobs:
           tag_name: kafe-masraf-apk
           target_commitish: kafe-masraf
           name: Kafe Masraf (APK)
-          body: Tablete KafeMasraf.apk dosyasını indirip kurun. İnternetsiz çalışır, veriler tablette saklanır. Pusula'dan ayrıdır.
-          files: KafeMasraf.apk
+          body: Telefon/tablet için KafeMasraf.apk, bilgisayar için KafeMasraf.html. Veriler bulutta eşitlenir. Pusula'dan ayrıdır.
+          files: |
+            KafeMasraf.apk
+            web/KafeMasraf.html
           make_latest: false
           overwrite_files: true

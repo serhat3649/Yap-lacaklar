@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
         s.setTextZoom(100);
 
         web.setWebViewClient(new WebViewClient());

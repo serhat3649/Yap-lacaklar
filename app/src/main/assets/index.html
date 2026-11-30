@@ -72,6 +72,9 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .mchart{width:100%;height:auto;display:block}
 .mtip{font-size:13px;min-height:18px;margin-top:4px}
 .empty{color:var(--mute);padding:10px 0}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:2px;background:rgba(255,255,255,.18);color:#fff}
+.pill.off,.pill.perm,.pill.login{background:#ffe1a8;color:#5a3a00}
+body.ro #fcard,body.ro .w,body.ro [data-e],body.ro [data-x],body.ro [data-se],body.ro [data-sx],body.ro #sAdd{display:none!important}
 </style>
 </head>
 <body>
@@ -97,10 +100,13 @@ function itemCatGuess(it){
   var t=lc(it.d);
   var R=[['nalbur','Nalbur'],['elektrik','Elektrik'],['kablo','Elektrik'],['kereste','Kalıp / Kereste'],['beton','Beton / Şap'],['demir','Demir / Çelik'],['kum','Kum / Mıcır / Çimento'],['mıcır','Kum / Mıcır / Çimento'],['çimento','Kum / Mıcır / Çimento'],['bims','Duvar / Bims'],['nakliye','Nakliye'],['yemek','Yemek / Market'],['market','Yemek / Market'],['baklava','Yemek / Market'],['kira','Kira'],['emlak','Emlak / Tapu / Resmi'],['tapu','Emlak / Tapu / Resmi'],['patent','Emlak / Tapu / Resmi'],['ceza','Emlak / Tapu / Resmi'],['sandalye','Mobilya / Sandalye'],['ayna','Dekorasyon'],['iç mimar','Proje / Mühendislik']];
   for(var i=0;i<R.length;i++)if(t.indexOf(R[i][0])>=0)return R[i][1];return 'Diğer'}
-function norm(){S.subs=S.subs||[];S.cats=S.cats&&S.cats.length?S.cats:DEFCATS.slice();
+function norm(){S.subs=S.subs||[];S.items=S.items||[];S.partners=S.partners||['Ortak 1','Ortak 2','Ortak 3','Ortak 4'];
+  S.subs.forEach(function(s){s.id=String(s.id)});S.items.forEach(function(it){it.id=String(it.id);if(it.s!=null)it.s=String(it.s);else delete it.s});S.cats=S.cats&&S.cats.length?S.cats:DEFCATS.slice();
   S.subs.forEach(function(s){if(!s.cat)s.cat=subCatGuess(s)});
   S.items.forEach(function(it){if(!it.k)it.k='m';if(!it.c)it.c=itemCatGuess(it);if(S.cats.indexOf(it.c)<0)S.cats.push(it.c)});}
-function sub(id){return S.subs.find(function(s){return s.id===id})}
+function sub(id){return S.subs.find(function(s){return s.id===String(id)})}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function cmpId(a,b){var na=/^\d+$/.test(a),nb=/^\d+$/.test(b);if(na&&nb)return Number(a)-Number(b);if(na!==nb)return na?-1:1;return a<b?-1:a>b?1:0}
 norm();
 
 function fmt(n){return (Math.round(n*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺'}
@@ -130,8 +136,10 @@ function stats(){
 }
 
 /* ---------- render ---------- */
-function render(){
-  var h='<div class="top"><div class="topin"><h1>☕ Kafe Masraf</h1><button class="pdf" id="pdf">📄 PDF Özet → WhatsApp</button></div><div class="tabs">';
+function render(){pendingRender=false;
+  if(CLOUD&&!AUTH&&!skipLogin){document.getElementById('root').innerHTML=vLogin();bindLogin();return}
+  document.body.className=ro?'ro':'';
+  var h='<div class="top"><div class="topin"><h1>☕ Kafe Masraf <span id="sync" class="pill"></span></h1><button class="pdf" id="pdf">📄 PDF Özet'+(window.Android?' → WhatsApp':'')+'</button></div><div class="tabs">';
   [['ozet','Özet'],['masraf','Masraflar'],['taseron','Taşeronlar'],['grafik','Grafikler'],['ayar','Ayarlar']].forEach(function(t){h+='<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>'});
   h+='</div></div><div class="wrap">';
   var st=stats();
@@ -143,7 +151,7 @@ function render(){
   h+='<div id="del"></div><div class="status" id="gst"></div></div>';
   document.getElementById('root').innerHTML=h;
   if(tab==='masraf')renderList();
-  bind();
+  bind();paintSync();
 }
 
 function kindsBar(st){
@@ -206,7 +214,7 @@ function catSelect(id,val){return '<select id="'+id+'">'+S.cats.map(function(c){
 var lastCat='Nalbur';
 function vForm(){var P=S.partners,ed=editId!=null?S.items.find(function(x){return x.id===editId}):null;
   if(ed&&ed._k)kind=ed._k;else if(ed)kind=ed.k;
-  var h='<div class="card"><h2>'+(ed?'Masrafı düzenle':'Masraf ekle')+'</h2><form id="f">';
+  var h='<div class="card" id="fcard"><h2>'+(ed?'Masrafı düzenle':'Masraf ekle')+'</h2><form id="f">';
   h+='<div class="full"><div class="seg">'+['m','t','d'].map(function(k){return'<button type="button" data-k="'+k+'" class="'+(kind===k?'on':'')+'">'+KN[k]+'</button>'}).join('')+'</div></div>';
   h+='<div><label>Kim ödedi</label><select id="fp">'+P.map(function(n,i){return'<option value="'+i+'"'+(ed&&ed.p===i?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div>';
   h+='<div><label>Tutar (₺)</label><input id="fa" inputmode="decimal" placeholder="0,00" value="'+(ed?String(ed.a).replace('.',','):'')+'"></div>';
@@ -234,7 +242,7 @@ function filtered(){var P=S.partners,qq=lc(q).trim(),words=qq?qq.split(/\s+/):[]
     if(!words.length)return true;var s=it.k==='t'?sub(it.s):null;
     var hay=lc([it.d,it.c,KN[it.k],P[it.p],s?s.n:'',s?s.j:'',trDate(it.t),String(it.a),fmt(it.a)].join(' '));
     return words.every(function(w){return hay.indexOf(w)>=0||hay.replace(/\./g,'').indexOf(w.replace(/\./g,''))>=0});
-  }).sort(function(a,b){return (b.t||'').localeCompare(a.t||'')||b.id-a.id});}
+  }).sort(function(a,b){return (b.t||'').localeCompare(a.t||'')||cmpId(b.id,a.id)});}
 
 function renderList(){var box=document.getElementById('listBox');if(!box)return;var P=S.partners,list=filtered();
   var sm=list.reduce(function(a,b){return a+Number(b.a)},0),h='<div class="sum"><span>'+list.length+' kayıt</span><b>'+fmt(sm)+'</b></div>';
@@ -245,19 +253,22 @@ function renderList(){var box=document.getElementById('listBox');if(!box)return;
     h+='</tbody></table>';}
   box.innerHTML=h;
   box.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
-    var id=Number(b.dataset.x),it=S.items.find(function(x){return x.id===id});
+    var id=b.dataset.x,it=S.items.find(function(x){return x.id===id});
     confirmBox('“'+esc(it.d||it.c)+'” ('+fmt(it.a)+') silinsin mi?','Sil',function(){S.items=S.items.filter(function(x){return x.id!==id});render();save('st')});}});
-  box.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){editId=Number(b.dataset.e);render();window.scrollTo({top:0,behavior:'smooth'})}});
+  box.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){editId=b.dataset.e;render();window.scrollTo({top:0,behavior:'smooth'})}});
 }
 
-function vAyar(){var h='<div class="card"><h2>Ortaklar</h2><div class="grid">'+S.partners.map(function(n,i){return'<div><label>Ortak '+(i+1)+'</label><input data-n="'+i+'" value="'+esc(n)+'"></div>'}).join('')+'</div></div>';
-  h+='<div class="card"><h2>Kategoriler</h2><div class="small" style="margin-bottom:8px">Adını değiştirmek için üzerine yazın. Kullanılmayan kategori silinebilir.</div>';
+function vAyar(){var h=vAccount()+'<div class="card w"><h2>Ortaklar</h2><div class="grid">'+S.partners.map(function(n,i){return'<div><label>Ortak '+(i+1)+'</label><input data-n="'+i+'" value="'+esc(n)+'"></div>'}).join('')+'</div></div>';
+  h+='<div class="card w"><h2>Kategoriler</h2><div class="small" style="margin-bottom:8px">Adını değiştirmek için üzerine yazın. Kullanılmayan kategori silinebilir.</div>';
   S.cats.forEach(function(c,i){var used=S.items.filter(function(it){return it.c===c}).length;
     h+='<div class="row" style="margin-bottom:6px"><input data-cn="'+i+'" value="'+esc(c)+'" style="flex:1"><span class="small" style="width:70px;text-align:right">'+used+' kayıt</span><button class="x" data-cx="'+i+'" '+(used?'disabled style="opacity:.3"':'')+'>×</button></div>'});
   h+='<div class="row" style="margin-top:8px"><input id="ncat" placeholder="Yeni kategori adı" style="flex:1"><button class="btn2" id="ncatb">Ekle</button></div></div>';
-  h+='<div class="card"><h2>Paylaşma ve yedek</h2><div class="row"><button class="btn2" id="cv">Excel (CSV) paylaş</button><button class="btn2" id="bk">Yedek al</button><button class="btn2" id="rs">Yedekten yükle</button><input type="file" id="rf" accept=".json,application/json,text/plain,*/*" style="display:none"></div><div class="note">Yedeği haftada bir Drive’a veya WhatsApp’ta kendinize gönderin. Uygulama silinirse veriler de silinir.</div><div class="status" id="cs"></div></div>';
+  h+='<div class="card"><h2>Paylaşma ve yedek</h2><div class="row"><button class="btn2" id="cv">Excel (CSV) paylaş</button><button class="btn2" id="bk">Yedek al</button><button class="btn2 w" id="rs">Yedekten yükle</button><input type="file" id="rf" accept=".json,application/json,text/plain,*/*" style="display:none"></div><div class="note">Yedeği haftada bir Drive’a veya WhatsApp’ta kendinize gönderin. Uygulama silinirse veriler de silinir.</div><div class="status" id="cs"></div></div>';
   return h;}
 
+function vAccount(){if(!CLOUD)return'';
+  if(!AUTH)return '<div class="card"><h2>Bulut</h2><div class="small" style="margin-bottom:8px">Şu an yalnızca bu cihazda çalışıyor.</div><button class="btn" id="glogin">Giriş yap</button></div>';
+  return '<div class="card"><h2>Bulut hesabı</h2><div class="row" style="justify-content:space-between"><div><b>'+esc(AUTH.email)+'</b><div class="small">'+(ro?'Sadece görüntüleme':'Kayıt girebilir')+' · '+(QUEUE.length?QUEUE.length+' değişiklik gönderilmeyi bekliyor':'Tüm değişiklikler bulutta')+'</div></div><div class="row"><button class="btn2" id="gsync">Şimdi eşitle</button><button class="btn2" id="gout">Çıkış</button></div></div></div>'}
 function status(id,t){var e=document.getElementById(id);if(e)e.textContent=t}
 function confirmBox(msg,yesTxt,yes){var box=document.getElementById('del');
   box.innerHTML='<div class="banner" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:9;box-shadow:0 4px 18px rgba(0,0,0,.18);max-width:860px;margin:0 auto">'+msg+'<div class="row" style="margin-top:8px"><button class="btn" id="dy">'+yesTxt+'</button><button class="btn2" id="dn">Vazgeç</button></div></div>';
@@ -282,15 +293,15 @@ function bind(){
     var keep={fp:val('fp'),fa:val('fa'),fd:val('fd'),ft:val('ft')};kind=b.dataset.k;
     if(editId!=null){S.items.find(function(x){return x.id===editId})._k=kind}
     render();Object.keys(keep).forEach(function(id){var e=document.getElementById(id);if(e&&keep[id]!=='')e.value=keep[id]});}});
-  var fs=document.getElementById('fs');if(fs)fs.onchange=function(){var s=sub(Number(fs.value));if(s&&s.cat){document.getElementById('fc').value=s.cat}};
+  var fs=document.getElementById('fs');if(fs)fs.onchange=function(){var s=sub(fs.value);if(s&&s.cat){document.getElementById('fc').value=s.cat}};
   var f=document.getElementById('f');
   if(f)f.addEventListener('submit',function(ev){ev.preventDefault();
     var a=num(val('fa'));if(!(a>0)){status('st','Geçerli bir tutar girin.');return}
     var c=val('fc');if(c==='__new'||!c)c='Diğer';
     var rec={k:kind,p:Number(val('fp')),a:Math.round(a*100)/100,d:val('fd').trim(),t:val('ft')||today(),c:c};
-    if(kind==='t'){if(!S.subs.length){status('st','Önce bir taşeron ekleyin.');return}rec.s=Number(val('fs'))}
+    if(kind==='t'){if(!S.subs.length){status('st','Önce bir taşeron ekleyin.');return}rec.s=val('fs')}
     if(editId!=null){var it=S.items.find(function(x){return x.id===editId});delete it._k;delete it.s;Object.assign(it,rec);editId=null}
-    else{rec.id=S.seq++;S.items.push(rec)}
+    else{rec.id=newId();S.items.push(rec)}
     if(kind!=='t')lastCat=c;
     var keepP=rec.p,keepS=rec.s;render();var sel=document.getElementById('fp');if(sel)sel.value=keepP;var ss=document.getElementById('fs');if(ss&&keepS!=null){ss.value=keepS;}save('st');});
   var fcx=document.getElementById('fcx');if(fcx)fcx.onclick=function(){var it=S.items.find(function(x){return x.id===editId});if(it)delete it._k;editId=null;render()};
@@ -305,14 +316,17 @@ function bind(){
     var n=val('sn').trim();if(!n){status('sst','Taşeron adını girin.');return}
     var c=num(val('sc'));c=c>0?Math.round(c*100)/100:0;var cat=val('scat');if(cat==='__new'||!cat)cat='Diğer';
     var rec={n:n,j:val('sj').trim(),c:c,cat:cat};
-    if(editSub!=null)Object.assign(sub(editSub),rec);else{rec.id=S.seq++;S.subs.push(rec)}
+    if(editSub!=null)Object.assign(sub(editSub),rec);else{rec.id=newId();S.subs.push(rec)}
     editSub=null;showSubForm=false;render();save('sst');});
-  document.querySelectorAll('[data-se]').forEach(function(b){b.onclick=function(){editSub=Number(b.dataset.se);showSubForm=false;render();var n=document.getElementById('sn');if(n)n.scrollIntoView({block:'center'})}});
-  document.querySelectorAll('[data-sv]').forEach(function(b){b.onclick=function(){var s=sub(Number(b.dataset.sv));q=s.n;fP='all';fK='t';fC='all';tab='masraf';render();window.scrollTo(0,0)}});
-  document.querySelectorAll('[data-sx]').forEach(function(b){b.onclick=function(){var id=Number(b.dataset.sx);
+  document.querySelectorAll('[data-se]').forEach(function(b){b.onclick=function(){editSub=b.dataset.se;showSubForm=false;render();var n=document.getElementById('sn');if(n)n.scrollIntoView({block:'center'})}});
+  document.querySelectorAll('[data-sv]').forEach(function(b){b.onclick=function(){var s=sub(b.dataset.sv);q=s.n;fP='all';fK='t';fC='all';tab='masraf';render();window.scrollTo(0,0)}});
+  document.querySelectorAll('[data-sx]').forEach(function(b){b.onclick=function(){var id=b.dataset.sx;
     if(S.items.some(function(i){return i.k==='t'&&i.s===id})){status('sst','Bu taşerona ait ödemeler var; önce o ödemeleri silin veya başka taşerona aktarın.');return}
     confirmBox('“'+esc(sub(id).n)+'” taşeronu silinsin mi?','Sil',function(){S.subs=S.subs.filter(function(s){return s.id!==id});render();save('sst')});}});
   // ayarlar
+  var gl=document.getElementById('glogin');if(gl)gl.onclick=function(){skipLogin=false;render()};
+  var gs=document.getElementById('gsync');if(gs)gs.onclick=function(){flush()};
+  var go=document.getElementById('gout');if(go)go.onclick=logout;
   document.querySelectorAll('[data-n]').forEach(function(inp){inp.onchange=function(){var v=inp.value.trim()||('Ortak '+(Number(inp.dataset.n)+1));S.partners[Number(inp.dataset.n)]=v;save('cs')}});
   document.querySelectorAll('[data-cn]').forEach(function(inp){inp.onchange=function(){var i=Number(inp.dataset.cn),old=S.cats[i],v=inp.value.trim();
     if(!v||v===old){inp.value=old;return}if(S.cats.indexOf(v)>=0){status('cs','Bu isimde kategori zaten var.');inp.value=old;return}
@@ -336,18 +350,132 @@ function report(){var st=stats(),P=S.partners;
     kinds:st.kinds.map(function(x){return{n:KN[x.k],a:x.a,k:x.k}}),
     cats:st.cats,months:st.months.map(function(m){return{n:monthName(m.k),a:m.a}}),nodate:st.nodate,
     subs:S.subs.map(function(s){return{n:s.n,j:s.j||'',c:Number(s.c)||0,p:paidTo(s.id)}}).sort(function(a,b){return b.p-a.p}),
-    items:S.items.slice().sort(function(a,b){if(!a.t!==!b.t)return a.t?-1:1;return(b.t||'').localeCompare(a.t||'')||b.id-a.id}).map(function(it){var s=it.k==='t'?sub(it.s):null;return{t:trDate(it.t),p:P[it.p],k:KN[it.k],c:it.c,d:(s?s.n+(it.d?' – ':''):'')+(it.d||''),a:it.a}})};}
+    items:S.items.slice().sort(function(a,b){if(!a.t!==!b.t)return a.t?-1:1;return(b.t||'').localeCompare(a.t||'')||cmpId(b.id,a.id)}).map(function(it){var s=it.k==='t'?sub(it.s):null;return{t:trDate(it.t),p:P[it.p],k:KN[it.k],c:it.c,d:(s?s.n+(it.d?' – ':''):'')+(it.d||''),a:it.a}})};}
 function sendPdf(){
   if(window.Android&&Android.sharePdf){status('gst','PDF hazırlanıyor…');Android.sharePdf(JSON.stringify(report()),'Kafe_Masraf_Ozet_'+today()+'.pdf');setTimeout(function(){status('gst','')},3000);return}
-  status('gst','PDF yalnızca tablet uygulamasında oluşturulur.');}
-function shareFile(n,c,m){try{if(window.Android){Android.shareFile(n,c,m);return}}catch(e){}status('cs','Paylaşım yalnızca uygulamada çalışır.')}
+  printReport();}
+function shareFile(n,c,m){try{if(window.Android){Android.shareFile(n,c,m);return}}catch(e){}download(n,c,m)}
+
+/* ---------- tarayıcı yedekleri (bilgisayar) ---------- */
+function download(n,c,m){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:m}));a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function printReport(){var r=report(),h='<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Kafe Masraf Özeti '+r.date+'</title><style>body{font:11px/1.4 system-ui,Segoe UI,Roboto,sans-serif;color:#1f1d1a;margin:24px}h1{font-size:18px;margin:0}h2{font-size:13px;color:#7a4a24;margin:18px 0 6px}table{width:100%;border-collapse:collapse}td,th{padding:3px 4px;border-bottom:1px solid #e6e1d8;text-align:left}th{color:#6f6a62;font-weight:600}.r{text-align:right;white-space:nowrap}.b{height:8px;background:#257de0;border-radius:0 3px 3px 0}.head{background:#7a4a24;color:#fff;padding:12px 14px;border-radius:8px;display:flex;justify-content:space-between}@page{size:A4;margin:12mm}tr{page-break-inside:avoid}</style></head><body>';
+  h+='<div class="head"><div><h1>Kafe Ortaklık Masraf Özeti</h1>Rapor tarihi: '+r.date+'</div><div style="text-align:right"><b style="font-size:16px">'+fmt(r.total)+'</b><br>toplam masraf</div></div>';
+  h+='<h2>Ortakların masrafı</h2><table><tr><th>Ortak</th><th class="r">Toplam</th><th class="r">Pay</th><th class="r">Ortalamaya göre</th></tr>';
+  r.partners.forEach(function(o){h+='<tr><td><b>'+esc(o.n)+'</b></td><td class="r">'+fmt(o.a)+'</td><td class="r">%'+o.pct.toFixed(1).replace('.',',')+'</td><td class="r">'+(Math.abs(o.diff)<0.005?'Ortalamada':(o.diff>0?'+':'−')+fmt(Math.abs(o.diff)))+'</td></tr>'});
+  h+='</table><p><b>Kişi başı (¼): '+fmt(r.avg)+'</b> · '+r.kinds.map(function(k){return k.n+': '+fmt0(k.a)}).join(' · ')+'</p>';
+  function bars(t,l){var mx=l.length?Math.max.apply(null,l.map(function(x){return x.a})):1,x='<h2>'+t+'</h2><table>';l.forEach(function(c){x+='<tr><td style="width:150px">'+esc(c.n)+'</td><td><div class="b" style="width:'+(c.a/(mx||1)*100)+'%"></div></td><td class="r" style="width:140px">'+fmt0(c.a)+'</td></tr>'});return x+'</table>'}
+  h+=bars('Kategorilere göre',r.cats)+bars('Aylara göre',r.months);
+  if(r.subs.length){h+='<h2>Taşeronlar</h2><table><tr><th>Taşeron</th><th>İş</th><th class="r">Anlaşma</th><th class="r">Ödenen</th><th class="r">Kalan</th></tr>';
+    r.subs.forEach(function(o){var k=o.c-o.p;h+='<tr><td>'+esc(o.n)+'</td><td>'+esc(o.j)+'</td><td class="r">'+(o.c?fmt0(o.c):'—')+'</td><td class="r">'+fmt0(o.p)+'</td><td class="r">'+(o.c?(k<-0.005?'Fazla '+fmt0(-k):k>0.005?fmt0(k):'Bitti'):'—')+'</td></tr>'});h+='</table>'}
+  h+='<h2 style="page-break-before:always">Masraf listesi ('+r.items.length+' kayıt)</h2><table><tr><th>Tarih</th><th>Kim</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th class="r">Tutar</th></tr>';
+  r.items.forEach(function(o){h+='<tr><td>'+o.t+'</td><td>'+esc(o.p)+'</td><td>'+o.k+'</td><td>'+esc(o.c)+'</td><td>'+esc(o.d)+'</td><td class="r">'+fmt(o.a)+'</td></tr>'});
+  h+='<tr><td colspan="5"><b>Toplam</b></td><td class="r"><b>'+fmt(r.total)+'</b></td></tr></table></body></html>';
+  var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
+  f.contentDocument.open();f.contentDocument.write(h);f.contentDocument.close();
+  setTimeout(function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove()},2000)},300);}
+
+/* ---------- bulut eşitleme (Firebase Realtime Database, REST) ---------- */
+var CFG={apiKey:'AIzaSyAQSyNiZkFdkAiw7akbiHfuIUKvTBONslo',db:'https://kafe-masraf-default-rtdb.europe-west1.firebasedatabase.app',owner:'dJuHnQ3VJnY1jtYE7GmsXVMrnkH2'};
+var CLOUD=CFG.apiKey.indexOf('__')!==0;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function jget(k,d){try{var v=ls(k);return v?JSON.parse(v):d}catch(e){return d}}
+var AUTH=jget('kafe-auth',null),QUEUE=jget('kafe-queue',[]),LAST=null,idTok=null,idExp=0,busy=false,pendingRender=false,skipLogin=false,ro=false,SYNC='local';
+
+function clean(o){var r={};Object.keys(o).forEach(function(k){if(k[0]!=='_'&&k!=='id'&&o[k]!==undefined)r[k]=o[k]});return r}
+function snap(st){var o={meta:JSON.stringify({partners:st.partners,cats:st.cats}),items:{},subs:{}};
+  st.items.forEach(function(it){o.items[it.id]=JSON.stringify(clean(it))});st.subs.forEach(function(x){o.subs[x.id]=JSON.stringify(clean(x))});return o}
+function diffOps(a,b){var ops=[];if(a.meta!==b.meta)ops.push({p:'meta',b:JSON.parse(b.meta)});
+  ['items','subs'].forEach(function(col){Object.keys(b[col]).forEach(function(id){if(a[col][id]!==b[col][id])ops.push({p:col+'/'+id,b:JSON.parse(b[col][id])})});
+    Object.keys(a[col]).forEach(function(id){if(!(id in b[col]))ops.push({p:col+'/'+id,b:null})})});return ops}
+function enqueue(ops){ops.forEach(function(op){QUEUE=QUEUE.filter(function(q){return q.p!==op.p});QUEUE.push(op)});ls('kafe-queue',JSON.stringify(QUEUE))}
+function saveLocal(){var j=JSON.stringify(S);try{if(window.Android){Android.save(j);return true}}catch(e){return false}try{localStorage.setItem(LS,j);return true}catch(e){return false}}
 
 function save(sid){
-  try{if(window.Android){Android.save(JSON.stringify(S));status(sid,'Kaydedildi ✓');return}}catch(e){status(sid,'Kaydedilemedi!');return}
-  try{localStorage.setItem(LS,JSON.stringify(S));status(sid,'Kaydedildi ✓')}catch(e){status(sid,'Kaydedilemedi!')}
+  if(CLOUD&&AUTH&&LAST){var now=snap(S);enqueue(diffOps(LAST,now));LAST=now}
+  var ok=saveLocal();status(sid,!ok?'Kaydedilemedi!':(CLOUD&&AUTH?'Kaydedildi ✓':'Kaydedildi ✓ (yalnızca bu cihazda)'));
+  if(CLOUD&&AUTH)flush();
 }
-window.__kafe={S:function(){return S},report:report};
-render();
+
+function authErr(j){var m=(j&&j.error&&j.error.message)||'';return m}
+function token(){if(idTok&&Date.now()<idExp-60000)return Promise.resolve(idTok);
+  if(!AUTH||!AUTH.refresh){var e0=new Error('giriş yok');e0.auth=true;return Promise.reject(e0)}
+  return fetch('https://securetoken.googleapis.com/v1/token?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(AUTH.refresh)})
+    .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(authErr(j)||'oturum');if(r.status===400||r.status===403)e.auth=true;throw e}return j})})
+    .then(function(j){idTok=j.id_token;idExp=Date.now()+Number(j.expires_in)*1000;AUTH.refresh=j.refresh_token;AUTH.uid=j.user_id;ls('kafe-auth',JSON.stringify(AUTH));return idTok})}
+function login(email,pass){return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,returnSecureToken:true})})
+  .then(function(r){return r.json().then(function(j){if(!r.ok){var m=authErr(j);throw new Error(/INVALID|PASSWORD|EMAIL_NOT_FOUND|USER_DISABLED/.test(m)?'E-posta veya şifre hatalı.':/TOO_MANY/.test(m)?'Çok fazla deneme yapıldı, biraz sonra tekrar deneyin.':'Giriş yapılamadı ('+m+').')}return j})},
+    function(){throw new Error('İnternet bağlantısı yok.')})
+  .then(function(j){AUTH={email:j.email,refresh:j.refreshToken,uid:j.localId};idTok=j.idToken;idExp=Date.now()+Number(j.expiresIn)*1000;ls('kafe-auth',JSON.stringify(AUTH))})}
+function api(method,body){return token().then(function(t){return fetch(CFG.db.replace(/\/$/,'')+'/kafe.json?auth='+encodeURIComponent(t),{method:method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)})})
+  .then(function(r){if(r.status===401||r.status===403){var e=new Error('izin');e.perm=true;throw e}if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+
+function paintSync(){var e=document.getElementById('sync');if(!e)return;var n=QUEUE.length;
+  var t={local:'',ok:'☁ Eşitlendi',sync:'⟳ Eşitleniyor…',off:'⚠ Çevrimdışı'+(n?' · '+n+' bekliyor':''),perm:'⚠ Yazma izni yok',login:'Giriş gerekli'}[SYNC]||'';
+  e.textContent=t;e.style.display=t?'':'none';e.className='pill '+SYNC}
+function setSync(s){SYNC=s;paintSync()}
+function isBusyUI(){var a=document.activeElement,d=document.getElementById('del');return (a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))||(d&&d.innerHTML!=='')||editId!=null||editSub!=null||showSubForm}
+function softRender(){if(isBusyUI()){pendingRender=true;return}var y=window.scrollY;render();window.scrollTo(0,y)}
+document.addEventListener('focusout',function(){setTimeout(function(){if(pendingRender&&!isBusyUI())softRender()},400)});
+
+function fromCloud(c){c=c||{};var m=c.meta||{},st={partners:m.partners||S.partners,cats:m.cats||S.cats,items:[],subs:[]};
+  Object.keys(c.items||{}).forEach(function(id){var it=c.items[id];it.id=id;st.items.push(it)});
+  Object.keys(c.subs||{}).forEach(function(id){var x=c.subs[id];x.id=id;st.subs.push(x)});
+  QUEUE.forEach(function(op){if(op.p==='meta'){st.partners=op.b.partners;st.cats=op.b.cats;return}
+    var pr=op.p.split('/'),col=st[pr[0]],i=col.findIndex(function(x){return x.id===pr[1]});
+    if(op.b===null){if(i>=0)col.splice(i,1)}else{var o=JSON.parse(JSON.stringify(op.b));o.id=pr[1];if(i>=0)col[i]=o;else col.push(o)}});
+  return st}
+function applyCloud(c){var before=JSON.stringify(snap(S));S=fromCloud(c);norm();LAST=snap(S);saveLocal();
+  if(editId!=null&&!S.items.some(function(x){return x.id===editId}))editId=null;
+  if(JSON.stringify(LAST)!==before)softRender()}
+
+function fail(e){busy=false;
+  if(e&&e.auth){AUTH=null;idTok=null;ls('kafe-auth',null);setSync('login');render();return}
+  if(e&&e.perm){setSync('perm');if(!ro){ro=true;render()}return}
+  setSync('off')}
+function flush(){if(busy||!AUTH)return;busy=true;setSync('sync');
+  if(!QUEUE.length){api('GET').then(function(c){busy=false;applyCloud(c);setSync(QUEUE.length?'sync':'ok');if(QUEUE.length)flush()}).catch(fail);return}
+  var ops=QUEUE.slice(),body={};ops.forEach(function(op){body[op.p]=op.b});
+  api('PATCH',body).then(function(){QUEUE=QUEUE.filter(function(q){return ops.indexOf(q)<0});ls('kafe-queue',JSON.stringify(QUEUE));busy=false;flush()}).catch(fail)}
+
+function ckey(it,sn){return [it.t||'',it.p,Math.round(Number(it.a)*100),it.k,lc(it.d||'').trim(),lc(sn||'')].join('|')}
+function join(){setSync('sync');busy=true;
+  api('GET').then(function(c){busy=false;
+    if(!c||!c.items){var body={meta:{partners:S.partners,cats:S.cats},items:{},subs:{}};
+      S.items.forEach(function(it){body.items[it.id]=clean(it)});S.subs.forEach(function(x){body.subs[x.id]=clean(x)});
+      return api('PUT',body).then(function(){QUEUE=[];ls('kafe-queue','[]');ls('kafe-joined',AUTH.uid);applyCloud(body);setSync('ok');render();status('gst','Bu cihazdaki '+S.items.length+' kayıt buluta yüklendi ✓')})}
+    // bulutta veri var: bu cihazda olup bulutta olmayanları bul
+    var cs=c.subs||{},cnames={},cnt={};Object.keys(cs).forEach(function(id){cnames[lc(cs[id].n).trim()]=id});
+    Object.keys(c.items).forEach(function(id){var it=c.items[id],k=ckey(it,it.s&&cs[it.s]?cs[it.s].n:'');cnt[k]=(cnt[k]||0)+1});
+    var exItems=[],exSubs=[],map={};
+    S.items.forEach(function(it){var s=it.k==='t'?sub(it.s):null,k=ckey(it,s?s.n:'');if(cnt[k]){cnt[k]--;return}exItems.push(it)});
+    exItems.forEach(function(it){if(it.k!=='t'||it.s==null||map[it.s])return;var s=sub(it.s);if(!s)return;var cid=cnames[lc(s.n).trim()];
+      if(cid)map[it.s]=cid;else{var ns=clean(s);ns.id=newId();exSubs.push(ns);map[it.s]=ns.id}});
+    try{ls('kafe-cihaz-yedek',JSON.stringify(S))}catch(e){}
+    QUEUE=[];ls('kafe-queue','[]');ls('kafe-joined',AUTH.uid);applyCloud(c);setSync('ok');render();
+    if(exItems.length){var tot=exItems.reduce(function(a,b){return a+Number(b.a)},0);
+      confirmBox('Bu cihazda bulutta olmayan <b>'+exItems.length+' kayıt</b> var (toplam '+fmt(tot)+'). Buluta eklensin mi?','Buluta ekle',function(){
+        exSubs.forEach(function(s){S.subs.push(s)});
+        exItems.forEach(function(it){var o=clean(it);o.id=newId();if(o.s!=null)o.s=map[o.s]||o.s;S.items.push(o)});
+        norm();save('gst');render();status('gst',exItems.length+' kayıt buluta eklendi ✓')});}
+  }).catch(fail)}
+
+function vLogin(err){return '<div class="top"><div class="topin"><h1>☕ Kafe Masraf</h1></div></div><div class="wrap" style="max-width:440px"><div class="card"><h2>Giriş</h2><div class="small" style="margin-bottom:10px">Telefon, tablet ve bilgisayarda aynı kayıtları görmek için giriş yapın.</div><form id="lf" style="grid-template-columns:1fr"><div><label>E-posta</label><input id="le" type="email" autocomplete="username" value="'+esc(AUTH&&AUTH.email||ls('kafe-last-email')||'')+'"></div><div><label>Şifre</label><input id="lp" type="password" autocomplete="current-password"></div><button class="btn" type="submit">Giriş yap</button></form><div class="status" id="lst" style="margin-top:8px;color:var(--neg)">'+(err||'')+'</div><button class="btn2" id="lskip" style="margin-top:6px;width:100%">İnternetsiz devam et (yalnızca bu cihaz)</button></div></div>'}
+function bindLogin(){document.getElementById('lf').addEventListener('submit',function(ev){ev.preventDefault();var em=val('le').trim(),pw=val('lp');if(!em||!pw){status('lst','E-posta ve şifreyi girin.');return}
+    status('lst','');var b=document.querySelector('#lf .btn');b.disabled=true;b.textContent='Giriş yapılıyor…';ls('kafe-last-email',em);
+    login(em,pw).then(function(){startCloud(true)}).catch(function(e){b.disabled=false;b.textContent='Giriş yap';status('lst',e.message)})});
+  document.getElementById('lskip').onclick=function(){skipLogin=true;render()};}
+function logout(){if(QUEUE.length){confirmBox(QUEUE.length+' değişiklik henüz buluta gönderilmedi. Yine de çıkış yapılsın mı?','Çıkış yap',doLogout);return}doLogout()}
+function doLogout(){AUTH=null;idTok=null;ls('kafe-auth',null);ls('kafe-joined',null);QUEUE=[];ls('kafe-queue','[]');ro=false;setSync('login');render()}
+
+function startCloud(fresh){ro=!!(CFG.owner&&AUTH.uid&&AUTH.uid!==CFG.owner);LAST=snap(S);setSync('sync');render();
+  if(fresh||ls('kafe-joined')!==AUTH.uid)join();else flush()}
+
+window.__kafe={S:function(){return S},report:report,q:function(){return QUEUE}};
+norm();
+if(CLOUD&&AUTH)startCloud(false);else{if(CLOUD)SYNC='login';render()}
+if(CLOUD){setInterval(function(){if(AUTH&&document.visibilityState!=='hidden')flush()},15000);
+  document.addEventListener('visibilitychange',function(){if(AUTH&&document.visibilityState==='visible')flush()});
+  window.addEventListener('online',function(){if(AUTH)flush()});}
 })();
 </script>
 </body>
