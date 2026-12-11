@@ -276,17 +276,20 @@ object Lugat {
 
     // ---------------- asistana sorma ----------------
 
-    fun hasAssistant(ctx: Context) = AssistantSettings.apiKey(ctx).isNotBlank()
+    fun hasAssistant(ctx: Context) = AssistantSettings.ready(ctx)
 
-    /** Kelimenin cümledeki anlamını Claude'a sorar. İnternet ister; arka planda çağrılmalı. */
+    /** Kelimenin cümledeki anlamını asistana sorar. İnternet ister; arka planda çağrılmalı. */
     fun askAssistant(ctx: Context, word: String, sentence: String): String {
-        val key = AssistantSettings.apiKey(ctx)
-        if (key.isBlank()) throw AssistantException("Asistan ayarlarından API anahtarı gir.")
         val prompt = buildString {
             append("Risale-i Nur'da geçen \"").append(word).append("\" kelimesinin/ibaresinin anlamını ver.")
             if (sentence.isNotBlank()) append(" Geçtiği cümle: \"").append(sentence).append("\".")
             append(" Bu cümledeki anlamını sade Türkçeyle en fazla 12 kelimeyle yaz. Sadece anlamı yaz; tırnak, açıklama, giriş ekleme.")
         }
+        if (AssistantSettings.isOmni(ctx)) {
+            return OmniBridge.quick(ctx, prompt, 120).trim().trim('"').ifBlank { throw AssistantException("Cevap alınamadı.") }
+        }
+        val key = AssistantSettings.apiKey(ctx)
+        if (key.isBlank()) throw AssistantException("Asistan ayarlarından API anahtarı gir.")
         val body = JSONObject().apply {
             put("model", AssistantSettings.MODEL_FAST)
             put("max_tokens", 120)

@@ -105,7 +105,7 @@ fun AssistantScreen(onDataChanged: () -> Unit, autoPrompt: String?, onAutoPrompt
     var busy by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
-    var hasKey by remember { mutableStateOf(AssistantSettings.apiKey(ctx).isNotBlank()) }
+    var hasKey by remember { mutableStateOf(AssistantSettings.ready(ctx)) }
     val listState = rememberLazyListState()
     val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
@@ -173,7 +173,11 @@ fun AssistantScreen(onDataChanged: () -> Unit, autoPrompt: String?, onAutoPrompt
             Column(Modifier.weight(1f)) {
                 Text("Pusula", fontSize = if (imeOpen) 18.sp else 26.sp, fontWeight = FontWeight.Bold)
                 if (!imeOpen) Text(
-                    if (AssistantSettings.model(ctx) == AssistantSettings.MODEL_FAST) "Claude Haiku · hızlı" else "Claude Sonnet",
+                    when {
+                        AssistantSettings.isOmni(ctx) -> "OmniBridge · ücretsiz"
+                        AssistantSettings.model(ctx) == AssistantSettings.MODEL_FAST -> "Claude Haiku · hızlı"
+                        else -> "Claude Sonnet"
+                    },
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 )
             }
@@ -243,7 +247,7 @@ fun AssistantScreen(onDataChanged: () -> Unit, autoPrompt: String?, onAutoPrompt
     if (showSettings) {
         AssistantSettingsDialog(onClose = {
             showSettings = false
-            hasKey = AssistantSettings.apiKey(ctx).isNotBlank()
+            hasKey = AssistantSettings.ready(ctx)
             Brief.schedule(ctx)
         })
     }
@@ -285,7 +289,7 @@ private fun Welcome(hasKey: Boolean, openSettings: () -> Unit) {
             if (!hasKey) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Başlamak için ayarlardan Claude API anahtarını girmen gerekiyor.",
+                    "Başlamak için ayarlardan Claude API anahtarını ya da OmniBridge bilgilerini girmen gerekiyor.",
                     fontSize = 13.sp, color = Color(0xFFD9902F),
                 )
                 Button(onClick = openSettings) { Text("Ayarları aç") }
@@ -350,6 +354,11 @@ private fun AssistantSettingsDialog(onClose: () -> Unit) {
     val oldKey = remember { AssistantSettings.apiKey(ctx) }
     var key by remember { mutableStateOf("") }
     var model by remember { mutableStateOf(AssistantSettings.model(ctx)) }
+    var provider by remember { mutableStateOf(AssistantSettings.provider(ctx)) }
+    val oldOmniKey = remember { AssistantSettings.omniKey(ctx) }
+    var omniUrl by remember { mutableStateOf(AssistantSettings.omniUrl(ctx)) }
+    var omniKey by remember { mutableStateOf("") }
+    var omniModel by remember { mutableStateOf(AssistantSettings.omniModel(ctx)) }
     var about by remember { mutableStateOf(AssistantSettings.about(ctx)) }
     var briefOn by remember { mutableStateOf(AssistantSettings.briefOn(ctx)) }
     var bh by remember { mutableIntStateOf(AssistantSettings.briefHour(ctx)) }
@@ -361,6 +370,10 @@ private fun AssistantSettingsDialog(onClose: () -> Unit) {
     fun save() {
         if (key.isNotBlank()) AssistantSettings.setApiKey(ctx, key)
         AssistantSettings.setModel(ctx, model)
+        AssistantSettings.setProvider(ctx, provider)
+        AssistantSettings.setOmniUrl(ctx, omniUrl)
+        if (omniKey.isNotBlank()) AssistantSettings.setOmniKey(ctx, omniKey)
+        AssistantSettings.setOmniModel(ctx, omniModel)
         AssistantSettings.setAbout(ctx, about.trim().ifEmpty { AssistantSettings.DEFAULT_ABOUT })
         AssistantSettings.setBrief(ctx, briefOn, bh, bm)
         AppLock.setEnabled(ctx, lockOn)
@@ -372,37 +385,73 @@ private fun AssistantSettingsDialog(onClose: () -> Unit) {
         title = { Text("Ayarlar") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Claude API anahtarı", fontWeight = FontWeight.SemiBold)
-                OutlinedTextField(
-                    value = key, onValueChange = { key = it.trim() }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(if (oldKey.isBlank()) "sk-ant-…" else "Kayıtlı: …" + oldKey.takeLast(4))
-                    },
-                    visualTransformation = PasswordVisualTransformation(),
-                )
-                Text(
-                    "console.anthropic.com → API Keys bölümünden alınır. Anahtar sadece bu telefonda, şifreli saklanır.",
-                    fontSize = 12.sp, color = dim,
-                )
-                if (oldKey.isNotBlank()) {
-                    TextButton(onClick = { AssistantSettings.setApiKey(ctx, ""); onClose() }) {
-                        Text("Kayıtlı anahtarı sil", color = Color(0xFFD64545))
-                    }
-                }
-
-                Text("Model", fontWeight = FontWeight.SemiBold)
+                Text("Yapay zekâ", fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
-                        selected = model == AssistantSettings.MODEL_SMART,
-                        onClick = { model = AssistantSettings.MODEL_SMART },
-                        label = { Text("Sonnet (akıllı)") },
+                        selected = provider == AssistantSettings.PROVIDER_CLAUDE,
+                        onClick = { provider = AssistantSettings.PROVIDER_CLAUDE },
+                        label = { Text("Claude") },
                     )
                     FilterChip(
-                        selected = model == AssistantSettings.MODEL_FAST,
-                        onClick = { model = AssistantSettings.MODEL_FAST },
-                        label = { Text("Haiku (ucuz, hızlı)") },
+                        selected = provider == AssistantSettings.PROVIDER_OMNI,
+                        onClick = { provider = AssistantSettings.PROVIDER_OMNI },
+                        label = { Text("OmniBridge (ücretsiz)") },
                     )
+                }
+
+                if (provider == AssistantSettings.PROVIDER_OMNI) {
+                    OutlinedTextField(
+                        value = omniUrl, onValueChange = { omniUrl = it.trim() }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(), label = { Text("Adres") },
+                        placeholder = { Text("https://….vercel.app/api/v1") },
+                    )
+                    OutlinedTextField(
+                        value = omniKey, onValueChange = { omniKey = it.trim() }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(), label = { Text("OmniKey") },
+                        placeholder = { Text(if (oldOmniKey.isBlank()) "anahtar" else "Kayıtlı: …" + oldOmniKey.takeLast(4)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                    )
+                    OutlinedTextField(
+                        value = omniModel, onValueChange = { omniModel = it.trim() }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(), label = { Text("Model") },
+                    )
+                    Text(
+                        "Ücretsiz modellerle çalışır; internet araması yoktur. Model adını OmniBridge panelinden yaz.",
+                        fontSize = 12.sp, color = dim,
+                    )
+                } else {
+                    Text("Claude API anahtarı", fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value = key, onValueChange = { key = it.trim() }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text(if (oldKey.isBlank()) "sk-ant-…" else "Kayıtlı: …" + oldKey.takeLast(4))
+                        },
+                        visualTransformation = PasswordVisualTransformation(),
+                    )
+                    Text(
+                        "console.anthropic.com → API Keys bölümünden alınır. Anahtar sadece bu telefonda, şifreli saklanır.",
+                        fontSize = 12.sp, color = dim,
+                    )
+                    if (oldKey.isNotBlank()) {
+                        TextButton(onClick = { AssistantSettings.setApiKey(ctx, ""); onClose() }) {
+                            Text("Kayıtlı anahtarı sil", color = Color(0xFFD64545))
+                        }
+                    }
+
+                    Text("Model", fontWeight = FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(
+                            selected = model == AssistantSettings.MODEL_SMART,
+                            onClick = { model = AssistantSettings.MODEL_SMART },
+                            label = { Text("Sonnet (akıllı)") },
+                        )
+                        FilterChip(
+                            selected = model == AssistantSettings.MODEL_FAST,
+                            onClick = { model = AssistantSettings.MODEL_FAST },
+                            label = { Text("Haiku (ucuz, hızlı)") },
+                        )
+                    }
                 }
 
                 Text("Asistan seni nasıl tanısın?", fontWeight = FontWeight.SemiBold)

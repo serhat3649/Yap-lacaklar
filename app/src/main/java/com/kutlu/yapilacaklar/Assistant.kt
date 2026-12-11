@@ -24,6 +24,9 @@ object AssistantSettings {
     const val MODEL_SMART = "claude-sonnet-5-5"
     const val MODEL_FAST = "claude-haiku-5-5"
 
+    const val PROVIDER_CLAUDE = "claude"
+    const val PROVIDER_OMNI = "omni"
+
     const val DEFAULT_ABOUT =
         "Makine mühendisiyim. Kutlu Elektromekanik adında kendi şirketim var; mimarlara mekanik " +
             "tesisat projesi (sıhhi tesisat, ısıtma, klima, havalandırma, yangın) hazırlıyoruz ve " +
@@ -44,6 +47,22 @@ object AssistantSettings {
 
     fun apiKey(ctx: Context): String = secure(ctx).getString("api_key", "") ?: ""
     fun setApiKey(ctx: Context, k: String) = secure(ctx).edit().putString("api_key", k.trim()).apply()
+
+    fun provider(ctx: Context): String = plain(ctx).getString("provider", PROVIDER_CLAUDE) ?: PROVIDER_CLAUDE
+    fun setProvider(ctx: Context, p: String) = plain(ctx).edit().putString("provider", p).apply()
+    fun isOmni(ctx: Context) = provider(ctx) == PROVIDER_OMNI
+
+    /** OmniBridge (OpenAI uyumlu) adresi, ör. https://xxx.vercel.app/api/v1 */
+    fun omniUrl(ctx: Context): String = plain(ctx).getString("omni_url", "") ?: ""
+    fun setOmniUrl(ctx: Context, u: String) = plain(ctx).edit().putString("omni_url", u.trim().trimEnd('/')).apply()
+    fun omniKey(ctx: Context): String = secure(ctx).getString("omni_key", "") ?: ""
+    fun setOmniKey(ctx: Context, k: String) = secure(ctx).edit().putString("omni_key", k.trim()).apply()
+    fun omniModel(ctx: Context): String = plain(ctx).getString("omni_model", "auto") ?: "auto"
+    fun setOmniModel(ctx: Context, m: String) = plain(ctx).edit().putString("omni_model", m.trim().ifEmpty { "auto" }).apply()
+
+    /** Seçili sağlayıcı kullanıma hazır mı (anahtar/adres girilmiş mi) */
+    fun ready(ctx: Context): Boolean =
+        if (isOmni(ctx)) omniUrl(ctx).isNotBlank() && omniKey(ctx).isNotBlank() else apiKey(ctx).isNotBlank()
 
     fun model(ctx: Context): String = plain(ctx).getString("model", MODEL_FAST) ?: MODEL_FAST
     fun setModel(ctx: Context, m: String) = plain(ctx).edit().putString("model", m).apply()
@@ -98,7 +117,7 @@ object Assistant {
     private fun nowText(): String =
         SimpleDateFormat("d MMMM yyyy EEEE, HH:mm", TRX).format(Date())
 
-    private fun systemPrompt(ctx: Context) = """
+    internal fun systemPrompt(ctx: Context, web: Boolean = true) = """
 Adın Pusula; kullanıcının telefonundaki kişisel asistanısın. Uygulamada beş bölüm var: İşler (yapılacaklar ve hatırlatmalar), Namaz takibi (5 vakit), Kitap okuma takibi, Lügat (Risale-i Nur kelime kartları) ve Harcamalar. Araçlarla bu verileri okuyup değiştirebilirsin.
 
 Kullanıcı hakkında: ${AssistantSettings.about(ctx)}
@@ -117,7 +136,8 @@ Kurallar:
 - Brifing veya gün planı istenince önce get_overview çağır; planı saat aralıklarıyla, acil ve geciken işler önde olacak şekilde öner.
 - Lügat: Kullanıcı Risale-i Nur okurken anlamadığı kelimeleri sorar. "X ne demek" derse lugat_ara ile bak, sonra kısa açıkla. "X'i ekle / karta ekle / lügata ekle" ya da sadece kelime(ler) yazıp eklenmesini isterse lugat_ekle kullan; birden çok kelimeyi tek çağrıda gönder. Lügatta olmayan kelimenin anlamını Risale bağlamında kendin, sade Türkçeyle en fazla 12 kelimeyle ver. Kelime yazımı bozuk görünüyorsa (şapka, kesme eksik) doğru yazımla ekle.
 - Yaptığın değişikliği tek cümleyle teyit et (ör. "✅ Yarın 09:00 için eklendi: Murat'ı ara").
-- İnternet: Güncel ya da emin olmadığın bilgi gerektiğinde (haber, fiyat, döviz, hava, yönetmeliğin güncel hâli, bir ürün/firma, Risale'de bir ibarenin kaynağı vb.) web_search ile ara; cevabı kendi cümlelerinle kısa özetle. Kalıcı bilgi için (tanım, hesap yöntemi) arama yapma.
+${if (web) "- İnternet: Güncel ya da emin olmadığın bilgi gerektiğinde (haber, fiyat, döviz, hava, yönetmeliğin güncel hâli, bir ürün/firma, Risale'de bir ibarenin kaynağı vb.) web_search ile ara; cevabı kendi cümlelerinle kısa özetle. Kalıcı bilgi için (tanım, hesap yöntemi) arama yapma."
+else "- İnternete erişimin yok. Güncel bilgi (fiyat, döviz, haber) sorulursa bilemeyeceğini kısaca söyle."}
 - Verileri uydurma; bilmediğin şeyi araçla kontrol et. Genel sorulara (teknik hesap, yönetmelik vb.) bilgin dahilinde cevap ver, emin olmadığın yerde belirt.
 """.trim()
 
@@ -139,10 +159,10 @@ Kurallar:
             })
         }
 
-    private fun tools(ctx: Context): JSONArray = run {
+    internal fun tools(ctx: Context, web: Boolean = true): JSONArray = run {
         JSONArray().apply {
             // Claude'un sunucu tarafında çalışan internet araması
-            put(JSONObject().put("type", "web_search_20250305").put("name", "web_search").put("max_uses", 5)
+            if (web) put(JSONObject().put("type", "web_search_20250305").put("name", "web_search").put("max_uses", 5)
                 .put("user_location", JSONObject().put("type", "approximate").put("country", "TR").put("timezone", "Europe/Istanbul")))
             put(tool("get_overview", "Bugünün özeti: aktif/bugünkü/geciken işler, bugün ve dün namaz durumu, okuma hedefi ve serisi, okunan kitaplar."))
             put(tool("list_tasks", "İşleri listeler.", JSONObject().apply {
@@ -298,22 +318,12 @@ Kurallar:
      * Kullanıcının mesajını gönderir, araç çağrılarını telefonda çalıştırır ve son cevabı döndürür.
      * Arka planda (IO) çağrılmalı. [changed] veri değiştiyse true olur.
      */
-    fun ask(ctx: Context, history: List<ChatMsg>, userText: String): Pair<String, Boolean> {
-        val key = AssistantSettings.apiKey(ctx)
-        if (key.isBlank()) throw AssistantException("Önce ayarlardan API anahtarını gir.")
-
-        // Geçmişi (son 20 mesaj) sırayla birleştir: user/assistant dönüşümlü olmalı
-        val msgs = JSONArray()
-        var lastRole: String? = null
-        var buf = StringBuilder()
-        fun flush() {
-            if (lastRole != null && buf.isNotBlank()) {
-                msgs.put(JSONObject().put("role", lastRole).put("content", buf.toString()))
-            }
-            buf = StringBuilder()
-        }
-        // Sadece cevabı başarıyla alınmış (kullanıcı → asistan) çiftleri geçmişe koy.
-        // Hata alan mesajlar atılır; yoksa eski istek yeni mesajla birleşip TEKRAR uygulanır.
+    /**
+     * Geçmişi user/assistant dönüşümlü (rol, metin) listesine çevirir; son eleman yeni kullanıcı mesajıdır.
+     * Sadece cevabı başarıyla alınmış (kullanıcı → asistan) çiftler alınır.
+     * Hata alan mesajlar atılır; yoksa eski istek yeni mesajla birleşip TEKRAR uygulanır.
+     */
+    internal fun turns(history: List<ChatMsg>, userText: String): List<Pair<String, String>> {
         val pairs = ArrayList<ChatMsg>()
         val pendingUser = ArrayList<ChatMsg>()
         for (m in history) {
@@ -325,14 +335,20 @@ Kurallar:
                 pendingUser.clear()
             }
         }
-        for (m in pairs.takeLast(16)) {
-            lastRole = m.role
-            buf.append(if (m.role == "user") "[ÖNCEKİ MESAJ – zaten işlendi] " + m.text else m.text)
-            flush()
+        val out = pairs.takeLast(16).filter { it.text.isNotBlank() }.map {
+            it.role to (if (it.role == "user") "[ÖNCEKİ MESAJ – zaten işlendi] " + it.text else it.text)
         }
-        lastRole = "user"
-        buf.append(userText)
-        flush()
+        return out + ("user" to userText)
+    }
+
+    fun ask(ctx: Context, history: List<ChatMsg>, userText: String): Pair<String, Boolean> {
+        if (AssistantSettings.isOmni(ctx)) return OmniBridge.ask(ctx, turns(history, userText))
+
+        val key = AssistantSettings.apiKey(ctx)
+        if (key.isBlank()) throw AssistantException("Önce ayarlardan API anahtarını gir.")
+
+        val msgs = JSONArray()
+        turns(history, userText).forEach { (r, t) -> msgs.put(JSONObject().put("role", r).put("content", t)) }
 
         var changed = false
         // Talimat, araç listesi ve model bir mesajın tüm adımlarında AYNI kalmalı;
