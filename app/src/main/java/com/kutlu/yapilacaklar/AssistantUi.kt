@@ -370,7 +370,11 @@ private fun AssistantSettingsDialog(onClose: () -> Unit) {
     fun save() {
         if (key.isNotBlank()) AssistantSettings.setApiKey(ctx, key)
         AssistantSettings.setModel(ctx, model)
-        AssistantSettings.setProvider(ctx, provider)
+        // OmniBridge adresi/anahtarı girilmeden seçilirse Claude'da kal
+        val omniOk = omniUrl.isNotBlank() && (omniKey.isNotBlank() || oldOmniKey.isNotBlank())
+        AssistantSettings.setProvider(
+            ctx, if (provider == AssistantSettings.PROVIDER_OMNI && !omniOk) AssistantSettings.PROVIDER_CLAUDE else provider
+        )
         AssistantSettings.setOmniUrl(ctx, omniUrl)
         if (omniKey.isNotBlank()) AssistantSettings.setOmniKey(ctx, omniKey)
         AssistantSettings.setOmniModel(ctx, omniModel)

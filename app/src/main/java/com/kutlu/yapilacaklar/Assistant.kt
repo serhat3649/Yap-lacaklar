@@ -50,7 +50,9 @@ object AssistantSettings {
 
     fun provider(ctx: Context): String = plain(ctx).getString("provider", PROVIDER_CLAUDE) ?: PROVIDER_CLAUDE
     fun setProvider(ctx: Context, p: String) = plain(ctx).edit().putString("provider", p).apply()
-    fun isOmni(ctx: Context) = provider(ctx) == PROVIDER_OMNI
+    /** OmniBridge seçili VE adresi/anahtarı girilmiş mi? Değilse Claude kullanılır. */
+    fun isOmni(ctx: Context) =
+        provider(ctx) == PROVIDER_OMNI && omniUrl(ctx).isNotBlank() && omniKey(ctx).isNotBlank()
 
     /** OmniBridge (OpenAI uyumlu) adresi, ör. https://xxx.vercel.app/api/v1 */
     fun omniUrl(ctx: Context): String = plain(ctx).getString("omni_url", "") ?: ""
@@ -62,7 +64,7 @@ object AssistantSettings {
 
     /** Seçili sağlayıcı kullanıma hazır mı (anahtar/adres girilmiş mi) */
     fun ready(ctx: Context): Boolean =
-        if (isOmni(ctx)) omniUrl(ctx).isNotBlank() && omniKey(ctx).isNotBlank() else apiKey(ctx).isNotBlank()
+        isOmni(ctx) || apiKey(ctx).isNotBlank()
 
     fun model(ctx: Context): String = plain(ctx).getString("model", MODEL_FAST) ?: MODEL_FAST
     fun setModel(ctx: Context, m: String) = plain(ctx).edit().putString("model", m).apply()
