@@ -55,8 +55,9 @@ import java.util.Locale
 
 private val SHORT_FORMAT = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("tr-TR"))
 
-/** Hedef çizgisinin eğimi: haftada 0,5 kg. */
-private const val KG_PER_DAY = 0.5 / 7
+/** Hedef çizgisinin eğimi. */
+private const val KG_PER_WEEK = 0.75
+private const val KG_PER_DAY = KG_PER_WEEK / 7
 
 @Composable
 internal fun ProgressScreen() {
@@ -148,7 +149,7 @@ private fun WeightCard() {
     }
 }
 
-/** Düz çizgi: ölçülen kilo. Kesik çizgi: ilk ölçümden hedefe haftada 0,5 kg. */
+/** Düz çizgi: ölçülen kilo. Kesik çizgi: ilk ölçümden hedefe haftada KG_PER_WEEK. */
 @Composable
 private fun WeightChart(body: List<BodyLog>, goal: Double) {
     val firstDay = LocalDate.parse(body.first().date).toEpochDay()
@@ -181,7 +182,7 @@ private fun WeightChart(body: List<BodyLog>, goal: Double) {
             Text("${decimal(bottom.toDouble())} kg", fontSize = 11.sp, color = dimColor(), modifier = Modifier.weight(1f))
             Text(LocalDate.ofEpochDay(firstDay + days.toLong()).format(SHORT_FORMAT), fontSize = 11.sp, color = dimColor())
         }
-        if (hasTarget) Text("Kesik çizgi: haftada 0,5 kg hedefi", fontSize = 11.sp, color = dashed)
+        if (hasTarget) Text("Kesik çizgi: haftada ${decimal(KG_PER_WEEK)} kg hedefi", fontSize = 11.sp, color = dashed)
     }
 }
 
@@ -210,12 +211,12 @@ private fun StepsCard() {
             }
             else -> {
                 val week = (-6..0).map { TrackStore.dayMs(it) }.map { it to (steps[TrackStore.dayKey(it)] ?: 0) }
-                val max = week.maxOf { it.second }
-                Text("Bugün ${week.last().second}", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("Bugün ${week.last().second} / ${SportStore.STEP_GOAL}", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                SportProgress(week.last().second, SportStore.STEP_GOAL)
                 week.reversed().drop(1).forEach { (ms, count) ->
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(LocalDate.parse(TrackStore.dayKey(ms)).format(SHORT_FORMAT), fontSize = 13.sp, modifier = Modifier.width(64.dp))
-                        Column(Modifier.weight(1f)) { SportProgress(count, max) }
+                        Column(Modifier.weight(1f)) { SportProgress(count, SportStore.STEP_GOAL) }
                         Text("$count", fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
                     }
                 }

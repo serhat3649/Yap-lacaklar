@@ -1,0 +1,155 @@
+Kahvaltı|Haşlanmış yumurta|1 adet|75|6|S
+Kahvaltı|Yağda yumurta|1 adet|110|6|O
+Kahvaltı|Menemen|1 porsiyon (200 g)|210|11|O
+Kahvaltı|Sade omlet|2 yumurta|200|13|O
+Kahvaltı|Peynirli omlet|2 yumurta + 30 g peynir|280|18|O
+Kahvaltı|Beyaz peynir, tam yağlı|1 dilim (30 g)|85|5|O
+Kahvaltı|Beyaz peynir, az yağlı|1 dilim (30 g)|55|6|S
+Kahvaltı|Lor peyniri|3 yemek kaşığı (60 g)|55|8|S
+Kahvaltı|Kaşar peyniri|1 dilim (30 g)|115|8|O
+Kahvaltı|Zeytin|5 adet|45|0|O
+Kahvaltı|Bal|1 tatlı kaşığı|30|0|O
+Kahvaltı|Reçel|1 tatlı kaşığı|30|0|O
+Kahvaltı|Tahin pekmez|1 yemek kaşığı|75|2|O
+Kahvaltı|Tereyağı|1 tatlı kaşığı (5 g)|37|0|O
+Kahvaltı|Yulaf ezmesi|5 yemek kaşığı (50 g)|190|7|S
+Kahvaltı|Sucuk|4 dilim (40 g)|170|8|A
+Kahvaltı|Salam|2 dilim (30 g)|75|4|A
+Kahvaltı|Hindi füme|3 dilim (45 g)|50|9|S
+Kahvaltı|Simit|1 adet (100 g)|290|9|A
+Kahvaltı|Peynirli poğaça|1 adet (70 g)|260|6|A
+Kahvaltı|Peynirli su böreği|1 dilim (150 g)|370|13|A
+Ekmek|Tam buğday ekmeği|1 dilim (30 g)|70|3|S
+Ekmek|Beyaz ekmek|1 dilim (30 g)|80|3|O
+Ekmek|Çavdar ekmeği|1 dilim (30 g)|75|3|S
+Ekmek|Lavaş|1 adet (60 g)|165|5|O
+Ekmek|Bazlama|Yarım (75 g)|190|6|O
+Ekmek|Ramazan pidesi|1 dilim (50 g)|135|4|O
+Çorba|Mercimek çorbası|1 kase (250 ml)|150|8|S
+Çorba|Ezogelin çorbası|1 kase (250 ml)|160|7|S
+Çorba|Tarhana çorbası|1 kase (250 ml)|140|5|S
+Çorba|Yayla çorbası|1 kase (250 ml)|150|6|S
+Çorba|Tavuk suyu çorba|1 kase (250 ml)|120|9|S
+Çorba|Domates çorbası|1 kase (250 ml)|140|3|O
+Çorba|Sebze çorbası|1 kase (250 ml)|100|3|S
+Çorba|İşkembe çorbası|1 kase (250 ml)|190|14|O
+Çorba|Kelle paça çorbası|1 kase (250 ml)|240|18|O
+Et|Izgara tavuk göğsü|150 g pişmiş|245|46|S
+Et|Tavuk but, derisiz|150 g pişmiş|270|37|S
+Et|Tavuk şiş|1 porsiyon (150 g)|250|40|S
+Et|Tavuk sote|1 porsiyon (200 g)|270|32|S
+Et|Izgara köfte|5 adet (150 g)|370|30|O
+Et|Dana biftek, ızgara|150 g pişmiş|300|42|S
+Et|Kuzu pirzola|3 adet (150 g)|440|37|O
+Et|Et sote|1 porsiyon (200 g)|340|33|O
+Et|Dana haşlama|1 porsiyon (250 g)|330|34|O
+Et|Kuzu tandır|150 g|400|38|O
+Et|Adana kebap|1 şiş (150 g)|420|27|A
+Et|Tavuk döner, sade|100 g|200|24|O
+Et|Et döner, sade|100 g|260|23|O
+Et|İskender|1 porsiyon|800|42|A
+Et|Hindi göğsü|150 g pişmiş|220|45|S
+Et|Dana ciğer tava|150 g|330|36|O
+Balık|Izgara levrek|150 g pişmiş|190|35|S
+Balık|Izgara çipura|150 g pişmiş|210|34|S
+Balık|Izgara somon|150 g pişmiş|310|36|S
+Balık|Hamsi, fırın|150 g pişmiş|270|36|S
+Balık|Hamsi tava|150 g|390|32|O
+Balık|Istavrit, ızgara|150 g pişmiş|230|35|S
+Balık|Ton balığı, süzülmüş|1 kutu (100 g)|120|26|S
+Balık|Balık ekmek|1 adet|480|28|A
+Ev yemeği|Kuru fasulye|1 porsiyon (250 g)|290|15|S
+Ev yemeği|Etli kuru fasulye|1 porsiyon (250 g)|370|23|O
+Ev yemeği|Etli nohut|1 porsiyon (250 g)|380|23|O
+Ev yemeği|Yeşil mercimek yemeği|1 porsiyon (250 g)|250|15|S
+Ev yemeği|Barbunya pilaki|1 porsiyon (200 g)|230|10|S
+Ev yemeği|Zeytinyağlı taze fasulye|1 porsiyon (200 g)|140|3|S
+Ev yemeği|Etli taze fasulye|1 porsiyon (250 g)|230|14|S
+Ev yemeği|Ispanak yemeği|1 porsiyon (200 g)|130|6|S
+Ev yemeği|Kıymalı ıspanak|1 porsiyon (250 g)|220|14|S
+Ev yemeği|Kabak yemeği|1 porsiyon (200 g)|110|3|S
+Ev yemeği|Bamya|1 porsiyon (200 g)|120|4|S
+Ev yemeği|Bezelye yemeği|1 porsiyon (200 g)|180|8|S
+Ev yemeği|Pırasa|1 porsiyon (200 g)|150|3|S
+Ev yemeği|Türlü|1 porsiyon (250 g)|180|5|S
+Ev yemeği|İmam bayıldı|1 porsiyon (200 g)|230|3|O
+Ev yemeği|Karnıyarık|1 porsiyon (250 g)|330|14|O
+Ev yemeği|Musakka|1 porsiyon (250 g)|330|15|O
+Ev yemeği|Etli biber dolması|2 adet (250 g)|320|14|O
+Ev yemeği|Etli lahana sarma|6 adet (200 g)|290|12|O
+Ev yemeği|Zeytinyağlı yaprak sarma|5 adet (125 g)|210|3|O
+Ev yemeği|Patates yemeği|1 porsiyon (250 g)|230|5|O
+Ev yemeği|Fırın patates|1 orta boy (150 g)|140|4|S
+Ev yemeği|Güveç, etli|1 porsiyon (300 g)|350|25|O
+Pilav ve makarna|Pirinç pilavı|5 yemek kaşığı (125 g)|200|4|O
+Pilav ve makarna|Bulgur pilavı|5 yemek kaşığı (125 g)|160|5|S
+Pilav ve makarna|Makarna, sade|1 kase (150 g pişmiş)|230|8|O
+Pilav ve makarna|Kıymalı makarna|1 porsiyon (250 g)|430|20|O
+Pilav ve makarna|Mantı, yoğurtlu|1 porsiyon (250 g)|480|20|A
+Pilav ve makarna|Erişte|1 kase (150 g pişmiş)|240|8|O
+Hamur işi ve hazır|Lahmacun|1 adet (120 g)|290|13|O
+Hamur işi ve hazır|Kıymalı pide|1 adet (250 g)|650|30|A
+Hamur işi ve hazır|Kaşarlı pide|1 adet (250 g)|720|32|A
+Hamur işi ve hazır|Peynirli gözleme|1 adet (200 g)|480|17|A
+Hamur işi ve hazır|Çiğ köfte dürüm|1 adet|400|9|A
+Hamur işi ve hazır|Tavuk döner dürüm|1 adet|520|30|A
+Hamur işi ve hazır|Et döner dürüm|1 adet|620|30|A
+Hamur işi ve hazır|Kaşarlı tost|1 adet|350|15|A
+Hamur işi ve hazır|Hamburger|1 adet|520|25|A
+Hamur işi ve hazır|Pizza|1 dilim (110 g)|290|12|A
+Hamur işi ve hazır|Patates kızartması|1 orta porsiyon (120 g)|370|4|A
+Hamur işi ve hazır|Kumpir, dolu|1 adet|750|20|A
+Salata ve yoğurt|Çoban salata, yağsız|1 kase (200 g)|45|2|S
+Salata ve yoğurt|Çoban salata, 1 kaşık yağlı|1 kase (200 g)|135|2|S
+Salata ve yoğurt|Mevsim salata, yağsız|1 kase (150 g)|30|2|S
+Salata ve yoğurt|Ton balıklı salata|1 porsiyon|250|28|S
+Salata ve yoğurt|Tavuklu salata|1 porsiyon|320|36|S
+Salata ve yoğurt|Piyaz|1 porsiyon (200 g)|230|11|O
+Salata ve yoğurt|Zeytinyağı|1 yemek kaşığı (10 g)|90|0|O
+Salata ve yoğurt|Yoğurt, tam yağlı|1 kase (200 g)|125|7|S
+Salata ve yoğurt|Yoğurt, yarım yağlı|1 kase (200 g)|95|8|S
+Salata ve yoğurt|Süzme yoğurt|1 kase (150 g)|150|13|S
+Salata ve yoğurt|Cacık|1 kase (200 g)|85|5|S
+Salata ve yoğurt|Humus|3 yemek kaşığı (75 g)|180|6|O
+Salata ve yoğurt|Turşu|1 kase (100 g)|15|1|S
+Meyve|Elma|1 orta (180 g)|95|0|S
+Meyve|Armut|1 orta (180 g)|100|1|S
+Meyve|Portakal|1 orta (150 g)|70|1|S
+Meyve|Mandalina|2 adet (150 g)|80|1|S
+Meyve|Muz|1 orta (120 g)|105|1|S
+Meyve|Üzüm|1 kase (150 g)|105|1|O
+Meyve|Çilek|1 kase (150 g)|50|1|S
+Meyve|Karpuz|1 dilim (300 g)|90|2|S
+Meyve|Kavun|1 dilim (250 g)|85|2|S
+Meyve|Kivi|1 adet (75 g)|45|1|S
+Meyve|Nar|Yarım (140 g tane)|115|2|S
+Meyve|Kuru kayısı|5 adet (35 g)|85|1|O
+Meyve|Hurma|2 adet (medjool, 48 g)|135|1|O
+Atıştırmalık|Badem, çiğ|1 avuç (25 g)|145|5|O
+Atıştırmalık|Ceviz|4 yarım (15 g)|100|2|O
+Atıştırmalık|Fındık|1 avuç (25 g)|160|4|O
+Atıştırmalık|Leblebi|1 avuç (30 g)|110|6|S
+Atıştırmalık|Ay çekirdeği|1 avuç iç (30 g)|175|6|A
+Atıştırmalık|Bitter çikolata|2 kare (20 g)|115|2|O
+Atıştırmalık|Sütlü çikolata|1 küçük (40 g)|215|3|A
+Atıştırmalık|Cips|1 küçük paket (45 g)|240|3|A
+Atıştırmalık|Bisküvi|4 adet (30 g)|140|2|A
+Tatlı|Baklava|2 dilim (80 g)|340|5|A
+Tatlı|Künefe|1 porsiyon (150 g)|530|13|A
+Tatlı|Sütlaç|1 kase (200 g)|260|7|A
+Tatlı|Güllaç|1 porsiyon (200 g)|270|7|A
+Tatlı|İrmik helvası|1 porsiyon (100 g)|360|5|A
+Tatlı|Aşure|1 kase (200 g)|280|5|A
+Tatlı|Dondurma|2 top (100 g)|200|4|A
+İçecek|Su, sade çay, sade kahve|1 bardak|0|0|S
+İçecek|Çay, 1 şekerli|1 bardak|12|0|O
+İçecek|Türk kahvesi, sade|1 fincan|5|0|S
+İçecek|Sütlü kahve, şekersiz|1 kupa (200 ml süt)|120|7|O
+İçecek|Süt, yarım yağlı|1 bardak (200 ml)|95|6|S
+İçecek|Ayran|1 bardak (200 ml)|75|4|S
+İçecek|Kefir, sade|1 bardak (200 ml)|115|6|S
+İçecek|Sade maden suyu|1 şişe|0|0|S
+İçecek|Portakal suyu|1 bardak (200 ml)|90|1|O
+İçecek|Kola|1 kutu (330 ml)|140|0|A
+İçecek|Şekersiz kola|1 kutu (330 ml)|1|0|O
+İçecek|Meyve suyu, hazır|1 kutu (200 ml)|100|0|A

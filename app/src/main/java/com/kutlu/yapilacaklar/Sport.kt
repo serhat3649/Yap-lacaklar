@@ -70,8 +70,8 @@ data class Program(
                 Move("Biceps curl"), Move("Ab crunch"),
             ),
             sets = "2x12 / 3x10 / 3x12",
-            cardio = "10 / 15 / 20 / 25",
-            walk = "30 / 30 / 35 / 40",
+            cardio = "15 / 20 / 25 / 30",
+            walk = "40 / 45 / 50 / 60",
         )
 
         private fun movesJson(moves: List<Move>) = JSONArray().apply {
@@ -165,7 +165,8 @@ data class Suggestion(val kg: Double, val reason: String)
 
 data class BodyLog(val date: String, val kg: Double, val waist: Double)
 
-data class ProteinLog(val date: String, val name: String, val grams: Int)
+/** Yenen bir öğe; [protein] gram. */
+data class FoodLog(val date: String, val name: String, val kcal: Int, val protein: Int)
 
 typealias LiftDays = Map<String, Map<String, LiftLog>>
 
@@ -173,6 +174,7 @@ typealias LiftDays = Map<String, Map<String, LiftLog>>
 object SportStore {
     const val WATER = "water"
     const val STEPS = "steps"
+    const val STEP_GOAL = 8000
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("sport", Context.MODE_PRIVATE)
 
@@ -258,12 +260,15 @@ object SportStore {
     fun loadGoal(ctx: Context): Double = prefs(ctx).getFloat("goal", 0f).toDouble()
     fun saveGoal(ctx: Context, kg: Double) = prefs(ctx).edit().putFloat("goal", kg.toFloat()).apply()
 
-    fun loadProtein(ctx: Context): List<ProteinLog> =
-        loadList(ctx, "protein") { ProteinLog(it.getString("date"), it.optString("name"), it.optInt("g", 0)) }
+    fun loadFood(ctx: Context): List<FoodLog> =
+        loadList(ctx, "protein") { FoodLog(it.getString("date"), it.optString("name"), it.optInt("kcal", 0), it.optInt("g", 0)) }
 
-    fun saveProtein(ctx: Context, list: List<ProteinLog>) = saveList(ctx, "protein", list) {
-        JSONObject().put("date", it.date).put("name", it.name).put("g", it.grams)
+    fun saveFood(ctx: Context, list: List<FoodLog>) = saveList(ctx, "protein", list) {
+        JSONObject().put("date", it.date).put("name", it.name).put("kcal", it.kcal).put("g", it.protein)
     }
+
+    fun loadKcalGoal(ctx: Context): Int = prefs(ctx).getInt("kcal_goal", 1950)
+    fun saveKcalGoal(ctx: Context, n: Int) = prefs(ctx).edit().putInt("kcal_goal", n).apply()
 
     fun loadProteinGoal(ctx: Context): Int = prefs(ctx).getInt("protein_goal", 135)
     fun saveProteinGoal(ctx: Context, g: Int) = prefs(ctx).edit().putInt("protein_goal", g).apply()
