@@ -285,7 +285,7 @@ private fun ExerciseRow(
                 ).joinToString(" · "),
                 fontSize = 12.sp, color = dimColor(),
             )
-            if (suggestion != null) {
+            if (log == null && suggestion != null) {
                 Text("Önerilen: ${decimal(suggestion.kg)} kg (${suggestion.reason})", fontSize = 12.sp, color = OK_GREEN)
             }
         }

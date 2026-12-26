@@ -234,7 +234,7 @@ object SportStore {
     fun suggest(plan: SportPlan, name: String, last: Pair<String, LiftLog>?): Suggestion? {
         val machine = SPORT_WEIGHTS[name]
         val (day, log) = last?.takeIf { it.second.kg > 0 }
-            ?: return machine?.let { Suggestion(it.start, "başlangıç, zorlarsa azalt") }
+            ?: return machine?.let { Suggestion(it.start, "başlangıç") }
         val step = machine?.step ?: 2.5
         val target = plan.day(LocalDate.parse(day))?.exercises?.firstOrNull { it.name == name }?.target.orEmpty()
         return when (log.result(target)) {
