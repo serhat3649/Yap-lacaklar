@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -82,29 +83,34 @@ internal val DAY_FORMAT = DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forL
 @Composable
 fun SportScreen() {
     var sub by rememberSaveable { mutableIntStateOf(0) }
+    // Yol haritasından seçilen gün; antrenman sayfası bu günle açılır
+    var opened by remember { mutableStateOf<LocalDate?>(null) }
     Column(Modifier.fillMaxSize()) {
         TabRow(selectedTabIndex = sub, containerColor = MaterialTheme.colorScheme.background) {
-            listOf("Antrenman", "Beslenme", "İlerleme").forEachIndexed { i, label ->
-                Tab(selected = sub == i, onClick = { sub = i }, text = { Text(label) })
+            listOf("Antrenman", "Beslenme", "İlerleme", "Yol haritası").forEachIndexed { i, label ->
+                Tab(selected = sub == i, onClick = { sub = i; opened = null }) {
+                    Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.padding(vertical = 14.dp))
+                }
             }
         }
         Box(Modifier.weight(1f)) {
             when (sub) {
-                0 -> WorkoutScreen()
+                0 -> WorkoutScreen(opened)
                 1 -> NutritionScreen()
-                else -> ProgressScreen()
+                2 -> ProgressScreen()
+                else -> RoadmapScreen(onOpen = { opened = it; sub = 0 })
             }
         }
     }
 }
 
 @Composable
-private fun WorkoutScreen() {
+private fun WorkoutScreen(initial: LocalDate?) {
     val ctx = LocalContext.current
     var program by remember { mutableStateOf(SportStore.loadPlan(ctx)) }
     var done by remember(SportNav.version) { mutableStateOf(SportStore.loadDone(ctx)) }
     var lifts by remember { mutableStateOf(SportStore.loadLifts(ctx)) }
-    var date by remember { mutableStateOf(maxOf(LocalDate.now(), program.firstDay)) }
+    var date by remember { mutableStateOf(initial ?: maxOf(LocalDate.now(), program.firstDay)) }
 
     var liftFor by remember { mutableStateOf<Exercise?>(null) }
     var guideFor by remember { mutableStateOf<String?>(null) }
@@ -211,24 +217,6 @@ private fun WorkoutScreen() {
                 SportProgress(count, active.size)
             }
         }
-
-        // Dönemler
-        item {
-            SectionCard {
-                Text("Yol haritası", fontWeight = FontWeight.SemiBold)
-                if (current.note.isNotBlank()) Text(current.note, fontSize = 13.sp)
-                program.programs.distinctBy { it.start }.filter { it.name.isNotBlank() }.forEach { p ->
-                    val now = p.start == current.start
-                    Row(Modifier.fillMaxWidth().clickable { date = p.start }.padding(vertical = 7.dp)) {
-                        Text(
-                            p.name, fontSize = 14.sp, modifier = Modifier.weight(1f),
-                            fontWeight = if (now) FontWeight.Bold else null, color = if (now) OK_GREEN else Color.Unspecified,
-                        )
-                        Text(p.start.format(MONTH_FORMAT), fontSize = 13.sp, color = dimColor())
-                    }
-                }
-            }
-        }
         item { Spacer(Modifier.height(16.dp)) }
     }
 
@@ -288,6 +276,35 @@ private fun WorkoutScreen() {
                 showEditor = false
             },
         )
+    }
+}
+
+/** Programın dönemleri; dokununca o dönemin ilk günü açılır. */
+@Composable
+private fun RoadmapScreen(onOpen: (LocalDate) -> Unit) {
+    val ctx = LocalContext.current
+    val plan = remember { SportStore.loadPlan(ctx) }
+    val current = plan.program(maxOf(LocalDate.now(), plan.firstDay))
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(plan.programs.distinctBy { it.start }) { p ->
+            Box(Modifier.clickable { onOpen(p.start) }) {
+                SectionCard {
+                    Row {
+                        Text(
+                            p.name.ifBlank { "Kendi programım" }, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                            color = if (p.start == current?.start) OK_GREEN else Color.Unspecified,
+                        )
+                        Text(p.start.format(MONTH_FORMAT), fontSize = 13.sp, color = dimColor())
+                    }
+                    if (p.note.isNotBlank()) Text(p.note, fontSize = 13.sp)
+                }
+            }
+        }
+        item { Text("Programını görmek için bir döneme dokun.", fontSize = 12.sp, color = dimColor()) }
     }
 }
 
