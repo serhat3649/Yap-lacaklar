@@ -48,9 +48,13 @@ object Reminders {
         setAlarm(ctx, t.id, t.due)
     }
 
-    fun setAlarm(ctx: Context, id: String, at: Long) {
+    fun setAlarm(ctx: Context, id: String, at: Long) = alarmAt(ctx, at, firePending(ctx, id))
+
+    fun cancelAlarm(ctx: Context, id: String) = cancel(ctx, firePending(ctx, id))
+
+    /** İzin varsa tam saatinde, yoksa yaklaşık alarm kurar. */
+    fun alarmAt(ctx: Context, at: Long, pi: PendingIntent) {
         val am = ctx.getSystemService(AlarmManager::class.java)
-        val pi = firePending(ctx, id)
         val exactOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
         try {
             if (exactOk) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
@@ -60,10 +64,7 @@ object Reminders {
         }
     }
 
-    fun cancelAlarm(ctx: Context, id: String) {
-        val am = ctx.getSystemService(AlarmManager::class.java)
-        am.cancel(firePending(ctx, id))
-    }
+    fun cancel(ctx: Context, pi: PendingIntent) = ctx.getSystemService(AlarmManager::class.java).cancel(pi)
 
     fun cancelAll(ctx: Context, id: String) {
         cancelAlarm(ctx, id)

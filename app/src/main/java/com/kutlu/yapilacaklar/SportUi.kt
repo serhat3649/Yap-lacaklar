@@ -1,7 +1,11 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.kutlu.yapilacaklar
 
+import android.app.TimePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,16 +18,24 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,47 +45,58 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val DAY_FORMAT = DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forLanguageTag("tr-TR"))
-private val SHORT_FORMAT = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("tr-TR"))
-
-private fun liftText(l: LiftLog): String =
-    listOfNotNull(l.kg.takeIf { it > 0 }?.let { "${decimal(it)} kg" }, l.reps.ifBlank { null }).joinToString(" · ")
+internal val DAY_FORMAT = DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forLanguageTag("tr-TR"))
 
 @Composable
 fun SportScreen() {
+    var sub by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        TabRow(selectedTabIndex = sub, containerColor = MaterialTheme.colorScheme.background) {
+            listOf("Antrenman", "Beslenme", "İlerleme").forEachIndexed { i, label ->
+                Tab(selected = sub == i, onClick = { sub = i }, text = { Text(label) })
+            }
+        }
+        Box(Modifier.weight(1f)) {
+            when (sub) {
+                0 -> WorkoutScreen()
+                1 -> NutritionScreen()
+                else -> ProgressScreen()
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorkoutScreen() {
     val ctx = LocalContext.current
-    var done by remember { mutableStateOf(SportStore.loadDone(ctx)) }
+    var program by remember { mutableStateOf(SportStore.loadPlan(ctx)) }
+    var done by remember(SportNav.version) { mutableStateOf(SportStore.loadDone(ctx)) }
     var lifts by remember { mutableStateOf(SportStore.loadLifts(ctx)) }
-    var body by remember { mutableStateOf(SportStore.loadBody(ctx)) }
-    var goal by remember { mutableStateOf(SportStore.loadGoal(ctx)) }
-    var date by remember { mutableStateOf(maxOf(LocalDate.now(), SportPlan.START)) }
+    var date by remember { mutableStateOf(maxOf(LocalDate.now(), program.firstDay)) }
 
     var liftFor by remember { mutableStateOf<Exercise?>(null) }
-    var bodyFor by remember { mutableStateOf<String?>(null) }
-    var showGoal by remember { mutableStateOf(false) }
+    var guideFor by remember { mutableStateOf<String?>(null) }
+    var showReminder by remember { mutableStateOf(false) }
+    var showEditor by remember { mutableStateOf(false) }
 
     val key = date.toString()
-    val plan = SportPlan.day(date) ?: return
+    val plan = program.day(date) ?: return
     val isDone = key in done
 
     fun toggleDone() {
-        done = if (isDone) done - key else done + key
-        SportStore.saveDone(ctx, done)
+        SportStore.setDone(ctx, key, !isDone)
+        done = SportStore.loadDone(ctx)
     }
 
     fun saveLift(name: String, log: LiftLog?) {
-        val day = lifts[key].orEmpty()
-        lifts = lifts + (key to if (log == null) day - name else day + (name to log))
-        SportStore.saveLifts(ctx, lifts)
-    }
-
-    fun saveBody(day: String, log: BodyLog?) {
-        body = (body.filterNot { it.date == day } + listOfNotNull(log)).sortedBy { it.date }
-        SportStore.saveBody(ctx, body)
+        SportStore.saveLift(ctx, key, name, log)
+        lifts = SportStore.loadLifts(ctx)
+        liftFor = null
     }
 
     LazyColumn(
@@ -81,12 +104,18 @@ fun SportScreen() {
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item { ScreenTitle("Spor", "${plan.week}. hafta") }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${plan.week}. hafta", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                TextButton(onClick = { showReminder = true }) { Text("🔔 Saat") }
+                TextButton(onClick = { showEditor = true }) { Text("Programı düzenle") }
+            }
+        }
 
         // Gün seçici
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { date = date.minusDays(1) }, enabled = date > SportPlan.START) {
+                TextButton(onClick = { date = date.minusDays(1) }, enabled = date > program.firstDay) {
                     Text("‹", fontSize = 26.sp)
                 }
                 Text(
@@ -105,25 +134,20 @@ fun SportScreen() {
                 if (plan.kind == SportKind.GYM) {
                     Text("Önce 5-10 dk ısın. Ağırlık girmek için harekete dokun.", fontSize = 12.sp, color = dimColor())
                 }
-                plan.exercises.forEach { e ->
-                    val log = lifts[key]?.get(e.name)
-                    val previous = SportStore.previous(lifts, e.name, key)
-                    Row(
-                        Modifier.fillMaxWidth().clickable { liftFor = e }.padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(e.name, fontSize = 16.sp)
-                            Text(
-                                e.target + (previous?.let { " · geçen: ${liftText(it)}" } ?: ""),
-                                fontSize = 12.sp, color = dimColor(),
-                            )
-                        }
-                        Text(
-                            log?.let { liftText(it) } ?: "Gir", fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                            color = if (log != null) OK_GREEN else MaterialTheme.colorScheme.primary,
-                        )
+                if (plan.kind == SportKind.WALK) {
+                    TrackStore.loadMap(ctx, SportStore.STEPS)[key]?.let {
+                        Text("👟 $it adım", fontSize = 14.sp, color = dimColor())
                     }
+                }
+                plan.exercises.forEach { e ->
+                    ExerciseRow(
+                        exercise = e,
+                        log = lifts[key]?.get(e.name),
+                        previous = SportStore.previous(lifts, e.name, key),
+                        increase = { SportStore.shouldIncrease(program, e.name, it) },
+                        onClick = { liftFor = e },
+                        onGuide = { guideFor = e.name },
+                    )
                 }
                 if (plan.kind != SportKind.REST) {
                     Spacer(Modifier.height(8.dp))
@@ -141,53 +165,16 @@ fun SportScreen() {
             }
         }
 
+        if (plan.kind == SportKind.GYM) item { RestTimerCard() }
+
         // 4 haftalık ilerleme
         item {
-            val active = SportPlan.block(date).filter { SportPlan.day(it)?.kind != SportKind.REST }
+            val active = program.block(date).filter { program.day(it)?.kind != SportKind.REST }
             val count = active.count { it.toString() in done }
             SectionCard {
                 Text("$count / ${active.size} gün tamamlandı", fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { count.toFloat() / active.size },
-                    modifier = Modifier.fillMaxWidth().height(6.dp),
-                    color = OK_GREEN,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
-            }
-        }
-
-        // Kilo takibi
-        item {
-            SectionCard {
-                Text("Kilo takibi", fontWeight = FontWeight.SemiBold)
-                val last = body.lastOrNull()
-                if (last == null) {
-                    Text("Haftada bir, sabah aç karnına tartılıp gir.", fontSize = 13.sp, color = dimColor())
-                } else {
-                    val change = last.kg - body.first().kg
-                    Text("${decimal(last.kg)} kg", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Başlangıca göre ${if (change > 0) "+" else ""}${decimal(change)} kg" +
-                            if (goal > 0 && last.kg > goal) " · hedefe ${decimal(last.kg - goal)} kg" else "",
-                        fontSize = 13.sp, color = dimColor(),
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { bodyFor = LocalDate.now().toString() }) { Text("+ Kilo gir") }
-                    TextButton(onClick = { showGoal = true }) {
-                        Text(if (goal > 0) "Hedef: ${decimal(goal)} kg" else "Hedef belirle")
-                    }
-                }
-                body.takeLast(8).reversed().forEach { b ->
-                    Row(Modifier.fillMaxWidth().clickable { bodyFor = b.date }.padding(vertical = 8.dp)) {
-                        Text(LocalDate.parse(b.date).format(SHORT_FORMAT), modifier = Modifier.weight(1f), fontSize = 14.sp)
-                        Text(
-                            "${decimal(b.kg)} kg" + if (b.waist > 0) " · bel ${decimal(b.waist)} cm" else "",
-                            fontSize = 14.sp,
-                        )
-                    }
-                }
+                SportProgress(count, active.size)
             }
         }
         item { Spacer(Modifier.height(16.dp)) }
@@ -196,95 +183,190 @@ fun SportScreen() {
     // ---- pencereler ----
     liftFor?.let { e ->
         val log = lifts[key]?.get(e.name)
-        TwoFieldDialog(
+        FieldsDialog(
             title = e.name,
-            hint = "Hedef: ${e.target}",
-            first = if (e.weighted) "Ağırlık (kg)" else null,
-            firstValue = log?.kg?.takeIf { it > 0 }?.let { decimal(it) } ?: "",
-            second = if (e.weighted) "Yapılan tekrar (ör. 12-12-10)" else "Yapılan (ör. 20-20)",
-            secondValue = log?.reps ?: "",
-            valid = { kg, reps -> (kg.isBlank() || parseDecimal(kg) != null) && (kg.isNotBlank() || reps.isNotBlank()) },
+            hint = "Hedef: ${e.target}. Tekrarları set set yaz.",
+            fields = listOf(
+                Field("Ağırlık (kg), yoksa boş bırak", log?.kg?.takeIf { it > 0 }?.let { decimal(it) } ?: ""),
+                Field("Yapılan (ör. 12-12-10)", log?.reps ?: "", KeyboardType.Phone, 20),
+            ),
+            valid = { (kg, reps) -> (kg.isBlank() || parseDecimal(kg) != null) && (kg.isNotBlank() || reps.isNotBlank()) },
             onDismiss = { liftFor = null },
-            onDelete = if (log != null) ({ saveLift(e.name, null); liftFor = null }) else null,
-            onSave = { kg, reps -> saveLift(e.name, LiftLog(parseDecimal(kg) ?: 0.0, reps.trim())); liftFor = null },
+            onDelete = if (log != null) ({ saveLift(e.name, null) }) else null,
+            onSave = { (kg, reps) -> saveLift(e.name, LiftLog(parseDecimal(kg) ?: 0.0, reps.trim())) },
         )
     }
 
-    bodyFor?.let { day ->
-        val log = body.firstOrNull { it.date == day }
-        TwoFieldDialog(
-            title = LocalDate.parse(day).format(DAY_FORMAT),
-            hint = "Bel ölçüsü isteğe bağlı.",
-            first = "Kilo (kg)",
-            firstValue = log?.let { decimal(it.kg) } ?: "",
-            second = "Bel (cm)",
-            secondValue = log?.waist?.takeIf { it > 0 }?.let { decimal(it) } ?: "",
-            valid = { kg, waist -> parseDecimal(kg) != null && (waist.isBlank() || parseDecimal(waist) != null) },
-            onDismiss = { bodyFor = null },
-            onDelete = if (log != null) ({ saveBody(day, null); bodyFor = null }) else null,
-            onSave = { kg, waist ->
-                saveBody(day, BodyLog(day, parseDecimal(kg) ?: 0.0, parseDecimal(waist) ?: 0.0))
-                bodyFor = null
+    guideFor?.let { name ->
+        val guide = SPORT_GUIDES.getValue(name)
+        AlertDialog(
+            onDismissRequest = { guideFor = null },
+            title = { Text(name) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Nasıl yapılır", fontWeight = FontWeight.SemiBold)
+                    Text(guide.how)
+                    Text("Sık yapılan hatalar", fontWeight = FontWeight.SemiBold)
+                    Text(guide.mistakes)
+                    Text("Eklemde keskin ağrı olursa bırak.", fontSize = 12.sp, color = dimColor())
+                }
             },
+            confirmButton = { TextButton(onClick = { guideFor = null }) { Text("Tamam") } },
         )
     }
 
-    if (showGoal) {
-        TwoFieldDialog(
-            title = "Hedef kilo",
-            hint = null,
-            first = "Kilo (kg)",
-            firstValue = if (goal > 0) decimal(goal) else "",
-            second = null,
-            secondValue = "",
-            valid = { kg, _ -> parseDecimal(kg) != null },
-            onDismiss = { showGoal = false },
-            onDelete = null,
-            onSave = { kg, _ -> goal = parseDecimal(kg) ?: 0.0; SportStore.saveGoal(ctx, goal); showGoal = false },
+    if (showReminder) ReminderDialog(onDismiss = { showReminder = false })
+
+    if (showEditor) {
+        ProgramEditor(
+            initial = program.program(maxOf(LocalDate.now(), program.firstDay)) ?: return,
+            onDismiss = { showEditor = false },
+            onSave = { changed, restart ->
+                program = program.changed(changed, restart)
+                SportStore.savePlan(ctx, program)
+                showEditor = false
+            },
         )
     }
 }
 
-/** En fazla iki alanlı giriş penceresi; etiketi null olan alan gösterilmez. */
 @Composable
-private fun TwoFieldDialog(
-    title: String,
-    hint: String?,
-    first: String?,
-    firstValue: String,
-    second: String?,
-    secondValue: String,
-    valid: (String, String) -> Boolean,
-    onDismiss: () -> Unit,
-    onDelete: (() -> Unit)?,
-    onSave: (String, String) -> Unit,
+private fun ExerciseRow(
+    exercise: Exercise,
+    log: LiftLog?,
+    previous: Pair<String, LiftLog>?,
+    increase: (Pair<String, LiftLog>) -> Boolean,
+    onClick: () -> Unit,
+    onGuide: () -> Unit,
 ) {
-    var a by remember { mutableStateOf(firstValue) }
-    var b by remember { mutableStateOf(secondValue) }
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(exercise.name, fontSize = 16.sp)
+            Text(
+                exercise.target + (previous?.let { " · geçen: ${it.second.text}" } ?: ""),
+                fontSize = 12.sp, color = dimColor(),
+            )
+            if (previous != null && increase(previous)) {
+                Text("⬆ Setler tamamdı, ağırlığı bir kademe artır", fontSize = 12.sp, color = OK_GREEN)
+            }
+        }
+        if (exercise.name in SPORT_GUIDES) TextButton(onClick = onGuide) { Text("Nasıl?") }
+        Text(
+            log?.text ?: "Gir", fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            color = if (log != null) OK_GREEN else MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
+private fun RestTimerCard() {
+    val ctx = LocalContext.current
+    var left by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(RestTimer.endAt) {
+        while (true) {
+            left = (RestTimer.endAt - System.currentTimeMillis() + 999) / 1000
+            if (left <= 0) break
+            delay(200)
+        }
+    }
+    SectionCard {
+        Text("Dinlenme sayacı", fontWeight = FontWeight.SemiBold)
+        if (left > 0) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("$left sn", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                OutlinedButton(onClick = { RestTimer.stop(ctx) }) { Text("Durdur") }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(60, 75, 90).forEach { s ->
+                    OutlinedButton(onClick = { RestTimer.start(ctx, s) }, modifier = Modifier.weight(1f)) { Text("$s sn") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReminderDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    var s by remember { mutableStateOf(SportReminder.load(ctx)) }
+
+    @Composable
+    fun timeRow(label: String, minute: Int, onPick: (Int) -> Unit) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, modifier = Modifier.weight(1f))
+            TextButton(enabled = s.on, onClick = {
+                TimePickerDialog(ctx, { _, h, m -> onPick(h * 60 + m) }, minute / 60, minute % 60, true).show()
+            }) { Text(LugatReminder.hhmm(minute), fontSize = 20.sp) }
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Spor hatırlatması") },
+        text = {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Açık", modifier = Modifier.weight(1f))
+                    Switch(checked = s.on, onCheckedChange = { s = s.copy(on = it) })
+                }
+                timeRow("Hatırlat", s.morning) { s = s.copy(morning = it) }
+                timeRow("Yapmadıysam tekrar sor", s.evening) { s = s.copy(evening = it) }
+                Text("Dinlenme günlerinde bildirim gelmez.", fontSize = 12.sp, color = dimColor())
+            }
+        },
+        confirmButton = { TextButton(onClick = { SportReminder.save(ctx, s); onDismiss() }) { Text("Kaydet") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } },
+    )
+}
+
+@Composable
+internal fun SportProgress(value: Int, goal: Int) {
+    LinearProgressIndicator(
+        progress = { if (goal <= 0) 0f else (value.toFloat() / goal).coerceAtMost(1f) },
+        modifier = Modifier.fillMaxWidth().height(6.dp),
+        color = OK_GREEN,
+        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+    )
+}
+
+internal data class Field(
+    val label: String,
+    val value: String = "",
+    val keyboard: KeyboardType = KeyboardType.Decimal,
+    val maxLength: Int = 6,
+)
+
+/** Bir veya birkaç alanlı giriş penceresi; değerler alan sırasıyla verilir. */
+@Composable
+internal fun FieldsDialog(
+    title: String,
+    fields: List<Field>,
+    valid: (List<String>) -> Boolean,
+    onDismiss: () -> Unit,
+    onSave: (List<String>) -> Unit,
+    hint: String? = null,
+    onDelete: (() -> Unit)? = null,
+) {
+    var values by remember { mutableStateOf(fields.map { it.value }) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (hint != null) Text(hint, fontSize = 14.sp, color = dimColor())
-                if (first != null) {
+                fields.forEachIndexed { i, f ->
                     OutlinedTextField(
-                        value = a, onValueChange = { a = it.take(6) }, singleLine = true,
-                        label = { Text(first) }, modifier = Modifier.fillMaxWidth(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    )
-                }
-                if (second != null) {
-                    OutlinedTextField(
-                        value = b, onValueChange = { b = it.take(20) }, singleLine = true,
-                        label = { Text(second) }, modifier = Modifier.fillMaxWidth(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        value = values[i],
+                        onValueChange = { v -> values = values.toMutableList().also { it[i] = v.take(f.maxLength) } },
+                        label = { Text(f.label) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(keyboardType = f.keyboard),
                     )
                 }
             }
         },
         confirmButton = {
-            TextButton(enabled = valid(a, b), onClick = { onSave(a, b) }) { Text("Kaydet") }
+            TextButton(enabled = valid(values), onClick = { onSave(values) }) { Text("Kaydet") }
         },
         dismissButton = {
             Row {

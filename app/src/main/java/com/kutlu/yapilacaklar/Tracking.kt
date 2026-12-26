@@ -58,7 +58,7 @@ object TrackStore {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun loadMap(ctx: Context, key: String): Map<String, Int> {
+    internal fun loadMap(ctx: Context, key: String): Map<String, Int> {
         val raw = prefs(ctx).getString(key, null) ?: return emptyMap()
         return try {
             val o = JSONObject(raw)
@@ -70,7 +70,7 @@ object TrackStore {
         }
     }
 
-    private fun saveMap(ctx: Context, key: String, map: Map<String, Int>) {
+    internal fun saveMap(ctx: Context, key: String, map: Map<String, Int>) {
         val o = JSONObject()
         map.forEach { (k, v) -> if (v != 0) o.put(k, v) }
         prefs(ctx).edit().putString(key, o.toString()).apply()

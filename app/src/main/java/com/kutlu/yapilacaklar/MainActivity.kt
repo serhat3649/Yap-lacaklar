@@ -123,6 +123,8 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) readIntent(intent) else tab = savedInstanceState.getInt("tab", 0)
         Brief.schedule(this)
         LugatReminder.schedule(this)
+        SportReminder.schedule(this)
+        StepCounter.sync(this)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !Reminders.canNotify(this)) {
             askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)

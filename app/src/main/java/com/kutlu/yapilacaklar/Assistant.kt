@@ -10,6 +10,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -120,7 +121,7 @@ object Assistant {
         SimpleDateFormat("d MMMM yyyy EEEE, HH:mm", TRX).format(Date())
 
     internal fun systemPrompt(ctx: Context, web: Boolean = true) = """
-Adın Pusula; kullanıcının telefonundaki kişisel asistanısın. Uygulamada altı bölüm var: İşler (yapılacaklar ve hatırlatmalar), Namaz takibi (5 vakit), Kitap okuma takibi, Lügat (Risale-i Nur kelime kartları), Harcamalar ve Spor (antrenman programı, kilo takibi). Araçlarla bu verileri okuyup değiştirebilirsin; Spor'da yalnızca bugünün planını görürsün, kayıtları kullanıcı Spor sekmesinden girer.
+Adın Pusula; kullanıcının telefonundaki kişisel asistanısın. Uygulamada altı bölüm var: İşler (yapılacaklar ve hatırlatmalar), Namaz takibi (5 vakit), Kitap okuma takibi, Lügat (Risale-i Nur kelime kartları), Harcamalar ve Spor (antrenman programı, protein, su, kilo ve adım). Araçlarla bu verileri okuyup değiştirebilirsin.
 
 Kullanıcı hakkında: ${AssistantSettings.about(ctx)}
 
@@ -134,6 +135,7 @@ Kurallar:
 - "Öğleyi kıldım" gibi cümlelerde namaz kaydını yap.
 - Okuma: Kullanıcı kitap adı SÖYLEMEDEN "30 sayfa okudum" derse log_reading'i book_title OLMADAN çağır (sadece günlük okumaya eklenir, hiçbir kitaba işlenmez). Kitap adı söylerse ("Suç ve Ceza'dan 30 sayfa okudum") log_reading'e book_title ver; "X kitabında 120. sayfadayım" derse set_book_page kullan. Kitap bulunamazsa kullanıcıya kitabı ekleyip eklemeyeceğini ve toplam sayfa sayısını sor.
 - Harcamaları add_expense ile kaydet. Kategoriler kimin/neyin harcaması olduğunu gösterir: ${ExpenseCats.all(ctx).joinToString()}. "Ben" = kullanıcının kişisel harcaması; Murat/Berat/Babam = o kişi için ya da o kişiye verilen; Kafe = kafe ortaklığı; Ofis = ofis giderleri; Ortak = ortak masraflar; Araç = araç masrafları (yakıt, bakım vb.). Kim/ne için olduğu belli değilse "Ben" seç. Ayrıntıları (ne alındığı, nereden) açıklamaya yaz. Tutar TL'dir. Kullanıcı yeni kategori isterse add_expense_category kullan. Harcama soruları için expense_summary kullan; tutarları 1.250,50 ₺ biçiminde yaz.
+- Spor: "Leg press 60 kilo 12-12-10 yaptım" derse log_lift, "3 yumurta yedim" gibi yediklerinde log_protein (proteini kendin tahmin et), "2 bardak su içtim" derse log_water, "bugün 96 kiloyum" derse log_body, "sporu bitirdim" derse set_sport_done kullan. Spor soruları için önce sport_summary çağır.
 - İşi tamamladığını söylerse önce list_tasks ile bul, sonra update_task ile done=true yap. Emin değilsen sor.
 - Brifing veya gün planı istenince önce get_overview çağır; planı saat aralıklarıyla, acil ve geciken işler önde olacak şekilde öner.
 - Lügat: Kullanıcı Risale-i Nur okurken anlamadığı kelimeleri sorar. "X ne demek" derse lugat_ara ile bak, sonra kısa açıkla. "X'i ekle / karta ekle / lügata ekle" ya da sadece kelime(ler) yazıp eklenmesini isterse lugat_ekle kullan; birden çok kelimeyi tek çağrıda gönder. Lügatta olmayan kelimenin anlamını Risale bağlamında kendin, sade Türkçeyle en fazla 12 kelimeyle ver. Kelime yazımı bozuk görünüyorsa (şapka, kesme eksik) doğru yazımla ekle.
@@ -160,6 +162,9 @@ else "- İnternete erişimin yok. Güncel bilgi (fiyat, döviz, haber) sorulursa
                 if (required.isNotEmpty()) put("required", JSONArray(required))
             })
         }
+
+    private fun sportMoves(ctx: Context): List<String> =
+        SportStore.loadPlan(ctx).programs.last().let { it.gymA + it.gymB }.map { it.name }.distinct()
 
     internal fun tools(ctx: Context, web: Boolean = true): JSONArray = run {
         JSONArray().apply {
@@ -227,6 +232,28 @@ else "- İnternete erişimin yok. Güncel bilgi (fiyat, döviz, haber) sorulursa
             put(tool("delete_expense", "Harcama kaydını siler.", JSONObject().apply {
                 put("id", prop("string", "Harcama id'si (expense_summary'den)"))
             }, listOf("id")))
+            put(tool("sport_summary", "Spor özeti: bugünün planı ve kayıtları, önceki ağırlıklar, protein, su, adım ve kilo ölçümleri."))
+            put(tool("log_lift", "Bir harekette yapılan ağırlık ve tekrarları kaydeder; aynı günkü kaydın üzerine yazar. Programdaki hareketler: ${sportMoves(ctx).joinToString()}.", JSONObject().apply {
+                put("exercise", prop("string", "Programdaki hareket adı", sportMoves(ctx)))
+                put("kg", prop("number", "Ağırlık (kg); ağırlıksız harekette verme"))
+                put("reps", prop("string", "Set set tekrarlar, tire ile (ör. '12-12-10')"))
+                put("date", prop("string", "Gün 'YYYY-MM-DD' (varsayılan bugün)"))
+            }, listOf("exercise")))
+            put(tool("log_protein", "Bugün yenen besini ve protein gramını kaydeder.", JSONObject().apply {
+                put("food", prop("string", "Besin ve miktarı (ör. 'Yumurta (3 adet)')"))
+                put("grams", prop("integer", "Toplam protein (g)"))
+            }, listOf("food", "grams")))
+            put(tool("log_water", "Bugün içilen suya bardak ekler.", JSONObject().apply {
+                put("glasses", prop("integer", "Eklenecek bardak sayısı"))
+            }, listOf("glasses")))
+            put(tool("log_body", "Bugünün kilo ve bel ölçüsünü kaydeder.", JSONObject().apply {
+                put("kg", prop("number", "Kilo (kg)"))
+                put("waist", prop("number", "Bel (cm), isteğe bağlı"))
+            }, listOf("kg")))
+            put(tool("set_sport_done", "Günün sporunu yapıldı/yapılmadı olarak işaretler.", JSONObject().apply {
+                put("date", prop("string", "Gün 'YYYY-MM-DD' (varsayılan bugün)"))
+                put("done", prop("boolean", "Varsayılan true"))
+            }))
             put(tool("list_books", "Okunan ve biten kitapları listeler."))
             put(tool("add_book", "Okuma listesine kitap ekler.", JSONObject().apply {
                 put("title", prop("string", "Kitap adı"))
@@ -782,8 +809,76 @@ object Tools {
             "Silindi: ${tl(e.amount)} ${e.cat}" to true
         }
 
+        "sport_summary" -> sportSummary(ctx) to false
+
+        "log_lift" -> {
+            val exercise = input.getString("exercise")
+            val day = sportDay(input)
+            val log = LiftLog(input.optDouble("kg", 0.0).coerceAtLeast(0.0), input.optString("reps", "").trim().take(20))
+            if (log.text.isEmpty()) throw IllegalArgumentException("Ağırlık veya tekrar gerekli")
+            SportStore.saveLift(ctx, day, exercise, log)
+            "Kaydedildi: $exercise ${log.text} ($day)" to true
+        }
+
+        "log_protein" -> {
+            val log = ProteinLog(TrackStore.dayKey(), input.getString("food").trim().take(40), input.getInt("grams"))
+            if (log.grams !in 1..300) throw IllegalArgumentException("Protein 1-300 g arasında olmalı")
+            val list = SportStore.loadProtein(ctx) + log
+            SportStore.saveProtein(ctx, list)
+            "Kaydedildi: ${log.name} ${log.grams} g. Bugün ${proteinToday(list)} / ${SportStore.loadProteinGoal(ctx)} g" to true
+        }
+
+        "log_water" -> {
+            val water = TrackStore.loadMap(ctx, SportStore.WATER)
+            val total = ((water[TrackStore.dayKey()] ?: 0) + input.getInt("glasses")).coerceAtLeast(0)
+            TrackStore.saveMap(ctx, SportStore.WATER, water + (TrackStore.dayKey() to total))
+            "Bugün $total / ${SportStore.loadWaterGoal(ctx)} bardak" to true
+        }
+
+        "log_body" -> {
+            val log = BodyLog(TrackStore.dayKey(), input.getDouble("kg"), input.optDouble("waist", 0.0))
+            if (log.kg !in 30.0..300.0) throw IllegalArgumentException("Kilo 30-300 kg arasında olmalı")
+            SportStore.saveBody(ctx, log.date, log)
+            "Kaydedildi: ${decimal(log.kg)} kg" to true
+        }
+
+        "set_sport_done" -> {
+            val day = sportDay(input)
+            val done = input.optBoolean("done", true)
+            SportStore.setDone(ctx, day, done)
+            "$day sporu ${if (done) "yapıldı" else "yapılmadı"} olarak işaretlendi" to true
+        }
+
         else -> "Bilinmeyen araç: $name" to false
         }
+    }
+
+    /** Araçtaki gün; boşsa bugün. Geçersiz tarih hata verir. */
+    private fun sportDay(input: JSONObject): String =
+        input.optString("date", "").ifBlank { TrackStore.dayKey() }.let { LocalDate.parse(it).toString() }
+
+    private fun proteinToday(list: List<ProteinLog>) = list.filter { it.date == TrackStore.dayKey() }.sumOf { it.grams }
+
+    private fun sportSummary(ctx: Context): String {
+        val today = TrackStore.dayKey()
+        val lifts = SportStore.loadLifts(ctx)
+        return JSONObject().apply {
+            put("bugun", SportStore.todayText(ctx) ?: "Program henüz başlamadı")
+            put("hareketler", JSONArray().apply {
+                SportStore.loadPlan(ctx).day(LocalDate.now())?.exercises?.forEach { e ->
+                    put(JSONObject().put("ad", e.name).put("hedef", e.target)
+                        .put("bugun", lifts[today]?.get(e.name)?.text ?: "girilmedi")
+                        .put("onceki", SportStore.previous(lifts, e.name, today)?.let { "${it.first}: ${it.second.text}" } ?: "yok"))
+                }
+            })
+            put("protein_g", "${proteinToday(SportStore.loadProtein(ctx))} / ${SportStore.loadProteinGoal(ctx)}")
+            put("su_bardak", "${TrackStore.loadMap(ctx, SportStore.WATER)[today] ?: 0} / ${SportStore.loadWaterGoal(ctx)}")
+            put("adim", TrackStore.loadMap(ctx, SportStore.STEPS)[today] ?: 0)
+            put("kilo_olcumleri", JSONArray().apply {
+                SportStore.loadBody(ctx).takeLast(8).forEach { put("${it.date}: ${decimal(it.kg)} kg") }
+            })
+            SportStore.loadGoal(ctx).takeIf { it > 0 }?.let { put("hedef_kilo", decimal(it)) }
+        }.toString()
     }
 
     fun overview(ctx: Context): String {
