@@ -1,4 +1,4 @@
-"""Hareket animasyonlarını üretir: her hareket için 20 karelik (4x5) webp. Kullanım: python3 sheet.py <çıktı klasörü>"""
+"""Hareket animasyonlarını üretir: her hareket için 20 karelik (4x5) webp. Kullanım: python3 sheet.py <çıktı klasörü> [hareket ...]"""
 import sys
 from math import cos, pi
 from multiprocessing import Pool
@@ -15,4 +15,4 @@ def make(name):
 
 if __name__ == '__main__':
     with Pool(2) as p:
-        p.map(make, NAMES, 1)
+        p.map(make, sys.argv[2:] or NAMES, 1)

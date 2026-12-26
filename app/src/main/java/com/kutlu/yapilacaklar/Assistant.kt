@@ -164,7 +164,7 @@ else "- İnternete erişimin yok. Güncel bilgi (fiyat, döviz, haber) sorulursa
         }
 
     private fun sportMoves(ctx: Context): List<String> =
-        SportStore.loadPlan(ctx).programs.last().let { it.gymA + it.gymB }.map { it.name }.distinct()
+        SportStore.loadPlan(ctx).programs.flatMap { it.gymA + it.gymB }.map { it.name }.distinct()
 
     internal fun tools(ctx: Context, web: Boolean = true): JSONArray = run {
         JSONArray().apply {

@@ -58,7 +58,7 @@ internal fun ProgramEditor(initial: Program, onDismiss: () -> Unit, onSave: (Pro
                 Modifier.systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                ScreenTitle("Programı düzenle", "Değişiklik bugünden itibaren geçerli olur, geçmiş kayıtların kalır.")
+                ScreenTitle("Programı düzenle", "Yalnızca bu dönem, bugünden itibaren değişir. Geçmiş ve sonraki aylar kalır.")
 
                 SectionCard {
                     Text("Günler", fontWeight = FontWeight.SemiBold)

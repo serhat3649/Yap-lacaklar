@@ -41,6 +41,9 @@ data class Program(
     val sets: String,
     val cardio: String,
     val walk: String,
+    val name: String = "",
+    /** Dönemin odağı. */
+    val note: String = "",
 ) {
     fun kind(date: LocalDate): SportKind = days[date.dayOfWeek.value - 1]
 
@@ -49,31 +52,10 @@ data class Program(
         put("days", days.joinToString(",") { it.name })
         put("gymA", movesJson(gymA)); put("gymB", movesJson(gymB))
         put("sets", sets); put("cardio", cardio); put("walk", walk)
+        put("name", name); put("note", note)
     }
 
     companion object {
-        private val START: LocalDate = LocalDate.of(2026, 12, 27)
-
-        val DEFAULT = Program(
-            from = START,
-            start = START,
-            days = listOf(
-                SportKind.WALK, SportKind.GYM, SportKind.REST, SportKind.GYM,
-                SportKind.WALK, SportKind.REST, SportKind.GYM,
-            ),
-            gymA = listOf(
-                Move("Leg press"), Move("Chest press"), Move("Seated row"), Move("Leg curl"),
-                Move("Triceps pushdown"), Move("Plank", "2x20 sn / 3x20 sn / 3x30 sn / 3x40 sn"),
-            ),
-            gymB = listOf(
-                Move("Leg extension"), Move("Lat pulldown"), Move("Shoulder press"), Move("Hip abduction"),
-                Move("Biceps curl"), Move("Ab crunch"),
-            ),
-            sets = "2x12 / 3x10 / 3x12",
-            cardio = "15 / 20 / 25 / 30",
-            walk = "40 / 45 / 50 / 60",
-        )
-
         private fun movesJson(moves: List<Move>) = JSONArray().apply {
             moves.forEach { put(JSONObject().put("name", it.name).put("targets", it.targets)) }
         }
@@ -91,6 +73,8 @@ data class Program(
             sets = o.getString("sets"),
             cardio = o.getString("cardio"),
             walk = o.getString("walk"),
+            name = o.optString("name"),
+            note = o.optString("note"),
         )
     }
 }
@@ -129,10 +113,12 @@ class SportPlan(val programs: List<Program>) {
         return List(BLOCK_DAYS) { first.plusDays(it.toLong()) }
     }
 
-    /** Programı bugünden itibaren değiştirir; [restart] ise haftalar yeniden 1'den sayılır. */
+    /** İçinde bulunulan dönemi bugünden itibaren değiştirir; [restart] ise haftalar 1'den sayılır ve sonraki dönemler ileri kayar. */
     fun changed(p: Program, restart: Boolean): SportPlan {
         val from = maxOf(LocalDate.now(), firstDay)
-        return SportPlan(programs.filter { it.from < from } + p.copy(from = from, start = if (restart) from else p.start))
+        val shift = if (restart) ChronoUnit.DAYS.between(p.start, from) else 0L
+        val later = programs.filter { it.from > from }.map { it.copy(from = it.from.plusDays(shift), start = it.start.plusDays(shift)) }
+        return SportPlan(programs.filter { it.from < from } + p.copy(from = from, start = p.start.plusDays(shift)) + later)
     }
 
     private companion object {
@@ -191,7 +177,13 @@ object SportStore {
         prefs(ctx).edit().putString(key, a.toString()).apply()
     }
 
-    fun loadPlan(ctx: Context) = SportPlan(loadList(ctx, "programs", Program::fromJson).ifEmpty { listOf(Program.DEFAULT) })
+    /** Kullanıcının değiştirdiği programlar; yoksa hazır plan. Kayıttan sonraki hazır dönemler sona eklenir. */
+    fun loadPlan(ctx: Context): SportPlan {
+        val saved = loadList(ctx, "programs", Program::fromJson)
+        val last = saved.lastOrNull() ?: return SportPlan(SPORT_PROGRAMS)
+        return SportPlan(saved + SPORT_PROGRAMS.filter { it.from > last.from })
+    }
+
     fun savePlan(ctx: Context, plan: SportPlan) = saveList(ctx, "programs", plan.programs) { it.toJson() }
 
     fun loadDone(ctx: Context): Set<String> = prefs(ctx).getStringSet("done", null)?.toSet() ?: emptySet()
@@ -312,6 +304,12 @@ val SPORT_WEIGHTS = mapOf(
     "Calf raise" to MachineWeight(30.0, 5.0),
     "Goblet squat" to MachineWeight(10.0, 2.0),
     "Hip thrust" to MachineWeight(20.0, 5.0),
+    "Dumbbell bench press" to MachineWeight(8.0, 2.0),
+    "Romanian deadlift" to MachineWeight(10.0, 2.0),
+    "Lunge" to MachineWeight(5.0, 1.0),
+    "Face pull" to MachineWeight(10.0, 2.5),
+    "Kettlebell swing" to MachineWeight(12.0, 4.0),
+    "Farmer walk" to MachineWeight(14.0, 2.0),
 )
 
 /** [area]: çalışan bölge. */
@@ -413,5 +411,45 @@ val SPORT_GUIDES = mapOf(
         "baldır",
         "Ayak uçlarını platforma koy. Topuklarını olabildiğince yükselt, 1 saniye bekle, yavaşça indir.",
         "Zıplar gibi yapmak, hareketi yarım bırakmak.",
+    ),
+    "Dumbbell bench press" to Guide(
+        "göğüs",
+        "Sıraya sırtüstü yat, ayakların yere tam bassın. Dambılları göğüs hizasından yukarı it, yavaşça indir. Yazdığın ağırlık tek dambıl için.",
+        "Dirsekleri omuz hizasına kadar açmak, dambılları çarpıştırmak, kalçayı kaldırmak.",
+    ),
+    "Romanian deadlift" to Guide(
+        "arka bacak ve kalça",
+        "Dizler hafif bükülü, sırt düz. Kalçanı geriye iterek eğil, dambıllar bacağına yakın insin, arka bacak gerilince kalk. Yazdığın ağırlık tek dambıl için.",
+        "Sırtı yuvarlamak, dizleri fazla bükmek, dambılları gövdeden uzaklaştırmak.",
+    ),
+    "Lunge" to Guide(
+        "bacak ve kalça",
+        "Bir adım önde dur, arka diz yere yaklaşana kadar dik in, ön topukla kalk. Tekrarlar her bacak için, ağırlık tek dambıl için.",
+        "Ön dizi içe düşürmek, gövdeyi öne devirmek, adımı çok kısa atmak.",
+    ),
+    "Push up" to Guide(
+        "göğüs ve arka kol",
+        "Eller omuzdan biraz geniş, vücut düz bir çizgi. Göğsün yere yaklaşana kadar in, iterek kalk. Zorlanırsan ellerini yüksek bir sıraya koy.",
+        "Beli çökertmek, yarım inmek, başı öne düşürmek.",
+    ),
+    "Face pull" to Guide(
+        "sırt ve arka omuz",
+        "Kabloyu yüz hizasına ayarla. Halatı alnına doğru çek, dirsekler yüksek ve açık olsun, 1 saniye bekle.",
+        "Ağır seçip gövdeyle çekmek, dirsekleri düşürmek.",
+    ),
+    "Kettlebell swing" to Guide(
+        "kalça ve arka bacak",
+        "Kalçanı geriye it, ağırlık bacak arasından geçsin, kalçanı hızla öne iterek göğüs hizasına savur. Güç koldan değil kalçadan gelir.",
+        "Çömelerek yapmak, kolla kaldırmak, sırtı yuvarlamak.",
+    ),
+    "Farmer walk" to Guide(
+        "karın, omuz ve kavrama",
+        "Dambılları yanlarda tut, dik dur, karnını sık ve kısa adımlarla yürü. Yapılan kısmına metreyi yaz (ör. 30-30-30). Ağırlık tek el için.",
+        "Yana yatmak, omuzları kulağa kaldırmak, acele etmek.",
+    ),
+    "Side plank" to Guide(
+        "yan karın",
+        "Dirsek omzunun altında, vücut düz bir çizgi. Kalçanı yerden kaldır ve bekle, sonra taraf değiştir.",
+        "Kalçayı düşürmek, omza çökmek, nefesi tutmak.",
     ),
 )

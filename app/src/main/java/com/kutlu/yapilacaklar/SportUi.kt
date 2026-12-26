@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -75,6 +76,7 @@ import java.util.Locale
 
 private const val MOTION_FRAMES = 20
 private const val MOTION_COLUMNS = 4
+private val MONTH_FORMAT = DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("tr-TR"))
 internal val DAY_FORMAT = DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forLanguageTag("tr-TR"))
 
 @Composable
@@ -111,6 +113,7 @@ private fun WorkoutScreen() {
 
     val key = date.toString()
     val plan = program.day(date) ?: return
+    val current = program.program(date) ?: return
     val isDone = key in done
 
     fun toggleDone() {
@@ -131,7 +134,10 @@ private fun WorkoutScreen() {
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${plan.week}. hafta", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text("${plan.week}. hafta", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    current.name.ifBlank { null }?.let { Text(it, fontSize = 12.sp, color = dimColor()) }
+                }
                 TextButton(onClick = { showReminder = true }) { Text("🔔 Saat") }
                 TextButton(onClick = { showEditor = true }) { Text("Programı düzenle") }
             }
@@ -203,6 +209,24 @@ private fun WorkoutScreen() {
                 Text("$count / ${active.size} gün tamamlandı", fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
                 SportProgress(count, active.size)
+            }
+        }
+
+        // Dönemler
+        item {
+            SectionCard {
+                Text("Yol haritası", fontWeight = FontWeight.SemiBold)
+                if (current.note.isNotBlank()) Text(current.note, fontSize = 13.sp)
+                program.programs.distinctBy { it.start }.filter { it.name.isNotBlank() }.forEach { p ->
+                    val now = p.start == current.start
+                    Row(Modifier.fillMaxWidth().clickable { date = p.start }.padding(vertical = 7.dp)) {
+                        Text(
+                            p.name, fontSize = 14.sp, modifier = Modifier.weight(1f),
+                            fontWeight = if (now) FontWeight.Bold else null, color = if (now) OK_GREEN else Color.Unspecified,
+                        )
+                        Text(p.start.format(MONTH_FORMAT), fontSize = 13.sp, color = dimColor())
+                    }
+                }
             }
         }
         item { Spacer(Modifier.height(16.dp)) }

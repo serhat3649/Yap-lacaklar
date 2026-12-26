@@ -62,7 +62,7 @@ def body(s,H,lean,arms,legs,hot,curl=0):
         q='quad' in hot;s.ell(B+ax*11+fr*(2.5 if q else 1.3),ax,fr,(8.2,3.0,3.4) if q else (7.2,2.7,3.1),hc('quad',SKIN),g,.25,1.5);q='ham' in hot;s.ell(B+ax*10.5-fr*(2.6 if q else 1.3),ax,fr,(8,3,3.3) if q else (7.5,2.5,2.9),hc('ham',SKIN),g,.25,1.5)
         s.ell(B+ax*9+Z*z*2.4,ax,Z,(6.5,2.0,3),hc('out',SHORT),g,.1,1.2);s.ell(B+ax*9-Z*z*2.3,ax,Z,(6.5,2.0,3),hc('inn',SHORT),g,.1,1.2)
         s.ell(K+fr*.7,ax,fr,(2.3,2.0,2.2),SKIN,g,.25,1.5)
-        s.cone(K,F,2.4,1.45,SKIN,g,.25,2);bk=ax-sh;bk=-(fr-sh*np.dot(fr,sh));bk=nz(bk)if np.linalg.norm(bk)>.1 else -f
+        s.cone(K,F,2.4,1.45,SKIN,g,.25,2);bk=sh*np.dot(ax,sh)-ax;fo=-(f-sh*np.dot(f,sh));bk=nz(bk) if np.linalg.norm(bk)>.12 else nz(fo) if np.linalg.norm(fo)>.1 else nz(np.cross(sh,Z))
         s.ell(K+sh*6.5+bk*1.1,sh,bk,(5.6,2.0,2.4),hc('calf',SKIN),g,.25,1.5)
         s.cone(F-sh*2.2,F,1.75,1.7,SHOE,g,.1,.5)
         fd=nz(fd);un=nz(sh-fd*np.dot(sh,fd));hl=F-fd*1.4+un*1.9
@@ -85,6 +85,9 @@ def stack(s,x,z,t,h=52,travel=14):
     s.cone(V(x,4+8*2.7+t*travel,z),V(x,h,z),.25,.25,STEEL,0,.9);s.box(V(x+3.5,4+5*2.7+t*travel,z),X,Y,(.5,.35,1.6),YEL,.2,.5)
 def bar(s,a,b,r=.75,c=STEEL):s.cone(a,b,r,r,c,0,.9)
 def grip(s,p,ax=Z,l=3.2):s.cone(p-ax*l,p+ax*l,.95,.95,GRIP,0,.3)
+def dumbbell(s,p,ax=Z,k=1.):
+    s.cone(p-ax*4,p+ax*4,.8,.8,STEEL,0,.9)
+    for q in(-1,1):s.cone(p+ax*q*4,p+ax*q*6.3,2.5*k,2.5*k,PLATE,0,.45)
 def hand(W,E):return W+nz(W-E)*2.3
 def L(a,b,t):return a+(b-a)*t
 def mv(name,t):
@@ -198,8 +201,53 @@ def mv(name,t):
         def arm(q,k):e=Sm+Z*q*8.7+d2(L(90,166,k))*UA;return e,e+d2(L(90,170,k))*FA
         def leg(q,k):e=H+Z*q*4.4+d2(L(90,17,k))*TH;return e,e+d2(L(0,8,k))*SH,d2(L(90,95,k))
         body(s,H,-90,[arm(1,t),arm(-1,0)],[leg(1,0),leg(-1,t)],{'abs'});s.box(V(-2,.35,0),X,Y,(48,.35,15),lin('3d6fa3'),.3,.1);az,el=22,17
+    elif name=='dumbbell_bench_press':
+        H=V(0,22,0);Sm=V(-24.4,22,0);ar=both(lambda q:ik(Sm+Z*q*8.7,V(L(-20,-23.5,t),L(28,46.5,t),q*L(19,8.5,t)),UA,FA,V(.35,-1,q*1.2)));lg=both(lambda q:(*ik(H+Z*q*4.4,V(16,4,q*10),TH,SH,V(1,1,q*.2)),V(1,0,q*.2)))
+        body(s,H,-90,ar,lg,{'chest','tri'});s.box(V(-15,15.3,0),X,Y,(23,1.6,6.5),PAD,1.2,.35)
+        for x in(-32,2):s.box(V(x,7,0),Y,X,(7,1.6,1.6),FRAME,.4,.5);s.box(V(x,1,0),X,Z,(1.6,10,1),FRAME,.4,.5)
+        for e,w in ar:dumbbell(s,hand(w,e))
+        az,el=32,16
+    elif name=='romanian_deadlift':
+        H=V(L(0,-10,t),L(43,41,t),0);lean=L(3,72,t);Sm=H+24.4*V(sin(radians(lean)),cos(radians(lean)),0)
+        ar=both(lambda q:ik(Sm+Z*q*8.7,V(L(6.5,12,t),L(42,21.5,t),q*L(9.5,8.5,t)),UA,FA,V(-1,0,q*.2)));lg=both(lambda q:(*ik(H+Z*q*4.4,V(0,4,q*6),TH,SH,X),V(1,0,q*.15)))
+        body(s,H,lean,ar,lg,{'ham','glute'})
+        for e,w in ar:dumbbell(s,hand(w,e))
+        az=28
+    elif name=='lunge':
+        H=V(-4,L(39.5,24,t),0);Sm=H+Y*24.4;ar=both(lambda q:ik(Sm+Z*q*8.7,Sm+V(.5,-26.6,q*11.5),UA,FA,V(-1,0,q*.2)))
+        lg=[(*ik(H+Z*4.4,V(12,4,5.5),TH,SH,X),X),(*ik(H-Z*4.4,V(-21,L(8,10,t),-5.5),TH,SH,V(1,-.5,0)),nz(V(.75,-1,0)))]
+        body(s,H,2,ar,lg,{'quad','glute'})
+        for e,w in ar:dumbbell(s,hand(w,e),X)
+        az=30
+    elif name=='push_up':
+        th=radians(L(20,5,t));u=V(cos(th),sin(th),0);F=V(-40,6,0);H=F+u*40;Sm=H+u*24.4;ar=both(lambda q:ik(Sm+Z*q*8.7,V(22,2.6,q*12),UA,FA,V(-1,.5,q*.8)))
+        lg=both(lambda q:(H+Z*q*4.4-u*TH,H+Z*q*4.4-u*39.8,V(.25,-1,0)));body(s,H,degrees(atan2(u[0],u[1])),ar,lg,{'chest','tri'});s.box(V(-4,.35,0),X,Y,(48,.35,16),lin('3d6fa3'),.3,.1);az,el=26,14
+    elif name=='face_pull':
+        H=V(0,43,0);lean=L(-1,-4,t);Sm=H+24.4*V(sin(radians(lean)),cos(radians(lean)),0);ar=both(lambda q:ik(Sm+Z*q*8.7,V(L(25,8,t),L(68,75,t),q*L(2.5,13.5,t)),UA,FA,V(-.5,.1,q*1.)));lg=both(lambda q:(*ik(H+Z*q*4.4,V(-1,4,q*7),TH,SH,X),V(1,0,q*.2)))
+        body(s,H,lean,ar,lg,{'back','delt'});w=[hand(b,a) for a,b in ar];m=(w[0]+w[1])/2+X*L(5,9,t)
+        for q in w:bar(s,q-X*1.5,m,.55,GRIP)
+        bar(s,m,V(43,72,0),.3);s.box(V(44.5,72,0),X,Y,(2,2.5,2),FRAME,.4,.5);stack(s,49,0,t,96);az=32
+    elif name=='kettlebell_swing':
+        H=V(L(-10,0,t),L(37,43.2,t),0);lean=L(56,-3,t);Sm=H+24.4*V(sin(radians(lean)),cos(radians(lean)),0);dr=d2(L(-116,-9,t));ar=both(lambda q:ik(Sm+Z*q*8.7,Sm+dr*25+Z*q*1.6,UA,FA,V(0,-.2,q)));lg=both(lambda q:(*ik(H+Z*q*4.4,V(-1,4,q*10),TH,SH,V(1,0,q*.35)),V(1,0,q*.35)))
+        body(s,H,lean,ar,lg,{'glute','ham'});g=Sm+dr*27.6;n=V(-dr[1],dr[0],0);c=g+dr*6.3;s.cone(c,c+dr*.8,4.3,4.3,PLATE,0,.5);bar(s,g-Z*3,g+Z*3,.75,PLATE)
+        for q in(1,-1):bar(s,g+Z*q*3,c+Z*q*2.6-dr*2,.75,PLATE)
+        az=30
+    elif name=='farmer_walk':
+        H=V(0,42.3,0);Sm=H+Y*24.4;x=L(11,-11,t);li=sin(pi*t)*3.5;ar=both(lambda q:ik(Sm+Z*q*8.7,Sm+V(.5,-26.6,q*12),UA,FA,V(-1,0,q*.2)))
+        ft=lambda z,x,y:(*ik(H+Z*z*4.4,V(x,4+y+max(0,-x-5)*.45,z*4.8),TH,SH,X),nz(V(1,-max(0,-x-5)*.09,0)));body(s,H,1,ar,[ft(1,x,0),ft(-1,-x,li)],{'delt','abs'})
+        for e,w in ar:dumbbell(s,hand(w,e),X,1.15)
+        az=36
+    elif name=='side_plank':
+        b=sin(pi*t)*.6;H=V(0,0,0);Sm=V(24.4,0,0);a=radians(16.7+b*.4);lo=Sm-Z*8.7;E=lo+V(-sin(a),0,-cos(a))*UA;up=Sm+Z*8.7
+        body(s,H,90,[ik(up,V(3,-1,8.5),UA,FA,V(-.3,-.3,1)),(E,E+V(0,-1,0)*FA)],[(H+V(-TH,0,q*4.2),H+V(-39.8,0,q*3.4),V(0,-1,0)) for q in(1,-1)],{'abs','out'})
+        T=lambda p:V(p[0],p[2],-p[1]);Rz=lambda p:V(p[0]*cos(a)-p[1]*sin(a),p[0]*sin(a)+p[1]*cos(a),p[2]);off=V(-12,18.2,0)
+        for p in s.p:
+            k=p[0];p[2:5]=Rz(T(p[2:5]))+off
+            p[5:8]=Rz(T(p[5:8]))+(off if k==0 else 0)
+            if k:p[8:11]=Rz(T(p[8:11]))
+        s.box(V(-8,.35,0),X,Y,(50,.35,16),lin('3d6fa3'),.3,.1);az,el=12,13
     return s,az,el
-NAMES='leg_press chest_press seated_row leg_curl leg_extension triceps_pushdown plank lat_pulldown shoulder_press hip_abduction hip_adduction biceps_curl ab_crunch pec_deck back_extension calf_raise goblet_squat hip_thrust dead_bug'.split()
+NAMES='leg_press chest_press seated_row leg_curl leg_extension triceps_pushdown plank lat_pulldown shoulder_press hip_abduction hip_adduction biceps_curl ab_crunch pec_deck back_extension calf_raise goblet_squat hip_thrust dead_bug dumbbell_bench_press romanian_deadlift lunge push_up face_pull kettlebell_swing farmer_walk side_plank'.split()
 def render(name,ts,W,Hh):
     sc=[mv(name,t) for t in ts];az,el=radians(sc[0][1]),radians(sc[0][2]);back=V(sin(az)*cos(el),sin(el),cos(az)*cos(el));rt=nz(np.cross(-back,Y));up=np.cross(rt,-back)
     pts=[]
