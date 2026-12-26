@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import java.time.LocalDate
 import kotlin.math.roundToInt
 
 private enum class NutritionDialog { PICKER, CUSTOM, GOALS, WATER_ADD, WATER_FIX, WATER_GOAL }
@@ -53,7 +54,8 @@ private val WATER_SIZES = listOf(200, 330, 500, 1000, 1500)
 @Composable
 internal fun NutritionScreen(onAsk: (String) -> Unit) {
     val ctx = LocalContext.current
-    val today = TrackStore.dayKey()
+    var date by remember { mutableStateOf(LocalDate.now()) }
+    val day = date.toString()
     var foods by remember { mutableStateOf(SportStore.loadFood(ctx)) }
     var kcalGoal by remember { mutableIntStateOf(SportStore.loadKcalGoal(ctx)) }
     var proteinGoal by remember { mutableIntStateOf(SportStore.loadProteinGoal(ctx)) }
@@ -61,10 +63,10 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
     var waterGoal by remember { mutableIntStateOf(SportStore.loadWaterGoal(ctx)) }
     var dialog by remember { mutableStateOf<NutritionDialog?>(null) }
 
-    val eaten = foods.filter { it.date == today }
+    val eaten = foods.filter { it.date == day }
     val kcal = eaten.sumOf { it.kcal }
     val protein = eaten.sumOf { it.protein }
-    val drunk = water[today] ?: 0
+    val drunk = water[day] ?: 0
 
     fun setFoods(list: List<FoodLog>) {
         foods = list
@@ -72,7 +74,7 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
     }
 
     fun setWater(ml: Int) {
-        water = water + (today to ml)
+        water = water + (day to ml)
         TrackStore.saveMap(ctx, SportStore.WATER, water)
     }
 
@@ -81,9 +83,10 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        item { DaySelector(date, to = LocalDate.now()) { date = it } }
+
         item {
             SectionCard {
-                Text("Bugün", fontWeight = FontWeight.SemiBold)
                 Text("$kcal / $kcalGoal kcal", fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 SportProgress(kcal, kcalGoal)
                 Spacer(Modifier.height(8.dp))
@@ -100,7 +103,7 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
 
         if (eaten.isNotEmpty()) item {
             SectionCard {
-                Text("Bugün yediklerim", fontWeight = FontWeight.SemiBold)
+                Text("Yediklerim", fontWeight = FontWeight.SemiBold)
                 eaten.forEach { log ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -126,7 +129,7 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
                 }
                 Row {
                     TextButton(onClick = { dialog = NutritionDialog.WATER_ADD }) { Text("Elle ekle") }
-                    TextButton(onClick = { dialog = NutritionDialog.WATER_FIX }) { Text("Bugünü düzelt") }
+                    TextButton(onClick = { dialog = NutritionDialog.WATER_FIX }) { Text("Düzelt veya sıfırla") }
                     TextButton(onClick = { dialog = NutritionDialog.WATER_GOAL }) { Text("Hedef") }
                 }
                 HistoryChart(water, waterGoal) { liters(it) }
@@ -144,7 +147,7 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
             onAsk = onAsk,
             onPick = { food, portions ->
                 val name = food.name + " · " + (if (portions == 1.0) "" else "${decimal(portions)} x ") + food.portion
-                setFoods(foods + FoodLog(today, name, (food.kcal * portions).roundToInt(), (food.protein * portions).roundToInt()))
+                setFoods(foods + FoodLog(day, name, (food.kcal * portions).roundToInt(), (food.protein * portions).roundToInt()))
             },
         )
         NutritionDialog.CUSTOM -> FieldsDialog(
@@ -157,7 +160,7 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
             valid = { (name, kcalText) -> name.isNotBlank() && number(kcalText) > 0 },
             onDismiss = { dialog = null },
             onSave = { (name, kcalText, proteinText) ->
-                setFoods(foods + FoodLog(today, name.trim(), number(kcalText), number(proteinText)))
+                setFoods(foods + FoodLog(day, name.trim(), number(kcalText), number(proteinText)))
                 dialog = null
             },
         )
@@ -179,7 +182,7 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
             },
         )
         NutritionDialog.WATER_ADD -> LiterDialog("Ne kadar içtin?", 0, { dialog = null }) { setWater(drunk + it) }
-        NutritionDialog.WATER_FIX -> LiterDialog("Bugün içtiğin toplam su", drunk, { dialog = null }) { setWater(it) }
+        NutritionDialog.WATER_FIX -> LiterDialog("Bu günün toplam suyu", drunk, { dialog = null }, onReset = { setWater(0) }) { setWater(it) }
         NutritionDialog.WATER_GOAL -> LiterDialog("Günlük su hedefi", waterGoal, { dialog = null }) {
             waterGoal = it
             SportStore.saveWaterGoal(ctx, it)
@@ -190,11 +193,12 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
 
 /** Litre girilen pencere; değeri mililitre olarak verir. */
 @Composable
-private fun LiterDialog(title: String, ml: Int, onClose: () -> Unit, onSave: (Int) -> Unit) = FieldsDialog(
+private fun LiterDialog(title: String, ml: Int, onClose: () -> Unit, onReset: (() -> Unit)? = null, onSave: (Int) -> Unit) = FieldsDialog(
     title = title,
     fields = listOf(Field("Litre (ör. 0,75)", if (ml > 0) decimal(ml / 1000.0) else "")),
     valid = { (l) -> (parseDecimal(l) ?: 0.0) in 0.01..10.0 },
     onDismiss = onClose,
+    onDelete = onReset?.let { { it(); onClose() } },
     onSave = { (l) -> onSave(((parseDecimal(l) ?: 0.0) * 1000).roundToInt()); onClose() },
 )
 
@@ -218,7 +222,7 @@ private fun FoodPicker(summary: String, onDismiss: () -> Unit, onAsk: (String) -
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Yemek listesi", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text("Bugün: $summary", fontSize = 12.sp, color = dimColor())
+                        Text(summary, fontSize = 12.sp, color = dimColor())
                     }
                     TextButton(onClick = onDismiss) { Text("Bitti") }
                 }

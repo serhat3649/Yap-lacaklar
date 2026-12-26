@@ -151,17 +151,7 @@ private fun WorkoutScreen(initial: LocalDate?) {
 
         // Gün seçici
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { date = date.minusDays(1) }, enabled = date > program.firstDay) {
-                    Text("‹", fontSize = 26.sp)
-                }
-                Text(
-                    (if (date == LocalDate.now()) "Bugün · " else "") + date.format(DAY_FORMAT),
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
-                    fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                )
-                TextButton(onClick = { date = date.plusDays(1) }) { Text("›", fontSize = 26.sp) }
-            }
+            DaySelector(date, from = program.firstDay) { date = it }
         }
 
         // Günün programı
@@ -276,6 +266,20 @@ private fun WorkoutScreen(initial: LocalDate?) {
                 showEditor = false
             },
         )
+    }
+}
+
+/** Oklarla gün değiştirir; [from] ve [to] dışına çıkmaz. */
+@Composable
+internal fun DaySelector(date: LocalDate, from: LocalDate? = null, to: LocalDate? = null, onChange: (LocalDate) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { onChange(date.minusDays(1)) }, enabled = from == null || date > from) { Text("‹", fontSize = 26.sp) }
+        Text(
+            (if (date == LocalDate.now()) "Bugün · " else "") + date.format(DAY_FORMAT),
+            modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
+            fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+        )
+        TextButton(onClick = { onChange(date.plusDays(1)) }, enabled = to == null || date < to) { Text("›", fontSize = 26.sp) }
     }
 }
 
