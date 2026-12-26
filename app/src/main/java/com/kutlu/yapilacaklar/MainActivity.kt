@@ -187,7 +187,7 @@ class MainActivity : FragmentActivity() {
                             2 -> PrayerScreen()
                             3 -> BookTabs()
                             4 -> ExpenseScreen()
-                            else -> SportScreen()
+                            else -> SportScreen(onAsk = { autoPrompt = it; tab = 0 })
                         }
                     }
                 }

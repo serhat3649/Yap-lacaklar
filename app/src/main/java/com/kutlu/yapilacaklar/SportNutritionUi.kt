@@ -51,7 +51,7 @@ private enum class NutritionDialog { PICKER, CUSTOM, GOALS, WATER_ADD, WATER_FIX
 private val WATER_SIZES = listOf(200, 330, 500, 1000, 1500)
 
 @Composable
-internal fun NutritionScreen() {
+internal fun NutritionScreen(onAsk: (String) -> Unit) {
     val ctx = LocalContext.current
     val today = TrackStore.dayKey()
     var foods by remember { mutableStateOf(SportStore.loadFood(ctx)) }
@@ -141,6 +141,7 @@ internal fun NutritionScreen() {
         NutritionDialog.PICKER -> FoodPicker(
             summary = "$kcal / $kcalGoal kcal · $protein / $proteinGoal g protein",
             onDismiss = { dialog = null },
+            onAsk = onAsk,
             onPick = { food, portions ->
                 val name = food.name + " · " + (if (portions == 1.0) "" else "${decimal(portions)} x ") + food.portion
                 setFoods(foods + FoodLog(today, name, (food.kcal * portions).roundToInt(), (food.protein * portions).roundToInt()))
@@ -199,14 +200,14 @@ private fun LiterDialog(title: String, ml: Int, onClose: () -> Unit, onSave: (In
 
 /** Aranabilir yemek listesi; seçilen yemek porsiyon sayısıyla eklenir, liste açık kalır. */
 @Composable
-private fun FoodPicker(summary: String, onDismiss: () -> Unit, onPick: (Food, Double) -> Unit) {
+private fun FoodPicker(summary: String, onDismiss: () -> Unit, onAsk: (String) -> Unit, onPick: (Food, Double) -> Unit) {
     val ctx = LocalContext.current
-    val all = remember { Foods.all(ctx) }
-    val categories = remember { all.map { it.category }.distinct() }
+    var all by remember { mutableStateOf(Foods.all(ctx)) }
+    val categories = remember(all) { all.map { it.category }.distinct() }
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf<String?>(null) }
     var picked by remember { mutableStateOf<Food?>(null) }
-    val shown = remember(query, category) { Foods.search(all, query).filter { category == null || it.category == category } }
+    val shown = remember(all, query, category) { Foods.search(all, query).filter { category == null || it.category == category } }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -234,6 +235,11 @@ private fun FoodPicker(summary: String, onDismiss: () -> Unit, onPick: (Food, Do
                     FoodLevel.entries.joinToString(" · ") { "${it.mark} ${it.label}" } + " · değerler yaklaşıktır",
                     fontSize = 12.sp, color = dimColor(),
                 )
+                if (query.isNotBlank()) {
+                    TextButton(onClick = {
+                        onAsk("\"${query.trim()}\" yemeğinin bir porsiyonunun kalorisini ve proteinini araştır, yemek listeme ekle. Günlüğe yazma.")
+                    }) { Text("🤖 \"${query.trim()}\" listede yoksa asistana araştırt") }
+                }
                 LazyColumn(Modifier.weight(1f)) {
                     items(shown, key = { it.name }) { food ->
                         Row(Modifier.fillMaxWidth().clickable { picked = food }.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -259,6 +265,7 @@ private fun FoodPicker(summary: String, onDismiss: () -> Unit, onPick: (Food, Do
             fields = listOf(Field("Kaç porsiyon? (ör. 0,5 veya 2)", "1")),
             valid = { (n) -> (parseDecimal(n) ?: 0.0) in 0.1..20.0 },
             onDismiss = { picked = null },
+            onDelete = if (food.category == Foods.ADDED) ({ Foods.remove(ctx, food); all = Foods.all(ctx); picked = null }) else null,
             onSave = { (n) -> onPick(food, parseDecimal(n) ?: 1.0); picked = null },
         )
     }

@@ -135,7 +135,8 @@ Kurallar:
 - "Öğleyi kıldım" gibi cümlelerde namaz kaydını yap.
 - Okuma: Kullanıcı kitap adı SÖYLEMEDEN "30 sayfa okudum" derse log_reading'i book_title OLMADAN çağır (sadece günlük okumaya eklenir, hiçbir kitaba işlenmez). Kitap adı söylerse ("Suç ve Ceza'dan 30 sayfa okudum") log_reading'e book_title ver; "X kitabında 120. sayfadayım" derse set_book_page kullan. Kitap bulunamazsa kullanıcıya kitabı ekleyip eklemeyeceğini ve toplam sayfa sayısını sor.
 - Harcamaları add_expense ile kaydet. Kategoriler kimin/neyin harcaması olduğunu gösterir: ${ExpenseCats.all(ctx).joinToString()}. "Ben" = kullanıcının kişisel harcaması; Murat/Berat/Babam = o kişi için ya da o kişiye verilen; Kafe = kafe ortaklığı; Ofis = ofis giderleri; Ortak = ortak masraflar; Araç = araç masrafları (yakıt, bakım vb.). Kim/ne için olduğu belli değilse "Ben" seç. Ayrıntıları (ne alındığı, nereden) açıklamaya yaz. Tutar TL'dir. Kullanıcı yeni kategori isterse add_expense_category kullan. Harcama soruları için expense_summary kullan; tutarları 1.250,50 ₺ biçiminde yaz.
-- Spor: "Leg press 60 kilo 12-12-10 yaptım" derse log_lift, "3 yumurta yedim" gibi yediklerinde log_food (kalori ve proteini kendin tahmin et), "yarım litre su içtim" derse log_water (1 bardak = 0,2 litre), "bugün 96 kiloyum" derse log_body, "sporu bitirdim" derse set_sport_done kullan. Spor soruları için önce sport_summary çağır.
+- Spor: "Leg press 60 kilo 12-12-10 yaptım" derse log_lift, "3 yumurta yedim" gibi yediklerinde log_food, "yarım litre su içtim" derse log_water (1 bardak = 0,2 litre), "bugün 96 kiloyum" derse log_body, "sporu bitirdim" derse set_sport_done kullan. Spor soruları için önce sport_summary çağır.
+- Yemek: Yenen ya da sorulan yemeği önce food_search ile listede ara, varsa oradaki değerleri porsiyona göre kullan. Listede yoksa ${if (web) "web_search ile kalorisini ve proteinini araştır (Türkçe besin değeri kaynakları, paketli üründe üreticinin etiketi)" else "bilgin dahilinde tahmin et ve tahmin olduğunu söyle"}, add_food_to_list ile listeye ekle. Kullanıcı yediğini söylediyse ayrıca log_food ile kaydet; sadece "araştır/ekle" dediyse günlüğe yazma. Eklediğin porsiyonu, kaloriyi, proteini ve kaynağı tek satırda söyle.
 - İşi tamamladığını söylerse önce list_tasks ile bul, sonra update_task ile done=true yap. Emin değilsen sor.
 - Brifing veya gün planı istenince önce get_overview çağır; planı saat aralıklarıyla, acil ve geciken işler önde olacak şekilde öner.
 - Lügat: Kullanıcı Risale-i Nur okurken anlamadığı kelimeleri sorar. "X ne demek" derse lugat_ara ile bak, sonra kısa açıkla. "X'i ekle / karta ekle / lügata ekle" ya da sadece kelime(ler) yazıp eklenmesini isterse lugat_ekle kullan; birden çok kelimeyi tek çağrıda gönder. Lügatta olmayan kelimenin anlamını Risale bağlamında kendin, sade Türkçeyle en fazla 12 kelimeyle ver. Kelime yazımı bozuk görünüyorsa (şapka, kesme eksik) doğru yazımla ekle.
@@ -244,6 +245,16 @@ else "- İnternete erişimin yok. Güncel bilgi (fiyat, döviz, haber) sorulursa
                 put("kcal", prop("integer", "Toplam kalori (kcal)"))
                 put("protein", prop("integer", "Toplam protein (g)"))
             }, listOf("food", "kcal", "protein")))
+            put(tool("food_search", "Yemek listesinde arar: porsiyon, kalori ve protein.", JSONObject().apply {
+                put("query", prop("string", "Yemek adı veya bir parçası"))
+            }, listOf("query")))
+            put(tool("add_food_to_list", "Listede olmayan yemeği bir porsiyonluk değerleriyle kalıcı olarak yemek listesine ekler; daha önce eklenmişse günceller.", JSONObject().apply {
+                put("name", prop("string", "Yemeğin adı"))
+                put("portion", prop("string", "Bir porsiyon (ör. '1 kase (250 g)')"))
+                put("kcal", prop("integer", "Bir porsiyonun kalorisi"))
+                put("protein", prop("integer", "Bir porsiyonun proteini (g)"))
+                put("level", prop("string", "Kilo verirken ne sıklıkta yenebilir", FoodLevel.entries.map { it.label }))
+            }, listOf("name", "portion", "kcal", "protein", "level")))
             put(tool("log_water", "Bugün içilen suya ekler.", JSONObject().apply {
                 put("liters", prop("number", "Eklenecek su (litre); yanlış kaydı düşmek için eksi"))
             }, listOf("liters")))
@@ -826,6 +837,23 @@ object Tools {
             if (log.kcal !in 0..5000 || log.protein !in 0..300) throw IllegalArgumentException("Kalori veya protein değeri hatalı")
             SportStore.saveFood(ctx, SportStore.loadFood(ctx) + log)
             "Kaydedildi: ${log.name} ${log.kcal} kcal, ${log.protein} g protein. Bugün ${foodToday(ctx)}" to true
+        }
+
+        "food_search" -> {
+            val found = Foods.search(Foods.all(ctx), input.getString("query")).take(15)
+            (if (found.isEmpty()) "Listede yok" else found.joinToString("\n") { "${it.name}, ${it.portion}: ${it.kcal} kcal, ${it.protein} g protein" }) to false
+        }
+
+        "add_food_to_list" -> {
+            val food = Food(
+                Foods.ADDED, input.getString("name").trim().take(60), input.getString("portion").trim().take(40),
+                input.getInt("kcal"), input.getInt("protein"),
+                FoodLevel.entries.firstOrNull { it.label == input.optString("level") } ?: FoodLevel.MEASURED,
+            )
+            if (food.name.isEmpty() || food.kcal !in 0..3000 || food.protein !in 0..200 || food.protein * 4 > food.kcal + 20)
+                throw IllegalArgumentException("Değerler tutarsız: ${food.kcal} kcal, ${food.protein} g protein")
+            if (Foods.add(ctx, food)) "Listeye eklendi: ${food.name}, ${food.portion}, ${food.kcal} kcal, ${food.protein} g protein" to true
+            else "Bu yemek hazır listede zaten var, food_search ile değerlerine bak" to false
         }
 
         "log_water" -> {

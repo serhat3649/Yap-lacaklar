@@ -12,11 +12,17 @@ data class Food(
     val category: String, val name: String, val portion: String, val kcal: Int, val protein: Int, val level: FoodLevel,
 )
 
-/** Hazır yemek listesi (assets/yemekler.txt); değerler bir porsiyon için yaklaşıktır. */
+/** Hazır yemek listesi (assets/yemekler.txt) ve sonradan eklenenler; değerler bir porsiyon için yaklaşıktır. */
 object Foods {
+    /** Asistanın araştırıp eklediği yemeklerin grubu. */
+    const val ADDED = "Eklenenler"
+
     private var cache: List<Food>? = null
 
-    fun all(ctx: Context): List<Food> = cache ?: ctx.assets.open("yemekler.txt").bufferedReader().useLines { lines ->
+    /** Eklenenler başta olmak üzere bütün liste. */
+    fun all(ctx: Context): List<Food> = SportStore.loadAddedFoods(ctx) + builtIn(ctx)
+
+    private fun builtIn(ctx: Context): List<Food> = cache ?: ctx.assets.open("yemekler.txt").bufferedReader().useLines { lines ->
         lines.map { it.split('|') }.map { f ->
             Food(f[0], f[1], f[2], f[3].toInt(), f[4].toInt(), FoodLevel.entries.first { it.code == f[5] })
         }.toList()
@@ -27,6 +33,15 @@ object Foods {
         val q = fold(query.trim())
         return foods.filter { q in fold(it.name) }
     }
+
+    /** Listeye yemek ekler; eklenenlerde aynı adlı varsa günceller. Hazır listede varsa false. */
+    fun add(ctx: Context, food: Food): Boolean {
+        if (builtIn(ctx).any { fold(it.name) == fold(food.name) }) return false
+        SportStore.saveAddedFoods(ctx, SportStore.loadAddedFoods(ctx).filterNot { fold(it.name) == fold(food.name) } + food)
+        return true
+    }
+
+    fun remove(ctx: Context, food: Food) = SportStore.saveAddedFoods(ctx, SportStore.loadAddedFoods(ctx) - food)
 
     private fun fold(s: String) = s.lowercase(Locale.forLanguageTag("tr-TR")).map { FOLD[it] ?: it }.joinToString("")
 

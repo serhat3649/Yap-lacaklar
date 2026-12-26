@@ -81,7 +81,7 @@ private val MONTH_FORMAT = DateTimeFormatter.ofPattern("d MMMM", Locale.forLangu
 internal val DAY_FORMAT = DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forLanguageTag("tr-TR"))
 
 @Composable
-fun SportScreen() {
+fun SportScreen(onAsk: (String) -> Unit) {
     var sub by rememberSaveable { mutableIntStateOf(0) }
     // Yol haritasından seçilen gün; antrenman sayfası bu günle açılır
     var opened by remember { mutableStateOf<LocalDate?>(null) }
@@ -96,7 +96,7 @@ fun SportScreen() {
         Box(Modifier.weight(1f)) {
             when (sub) {
                 0 -> WorkoutScreen(opened)
-                1 -> NutritionScreen()
+                1 -> NutritionScreen(onAsk)
                 2 -> ProgressScreen()
                 else -> RoadmapScreen(onOpen = { opened = it; sub = 0 })
             }

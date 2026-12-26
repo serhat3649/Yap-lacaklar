@@ -260,6 +260,18 @@ object SportStore {
         JSONObject().put("date", it.date).put("name", it.name).put("kcal", it.kcal).put("g", it.protein)
     }
 
+    /** Hazır listeye sonradan eklenen yemekler. */
+    fun loadAddedFoods(ctx: Context): List<Food> = loadList(ctx, "foods") { o ->
+        Food(
+            Foods.ADDED, o.getString("name"), o.getString("portion"), o.getInt("kcal"), o.getInt("protein"),
+            FoodLevel.valueOf(o.getString("level")),
+        )
+    }
+
+    fun saveAddedFoods(ctx: Context, foods: List<Food>) = saveList(ctx, "foods", foods) {
+        JSONObject().put("name", it.name).put("portion", it.portion).put("kcal", it.kcal).put("protein", it.protein).put("level", it.level.name)
+    }
+
     fun loadKcalGoal(ctx: Context): Int = prefs(ctx).getInt("kcal_goal", 1950)
     fun saveKcalGoal(ctx: Context, n: Int) = prefs(ctx).edit().putInt("kcal_goal", n).apply()
 
