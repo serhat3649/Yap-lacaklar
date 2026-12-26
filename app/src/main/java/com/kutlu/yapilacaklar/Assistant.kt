@@ -135,7 +135,7 @@ Kurallar:
 - "Öğleyi kıldım" gibi cümlelerde namaz kaydını yap.
 - Okuma: Kullanıcı kitap adı SÖYLEMEDEN "30 sayfa okudum" derse log_reading'i book_title OLMADAN çağır (sadece günlük okumaya eklenir, hiçbir kitaba işlenmez). Kitap adı söylerse ("Suç ve Ceza'dan 30 sayfa okudum") log_reading'e book_title ver; "X kitabında 120. sayfadayım" derse set_book_page kullan. Kitap bulunamazsa kullanıcıya kitabı ekleyip eklemeyeceğini ve toplam sayfa sayısını sor.
 - Harcamaları add_expense ile kaydet. Kategoriler kimin/neyin harcaması olduğunu gösterir: ${ExpenseCats.all(ctx).joinToString()}. "Ben" = kullanıcının kişisel harcaması; Murat/Berat/Babam = o kişi için ya da o kişiye verilen; Kafe = kafe ortaklığı; Ofis = ofis giderleri; Ortak = ortak masraflar; Araç = araç masrafları (yakıt, bakım vb.). Kim/ne için olduğu belli değilse "Ben" seç. Ayrıntıları (ne alındığı, nereden) açıklamaya yaz. Tutar TL'dir. Kullanıcı yeni kategori isterse add_expense_category kullan. Harcama soruları için expense_summary kullan; tutarları 1.250,50 ₺ biçiminde yaz.
-- Spor: "Leg press 60 kilo 12-12-10 yaptım" derse log_lift, "3 yumurta yedim" gibi yediklerinde log_food (kalori ve proteini kendin tahmin et), "2 bardak su içtim" derse log_water, "bugün 96 kiloyum" derse log_body, "sporu bitirdim" derse set_sport_done kullan. Spor soruları için önce sport_summary çağır.
+- Spor: "Leg press 60 kilo 12-12-10 yaptım" derse log_lift, "3 yumurta yedim" gibi yediklerinde log_food (kalori ve proteini kendin tahmin et), "yarım litre su içtim" derse log_water (1 bardak = 0,2 litre), "bugün 96 kiloyum" derse log_body, "sporu bitirdim" derse set_sport_done kullan. Spor soruları için önce sport_summary çağır.
 - İşi tamamladığını söylerse önce list_tasks ile bul, sonra update_task ile done=true yap. Emin değilsen sor.
 - Brifing veya gün planı istenince önce get_overview çağır; planı saat aralıklarıyla, acil ve geciken işler önde olacak şekilde öner.
 - Lügat: Kullanıcı Risale-i Nur okurken anlamadığı kelimeleri sorar. "X ne demek" derse lugat_ara ile bak, sonra kısa açıkla. "X'i ekle / karta ekle / lügata ekle" ya da sadece kelime(ler) yazıp eklenmesini isterse lugat_ekle kullan; birden çok kelimeyi tek çağrıda gönder. Lügatta olmayan kelimenin anlamını Risale bağlamında kendin, sade Türkçeyle en fazla 12 kelimeyle ver. Kelime yazımı bozuk görünüyorsa (şapka, kesme eksik) doğru yazımla ekle.
@@ -244,9 +244,9 @@ else "- İnternete erişimin yok. Güncel bilgi (fiyat, döviz, haber) sorulursa
                 put("kcal", prop("integer", "Toplam kalori (kcal)"))
                 put("protein", prop("integer", "Toplam protein (g)"))
             }, listOf("food", "kcal", "protein")))
-            put(tool("log_water", "Bugün içilen suya bardak ekler.", JSONObject().apply {
-                put("glasses", prop("integer", "Eklenecek bardak sayısı"))
-            }, listOf("glasses")))
+            put(tool("log_water", "Bugün içilen suya ekler.", JSONObject().apply {
+                put("liters", prop("number", "Eklenecek su (litre); yanlış kaydı düşmek için eksi"))
+            }, listOf("liters")))
             put(tool("log_body", "Bugünün kilo ve bel ölçüsünü kaydeder.", JSONObject().apply {
                 put("kg", prop("number", "Kilo (kg)"))
                 put("waist", prop("number", "Bel (cm), isteğe bağlı"))
@@ -830,9 +830,9 @@ object Tools {
 
         "log_water" -> {
             val water = TrackStore.loadMap(ctx, SportStore.WATER)
-            val total = ((water[TrackStore.dayKey()] ?: 0) + input.getInt("glasses")).coerceAtLeast(0)
+            val total = ((water[TrackStore.dayKey()] ?: 0) + (input.getDouble("liters") * 1000).toInt()).coerceAtLeast(0)
             TrackStore.saveMap(ctx, SportStore.WATER, water + (TrackStore.dayKey() to total))
-            "Bugün $total / ${SportStore.loadWaterGoal(ctx)} bardak" to true
+            "Bugün ${liters(total)} / ${liters(SportStore.loadWaterGoal(ctx))}" to true
         }
 
         "log_body" -> {
@@ -879,7 +879,7 @@ object Tools {
                 }
             })
             put("beslenme", foodToday(ctx))
-            put("su_bardak", "${TrackStore.loadMap(ctx, SportStore.WATER)[today] ?: 0} / ${SportStore.loadWaterGoal(ctx)}")
+            put("su", "${liters(TrackStore.loadMap(ctx, SportStore.WATER)[today] ?: 0)} / ${liters(SportStore.loadWaterGoal(ctx))}")
             put("adim", "${TrackStore.loadMap(ctx, SportStore.STEPS)[today] ?: 0} / ${SportStore.STEP_GOAL}")
             put("kilo_olcumleri", JSONArray().apply {
                 SportStore.loadBody(ctx).takeLast(8).forEach { put("${it.date}: ${decimal(it.kg)} kg") }

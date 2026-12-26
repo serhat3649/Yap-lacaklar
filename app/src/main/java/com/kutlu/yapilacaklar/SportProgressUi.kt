@@ -33,7 +33,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
@@ -198,7 +197,7 @@ private fun StepsCard() {
     LaunchedEffect(permitted) { StepCounter.sync(ctx) { steps = it } }
 
     SectionCard {
-        Text("Adım sayısı", fontWeight = FontWeight.SemiBold)
+        Text("Yürüyüş (adım)", fontWeight = FontWeight.SemiBold)
         when {
             !supported -> Text(
                 "Bu telefonda adım okunamıyor. Google Play hizmetlerini güncelleyip tekrar dene.",
@@ -210,16 +209,10 @@ private fun StepsCard() {
                 OutlinedButton(onClick = { ask.launch(Manifest.permission.ACTIVITY_RECOGNITION) }) { Text("İzin ver") }
             }
             else -> {
-                val week = (-6..0).map { TrackStore.dayMs(it) }.map { it to (steps[TrackStore.dayKey(it)] ?: 0) }
-                Text("Bugün ${week.last().second} / ${SportStore.STEP_GOAL}", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                SportProgress(week.last().second, SportStore.STEP_GOAL)
-                week.reversed().drop(1).forEach { (ms, count) ->
-                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(LocalDate.parse(TrackStore.dayKey(ms)).format(SHORT_FORMAT), fontSize = 13.sp, modifier = Modifier.width(64.dp))
-                        Column(Modifier.weight(1f)) { SportProgress(count, SportStore.STEP_GOAL) }
-                        Text("$count", fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
-                    }
-                }
+                val today = steps[TrackStore.dayKey()] ?: 0
+                Text("Bugün $today / ${SportStore.STEP_GOAL}", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                SportProgress(today, SportStore.STEP_GOAL)
+                HistoryChart(steps, SportStore.STEP_GOAL) { "$it" }
                 Text("Sayım izin verdiğin andan itibaren başlar.", fontSize = 12.sp, color = dimColor())
             }
         }

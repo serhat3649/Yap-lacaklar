@@ -158,7 +158,8 @@ typealias LiftDays = Map<String, Map<String, LiftLog>>
 
 /** Spor verileri (telefonda saklanır). Tarih anahtarı: yyyy-MM-dd */
 object SportStore {
-    const val WATER = "water"
+    /** Günlük su, mililitre. */
+    const val WATER = "water_ml"
     const val STEPS = "steps"
     const val STEP_GOAL = 8000
 
@@ -265,8 +266,8 @@ object SportStore {
     fun loadProteinGoal(ctx: Context): Int = prefs(ctx).getInt("protein_goal", 135)
     fun saveProteinGoal(ctx: Context, g: Int) = prefs(ctx).edit().putInt("protein_goal", g).apply()
 
-    fun loadWaterGoal(ctx: Context): Int = prefs(ctx).getInt("water_goal", 8)
-    fun saveWaterGoal(ctx: Context, n: Int) = prefs(ctx).edit().putInt("water_goal", n).apply()
+    fun loadWaterGoal(ctx: Context): Int = prefs(ctx).getInt("water_goal_ml", 2500)
+    fun saveWaterGoal(ctx: Context, ml: Int) = prefs(ctx).edit().putInt("water_goal_ml", ml).apply()
 
     /** Brifing ve asistan için bugünün özeti; program başlamadıysa null. */
     fun todayText(ctx: Context): String? {
@@ -279,6 +280,8 @@ object SportStore {
 private val DECIMAL_FORMAT = DecimalFormat("0.##", DecimalFormatSymbols(Locale.forLanguageTag("tr-TR")))
 
 fun decimal(v: Double): String = DECIMAL_FORMAT.format(v)
+
+fun liters(ml: Int): String = decimal(ml / 1000.0) + " L"
 
 /** "42,5" veya "42.5" → 42.5 */
 fun parseDecimal(s: String): Double? = s.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }

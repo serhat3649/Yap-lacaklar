@@ -1,10 +1,12 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.kutlu.yapilacaklar
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,11 +19,11 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,7 +45,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlin.math.roundToInt
 
-private enum class NutritionDialog { PICKER, CUSTOM, GOALS, WATER_GOAL }
+private enum class NutritionDialog { PICKER, CUSTOM, GOALS, WATER_ADD, WATER_FIX, WATER_GOAL }
+
+/** Hızlı eklenen su miktarları (ml). */
+private val WATER_SIZES = listOf(200, 330, 500, 1000, 1500)
 
 @Composable
 internal fun NutritionScreen() {
@@ -59,15 +64,15 @@ internal fun NutritionScreen() {
     val eaten = foods.filter { it.date == today }
     val kcal = eaten.sumOf { it.kcal }
     val protein = eaten.sumOf { it.protein }
-    val glasses = water[today] ?: 0
+    val drunk = water[today] ?: 0
 
     fun setFoods(list: List<FoodLog>) {
         foods = list
         SportStore.saveFood(ctx, list)
     }
 
-    fun setWater(n: Int) {
-        water = water + (today to n.coerceAtLeast(0))
+    fun setWater(ml: Int) {
+        water = water + (today to ml)
         TrackStore.saveMap(ctx, SportStore.WATER, water)
     }
 
@@ -111,13 +116,20 @@ internal fun NutritionScreen() {
         item {
             SectionCard {
                 Text("Su", fontWeight = FontWeight.SemiBold)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("💧 $glasses / $waterGoal bardak", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = { setWater(glasses - 1) }, enabled = glasses > 0) { Text("−") }
-                    OutlinedButton(onClick = { setWater(glasses + 1) }) { Text("+") }
+                Text("💧 ${liters(drunk)} / ${liters(waterGoal)}", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                SportProgress(drunk, waterGoal)
+                Text("Dokununca eklenir:", fontSize = 12.sp, color = dimColor(), modifier = Modifier.padding(top = 8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WATER_SIZES.forEach { ml ->
+                        AssistChip(onClick = { setWater(drunk + ml) }, label = { Text("+ ${liters(ml)}") })
+                    }
                 }
-                SportProgress(glasses, waterGoal)
-                TextButton(onClick = { dialog = NutritionDialog.WATER_GOAL }) { Text("Hedefi değiştir") }
+                Row {
+                    TextButton(onClick = { dialog = NutritionDialog.WATER_ADD }) { Text("Elle ekle") }
+                    TextButton(onClick = { dialog = NutritionDialog.WATER_FIX }) { Text("Bugünü düzelt") }
+                    TextButton(onClick = { dialog = NutritionDialog.WATER_GOAL }) { Text("Hedef") }
+                }
+                HistoryChart(water, waterGoal) { liters(it) }
             }
         }
         item { Spacer(Modifier.height(16.dp)) }
@@ -165,20 +177,25 @@ internal fun NutritionScreen() {
                 dialog = null
             },
         )
-        NutritionDialog.WATER_GOAL -> FieldsDialog(
-            title = "Günlük su hedefi (bardak)",
-            fields = listOf(Field("Hedef", waterGoal.toString(), KeyboardType.Number, 2)),
-            valid = { (n) -> number(n) > 0 },
-            onDismiss = { dialog = null },
-            onSave = { (n) ->
-                waterGoal = number(n)
-                SportStore.saveWaterGoal(ctx, waterGoal)
-                dialog = null
-            },
-        )
+        NutritionDialog.WATER_ADD -> LiterDialog("Ne kadar içtin?", 0, { dialog = null }) { setWater(drunk + it) }
+        NutritionDialog.WATER_FIX -> LiterDialog("Bugün içtiğin toplam su", drunk, { dialog = null }) { setWater(it) }
+        NutritionDialog.WATER_GOAL -> LiterDialog("Günlük su hedefi", waterGoal, { dialog = null }) {
+            waterGoal = it
+            SportStore.saveWaterGoal(ctx, it)
+        }
         null -> Unit
     }
 }
+
+/** Litre girilen pencere; değeri mililitre olarak verir. */
+@Composable
+private fun LiterDialog(title: String, ml: Int, onClose: () -> Unit, onSave: (Int) -> Unit) = FieldsDialog(
+    title = title,
+    fields = listOf(Field("Litre (ör. 0,75)", if (ml > 0) decimal(ml / 1000.0) else "")),
+    valid = { (l) -> (parseDecimal(l) ?: 0.0) in 0.01..10.0 },
+    onDismiss = onClose,
+    onSave = { (l) -> onSave(((parseDecimal(l) ?: 0.0) * 1000).roundToInt()); onClose() },
+)
 
 /** Aranabilir yemek listesi; seçilen yemek porsiyon sayısıyla eklenir, liste açık kalır. */
 @Composable
