@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -106,6 +107,7 @@ private fun LevelField(label: String, value: String, keyboard: KeyboardType, onC
 private fun MoveList(title: String, moves: List<Move>, onChange: (List<Move>) -> Unit) {
     // Düzenlenen hareketin sırası; moves.size = yeni hareket
     var editing by remember { mutableStateOf<Int?>(null) }
+    var picking by remember { mutableStateOf(false) }
 
     SectionCard {
         Text(title, fontWeight = FontWeight.SemiBold)
@@ -115,7 +117,30 @@ private fun MoveList(title: String, moves: List<Move>, onChange: (List<Move>) ->
                 if (m.targets.isNotBlank()) Text(m.targets, fontSize = 12.sp, color = dimColor())
             }
         }
-        TextButton(onClick = { editing = moves.size }) { Text("+ Hareket ekle") }
+        Row {
+            TextButton(onClick = { picking = true }) { Text("+ Listeden seç") }
+            TextButton(onClick = { editing = moves.size }) { Text("+ Kendim yazayım") }
+        }
+    }
+
+    if (picking) {
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            title = { Text("Hareket seç") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    SPORT_GUIDES.filterKeys { name -> moves.none { it.name == name } }.forEach { (name, guide) ->
+                        Column(
+                            Modifier.fillMaxWidth().clickable { onChange(moves + Move(name)); picking = false }.padding(vertical = 8.dp),
+                        ) {
+                            Text(name)
+                            Text(guide.area, fontSize = 12.sp, color = dimColor())
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { picking = false }) { Text("Vazgeç") } },
+        )
     }
 
     editing?.let { i ->

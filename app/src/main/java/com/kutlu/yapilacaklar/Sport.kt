@@ -63,11 +63,11 @@ data class Program(
             ),
             gymA = listOf(
                 Move("Leg press"), Move("Chest press"), Move("Seated row"), Move("Leg curl"),
-                Move("Plank", "2x20 sn / 3x20 sn / 3x30 sn / 3x40 sn"),
+                Move("Triceps pushdown"), Move("Plank", "2x20 sn / 3x20 sn / 3x30 sn / 3x40 sn"),
             ),
             gymB = listOf(
-                Move("Goblet squat"), Move("Lat pulldown"), Move("Shoulder press"), Move("Hip thrust"),
-                Move("Dead bug", "2x8 her taraf / 3x8 her taraf / 3x10 her taraf"),
+                Move("Leg extension"), Move("Lat pulldown"), Move("Shoulder press"), Move("Hip abduction"),
+                Move("Biceps curl"), Move("Ab crunch"),
             ),
             sets = "2x12 / 3x10 / 3x12 / 3x12, ağırlık +1 kademe",
             cardio = "10 / 15 / 20 / 25",
@@ -268,48 +268,104 @@ fun decimal(v: Double): String = DECIMAL_FORMAT.format(v)
 /** "42,5" veya "42.5" → 42.5 */
 fun parseDecimal(s: String): Double? = s.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
 
-data class Guide(val how: String, val mistakes: String)
+/** [area]: çalışan bölge. */
+data class Guide(val area: String, val how: String, val mistakes: String)
 
-/** Hazır programdaki hareketlerin kısa anlatımı. */
+/** Hareket listesi ve kısa anlatımları; program düzenleyicide de buradan seçilir. */
 val SPORT_GUIDES = mapOf(
     "Leg press" to Guide(
+        "bacak ve kalça",
         "Sırtını ve kalçanı mindere yasla, ayaklarını omuz genişliğinde koy. Dizlerin yaklaşık 90 derece olana kadar indir, topuklarınla it.",
         "Dizleri sonuna kadar kilitlemek, inerken kalçayı minderden kaldırmak, dizleri içe çökertmek.",
     ),
     "Chest press" to Guide(
+        "göğüs",
         "Tutacaklar göğüs ortası hizasında olsun. Kürek kemiklerini geriye çek, nefes vererek it, yavaşça geri getir.",
         "Omuzları öne düşürmek, beli minderden aşırı kaldırmak, ağırlığı bırakır gibi geri getirmek.",
     ),
     "Seated row" to Guide(
+        "sırt",
         "Dik otur, dizlerin hafif bükülü olsun. Tutacağı karnına doğru çek, kürek kemiklerini birbirine yaklaştır, yavaşça uzat.",
         "Gövdeyi öne arkaya sallamak, omuzları kulağa kaldırmak, sırtı kamburlaştırmak.",
     ),
     "Leg curl" to Guide(
+        "arka bacak",
         "Makinenin dönme ekseni dizinle aynı hizada, ped bileğinin hemen üstünde olsun. Topuğunu kalçana doğru çek, yavaşça bırak.",
         "Kalçayı minderden kaldırmak, ağırlığı savurmak, hareketi yarım yapmak.",
     ),
     "Plank" to Guide(
+        "karın",
         "Dirseklerin omuz altında olsun. Baştan topuğa düz bir çizgi kur, karnını ve kalçanı sık, normal nefes al.",
         "Beli çökertmek, kalçayı havaya kaldırmak, nefesi tutmak.",
     ),
     "Goblet squat" to Guide(
+        "bacak ve kalça",
         "Dambılı göğsünde dik tut, ayaklar omuz genişliğinde olsun. Kalçanı geriye verip rahat edebildiğin yere kadar çömel, topuklarınla kalk.",
         "Topukları kaldırmak, dizleri içe çökertmek, sırtı yuvarlamak.",
     ),
     "Lat pulldown" to Guide(
+        "sırt",
         "Barı omuzdan biraz geniş tut, göğsünü hafif yukarı aç. Barı üst göğsüne doğru çek, yavaşça yukarı bırak.",
         "Barı enseye çekmek, geriye fazla yatıp gövdeyle çekmek, yukarıda ağırlığı bırakmak.",
     ),
     "Shoulder press" to Guide(
+        "omuz",
         "Sırtını yasla, tutacaklar kulak hizasında başlasın. Nefes vererek yukarı it, kontrollü indir.",
         "Beli aşırı kavislendirmek, omuzları kulağa sıkıştırmak, çok ağır başlamak.",
     ),
     "Hip thrust" to Guide(
+        "kalça",
         "Kürek kemiklerini sehpaya daya, ayaklar yerde olsun. Kalçanı gövden düz olana kadar kaldır, yukarıda 1 saniye sık.",
         "Beli kavislendirerek kaldırmak, ayakları çok uzağa koymak, başı geriye atmak.",
     ),
     "Dead bug" to Guide(
+        "karın",
         "Sırtüstü yat, kollar yukarıda, dizler 90 derece olsun. Belini yere bastır, zıt kol ve bacağı yavaşça uzatıp geri getir.",
         "Belin yerden kalkması, hareketi hızlı yapmak, nefesi tutmak.",
+    ),
+    "Leg extension" to Guide(
+        "ön bacak",
+        "Dizini makinenin dönme eksenine hizala, ped ayak bileğinin önünde olsun. Bacağını yavaşça uzat, 1 saniye bekle, kontrollü indir.",
+        "Ağırlığı savurmak, dizi sertçe kilitlemek, çok ağır başlamak.",
+    ),
+    "Hip abduction" to Guide(
+        "dış kalça",
+        "Sırtını yasla, pedler dizlerinin dışında olsun. Dizlerini yavaşça dışa aç, 1 saniye bekle, kontrollü kapat.",
+        "Gövdeyi sallamak, ağırlığı çarparak kapatmak, hareketi yarım yapmak.",
+    ),
+    "Hip adduction" to Guide(
+        "iç bacak",
+        "Sırtını yasla, pedler dizlerinin içinde olsun. Dizlerini yavaşça birleştir, kontrollü aç.",
+        "Başlangıç açıklığını fazla ayarlamak, ağırlığı hızla bırakmak.",
+    ),
+    "Triceps pushdown" to Guide(
+        "arka kol",
+        "Kablo makinesinin karşısında dik dur, dirseklerini gövdene sabitle. Barı kolların düz olana kadar aşağı it, yavaşça bırak.",
+        "Dirsekleri öne arkaya oynatmak, gövdeyle bastırmak, bileği bükmek.",
+    ),
+    "Biceps curl" to Guide(
+        "ön kol",
+        "Makinede kollarını pede yasla, dirseğin dönme ekseniyle hizalı olsun. Tutacağı omzuna doğru çek, yavaşça indir.",
+        "Omuzları kaldırmak, ağırlığı savurmak, aşağıda birden bırakmak.",
+    ),
+    "Ab crunch" to Guide(
+        "karın",
+        "Makinede sırtını yasla, tutacakları kavra. Nefes vererek göğsünü kalçana doğru kıvır, yavaşça dön.",
+        "Kollarla çekmek, boynu zorlamak, hızlı yapmak.",
+    ),
+    "Pec deck" to Guide(
+        "göğüs",
+        "Sırtını yasla, dirseklerin omuz hizasının biraz altında olsun. Kolları önde birleştir, yavaşça aç.",
+        "Kolları omuz gerilecek kadar geri açmak, omuzları öne düşürmek.",
+    ),
+    "Back extension" to Guide(
+        "bel",
+        "Makinede kalçanı sabitle, sırtını düz tut. Gövdeni yavaşça geriye it, dik konumda dur, kontrollü dön.",
+        "Beli geriye fazla bükmek, hızlı yapmak, ağır başlamak.",
+    ),
+    "Calf raise" to Guide(
+        "baldır",
+        "Ayak uçlarını platforma koy. Topuklarını olabildiğince yükselt, 1 saniye bekle, yavaşça indir.",
+        "Zıplar gibi yapmak, hareketi yarım bırakmak.",
     ),
 )

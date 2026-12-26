@@ -132,7 +132,10 @@ private fun WorkoutScreen() {
             SectionCard {
                 Text(plan.title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 if (plan.kind == SportKind.GYM) {
-                    Text("Önce 5-10 dk ısın. Ağırlık girmek için harekete dokun.", fontSize = 12.sp, color = dimColor())
+                    Text(
+                        "Önce 5-10 dk ısın. Kardiyo en sonda: koşu bandı, eliptik veya bisiklet. Ağırlık girmek için harekete dokun.",
+                        fontSize = 12.sp, color = dimColor(),
+                    )
                 }
                 if (plan.kind == SportKind.WALK) {
                     TrackStore.loadMap(ctx, SportStore.STEPS)[key]?.let {
@@ -243,7 +246,9 @@ private fun ExerciseRow(
         Column(Modifier.weight(1f)) {
             Text(exercise.name, fontSize = 16.sp)
             Text(
-                exercise.target + (previous?.let { " · geçen: ${it.second.text}" } ?: ""),
+                listOfNotNull(
+                    exercise.target, SPORT_GUIDES[exercise.name]?.area, previous?.let { "geçen: ${it.second.text}" },
+                ).joinToString(" · "),
                 fontSize = 12.sp, color = dimColor(),
             )
             if (previous != null && increase(previous)) {
