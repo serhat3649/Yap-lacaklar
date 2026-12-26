@@ -3,6 +3,13 @@
 package com.kutlu.yapilacaklar
 
 import android.app.TimePickerDialog
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,12 +17,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +49,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,6 +63,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private val LOAD_ORANGE = Color(0xFFE08A2B)
 internal val DAY_FORMAT = DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forLanguageTag("tr-TR"))
 
 @Composable
@@ -206,7 +220,9 @@ private fun WorkoutScreen() {
             onDismissRequest = { guideFor = null },
             title = { Text(name) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MotionView(Motion.ALL.getValue(name))
+                    Text("Yeşil: çalışan bölge · Turuncu: ağırlık", fontSize = 12.sp, color = dimColor())
                     Text("Nasıl yapılır", fontWeight = FontWeight.SemiBold)
                     Text(guide.how)
                     Text("Sık yapılan hatalar", fontWeight = FontWeight.SemiBold)
@@ -255,11 +271,39 @@ private fun ExerciseRow(
                 Text("⬆ Setler tamamdı, ağırlığı bir kademe artır", fontSize = 12.sp, color = OK_GREEN)
             }
         }
-        if (exercise.name in SPORT_GUIDES) TextButton(onClick = onGuide) { Text("Nasıl?") }
+        if (exercise.name in SPORT_GUIDES) TextButton(onClick = onGuide) { Text("▶ Nasıl?") }
         Text(
             log?.text ?: "Gir", fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
             color = if (log != null) OK_GREEN else MaterialTheme.colorScheme.primary,
         )
+    }
+}
+
+/** Hareketi başlangıç ve bitiş duruşu arasında sürekli oynatır. */
+@Composable
+private fun MotionView(motion: Motion) {
+    val t by rememberInfiniteTransition(label = "hareket").animateFloat(
+        initialValue = 0f, targetValue = 1f, label = "t",
+        animationSpec = infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+    )
+    val body = MaterialTheme.colorScheme.primary
+    val frame = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+    fun style(kind: Motion.Kind): Pair<Color, Float> = when (kind) {
+        Motion.Kind.FRAME -> frame to 1.4f
+        Motion.Kind.STILL -> frame to 3f
+        Motion.Kind.BODY -> body to 4f
+        Motion.Kind.WORK -> OK_GREEN to 5f
+        Motion.Kind.LOAD -> LOAD_ORANGE to 3f
+    }
+    Canvas(Modifier.fillMaxWidth().aspectRatio(100f / 95f)) {
+        val unit = size.width / 100
+        fun Pt.offset() = Offset(x * unit, y * unit)
+        val scene = motion.scene(t)
+        scene.lines.forEach { line ->
+            val (color, width) = style(line.kind)
+            line.points.zipWithNext { a, b -> drawLine(color, a.offset(), b.offset(), width * unit, StrokeCap.Round) }
+        }
+        scene.dots.forEach { drawCircle(style(it.kind).first, it.radius * unit, it.center.offset()) }
     }
 }
 
