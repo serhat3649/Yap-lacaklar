@@ -69,7 +69,7 @@ data class Program(
                 Move("Leg extension"), Move("Lat pulldown"), Move("Shoulder press"), Move("Hip abduction"),
                 Move("Biceps curl"), Move("Ab crunch"),
             ),
-            sets = "2x12 / 3x10 / 3x12 / 3x12, ağırlık +1 kademe",
+            sets = "2x12 / 3x10 / 3x12",
             cardio = "10 / 15 / 20 / 25",
             walk = "30 / 30 / 35 / 40",
         )
@@ -145,13 +145,23 @@ data class LiftLog(val kg: Double, val reps: String) {
     val text: String
         get() = listOfNotNull(kg.takeIf { it > 0 }?.let { "${decimal(it)} kg" }, reps.ifBlank { null }).joinToString(" · ")
 
-    /** Hedefteki ("3x12") bütün set ve tekrarlar tamamlandı mı? */
-    fun completed(target: String): Boolean {
-        val (sets, reps) = Regex("(\\d+)x(\\d+)").find(target)?.destructured ?: return false
-        val done = Regex("\\d+").findAll(this.reps).map { it.value.toInt() }.toList()
-        return done.size >= sets.toInt() && done.all { it >= reps.toInt() }
+    /** Hedefe ("3x12") göre sonuç; tekrarlar yazılmadıysa KEEP. */
+    fun result(target: String): Result {
+        val (sets, goal) = Regex("(\\d+)x(\\d+)").find(target)?.destructured ?: return Result.KEEP
+        val done = Regex("\\d+").findAll(reps).map { it.value.toInt() }.toList()
+        return when {
+            done.isEmpty() -> Result.KEEP
+            done.size >= sets.toInt() && done.all { it >= goal.toInt() } -> Result.UP
+            done.any { it < goal.toInt() * 0.6 } -> Result.DOWN
+            else -> Result.KEEP
+        }
     }
+
+    enum class Result { UP, KEEP, DOWN }
 }
+
+/** Önerilen ağırlık ve nedeni. */
+data class Suggestion(val kg: Double, val reason: String)
 
 data class BodyLog(val date: String, val kg: Double, val waist: Double)
 
@@ -220,10 +230,18 @@ object SportStore {
         lifts.filter { it.key < before && name in it.value }.maxByOrNull { it.key }
             ?.let { it.key to it.value.getValue(name) }
 
-    /** Son yapılışta bütün setler ağırlıkla tamamlandıysa ağırlığı artırma zamanıdır. */
-    fun shouldIncrease(plan: SportPlan, name: String, last: Pair<String, LiftLog>): Boolean {
-        val target = plan.day(LocalDate.parse(last.first))?.exercises?.firstOrNull { it.name == name }?.target ?: return false
-        return last.second.kg > 0 && last.second.completed(target)
+    /** Son kayda göre ağırlık önerisi; ağırlıksız hareketlerde null. */
+    fun suggest(plan: SportPlan, name: String, last: Pair<String, LiftLog>?): Suggestion? {
+        val machine = SPORT_WEIGHTS[name]
+        val (day, log) = last?.takeIf { it.second.kg > 0 }
+            ?: return machine?.let { Suggestion(it.start, "başlangıç, zorlarsa azalt") }
+        val step = machine?.step ?: 2.5
+        val target = plan.day(LocalDate.parse(day))?.exercises?.firstOrNull { it.name == name }?.target.orEmpty()
+        return when (log.result(target)) {
+            LiftLog.Result.UP -> Suggestion(log.kg + step, "geçen setler tamamdı")
+            LiftLog.Result.KEEP -> Suggestion(log.kg, "önce setleri tamamla")
+            LiftLog.Result.DOWN -> Suggestion((log.kg - step).coerceAtLeast(step), "geçen ağır geldi")
+        }
     }
 
     /** Tarihe göre sıralı kilo ve bel ölçümleri. */
@@ -267,6 +285,29 @@ fun decimal(v: Double): String = DECIMAL_FORMAT.format(v)
 
 /** "42,5" veya "42.5" → 42.5 */
 fun parseDecimal(s: String): Double? = s.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
+
+/** Yeni başlayan için temkinli ilk ağırlık ve artış adımı (kg). */
+data class MachineWeight(val start: Double, val step: Double)
+
+val SPORT_WEIGHTS = mapOf(
+    "Leg press" to MachineWeight(40.0, 5.0),
+    "Chest press" to MachineWeight(20.0, 2.5),
+    "Seated row" to MachineWeight(25.0, 2.5),
+    "Leg curl" to MachineWeight(20.0, 2.5),
+    "Triceps pushdown" to MachineWeight(15.0, 2.5),
+    "Leg extension" to MachineWeight(20.0, 2.5),
+    "Lat pulldown" to MachineWeight(30.0, 2.5),
+    "Shoulder press" to MachineWeight(15.0, 2.5),
+    "Hip abduction" to MachineWeight(25.0, 5.0),
+    "Hip adduction" to MachineWeight(25.0, 5.0),
+    "Biceps curl" to MachineWeight(10.0, 2.5),
+    "Ab crunch" to MachineWeight(15.0, 2.5),
+    "Pec deck" to MachineWeight(15.0, 2.5),
+    "Back extension" to MachineWeight(25.0, 5.0),
+    "Calf raise" to MachineWeight(30.0, 5.0),
+    "Goblet squat" to MachineWeight(10.0, 2.0),
+    "Hip thrust" to MachineWeight(20.0, 5.0),
+)
 
 /** [area]: çalışan bölge. */
 data class Guide(val area: String, val how: String, val mistakes: String)

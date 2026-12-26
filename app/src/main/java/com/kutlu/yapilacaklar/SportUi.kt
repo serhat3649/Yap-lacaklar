@@ -172,7 +172,7 @@ private fun WorkoutScreen() {
                         exercise = e,
                         log = lifts[key]?.get(e.name),
                         previous = SportStore.previous(lifts, e.name, key),
-                        increase = { SportStore.shouldIncrease(program, e.name, it) },
+                        suggestion = SportStore.suggest(program, e.name, SportStore.previous(lifts, e.name, key)),
                         onClick = { liftFor = e },
                         onGuide = { guideFor = e.name },
                     )
@@ -211,11 +211,12 @@ private fun WorkoutScreen() {
     // ---- pencereler ----
     liftFor?.let { e ->
         val log = lifts[key]?.get(e.name)
+        val suggested = SportStore.suggest(program, e.name, SportStore.previous(lifts, e.name, key))?.kg
         FieldsDialog(
             title = e.name,
-            hint = "Hedef: ${e.target}. Tekrarları set set yaz.",
+            hint = "Hedef: ${e.target}. Ağırlığı istediğin gibi değiştir, tekrarları set set yaz. Sonraki öneri buna göre çıkar.",
             fields = listOf(
-                Field("Ağırlık (kg), yoksa boş bırak", log?.kg?.takeIf { it > 0 }?.let { decimal(it) } ?: ""),
+                Field("Ağırlık (kg), yoksa boş bırak", (if (log != null) log.kg.takeIf { it > 0 } else suggested)?.let { decimal(it) } ?: ""),
                 Field("Yapılan (ör. 12-12-10)", log?.reps ?: "", KeyboardType.Phone, 20),
             ),
             valid = { (kg, reps) -> (kg.isBlank() || parseDecimal(kg) != null) && (kg.isNotBlank() || reps.isNotBlank()) },
@@ -271,7 +272,7 @@ private fun ExerciseRow(
     exercise: Exercise,
     log: LiftLog?,
     previous: Pair<String, LiftLog>?,
-    increase: (Pair<String, LiftLog>) -> Boolean,
+    suggestion: Suggestion?,
     onClick: () -> Unit,
     onGuide: () -> Unit,
 ) {
@@ -284,8 +285,8 @@ private fun ExerciseRow(
                 ).joinToString(" · "),
                 fontSize = 12.sp, color = dimColor(),
             )
-            if (previous != null && increase(previous)) {
-                Text("⬆ Setler tamamdı, ağırlığı bir kademe artır", fontSize = 12.sp, color = OK_GREEN)
+            if (suggestion != null) {
+                Text("Önerilen: ${decimal(suggestion.kg)} kg (${suggestion.reason})", fontSize = 12.sp, color = OK_GREEN)
             }
         }
         if (exercise.name in SPORT_GUIDES) TextButton(onClick = onGuide) { Text("▶ Nasıl?") }

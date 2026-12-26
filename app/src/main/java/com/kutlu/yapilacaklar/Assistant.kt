@@ -865,10 +865,13 @@ object Tools {
         return JSONObject().apply {
             put("bugun", SportStore.todayText(ctx) ?: "Program henüz başlamadı")
             put("hareketler", JSONArray().apply {
-                SportStore.loadPlan(ctx).day(LocalDate.now())?.exercises?.forEach { e ->
+                val plan = SportStore.loadPlan(ctx)
+                plan.day(LocalDate.now())?.exercises?.forEach { e ->
+                    val last = SportStore.previous(lifts, e.name, today)
                     put(JSONObject().put("ad", e.name).put("hedef", e.target)
                         .put("bugun", lifts[today]?.get(e.name)?.text ?: "girilmedi")
-                        .put("onceki", SportStore.previous(lifts, e.name, today)?.let { "${it.first}: ${it.second.text}" } ?: "yok"))
+                        .put("onceki", last?.let { "${it.first}: ${it.second.text}" } ?: "yok")
+                        .put("onerilen_kg", SportStore.suggest(plan, e.name, last)?.let { decimal(it.kg) } ?: "ağırlıksız"))
                 }
             })
             put("protein_g", "${proteinToday(SportStore.loadProtein(ctx))} / ${SportStore.loadProteinGoal(ctx)}")
