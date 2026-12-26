@@ -2,7 +2,7 @@ name: APK derle
 
 on:
   push:
-    branches: [main]
+    branches: [spor-deneme]
   workflow_dispatch:
 
 permissions:
@@ -26,14 +26,17 @@ jobs:
       - name: APK derle
         run: gradle assembleRelease --no-daemon --stacktrace
 
-      - name: Dosyayı adlandır
-        run: cp app/build/outputs/apk/release/app-release.apk Pusula.apk
-
-      - name: Releases'a yükle
-        uses: softprops/action-gh-release@v2
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Pusula 1.0.${{ github.run_number }}
-          body: Telefondan Pusula.apk dosyasını indirip kur.
-          files: Pusula.apk
-          make_latest: true
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          script: bash smoke.sh
+      - run: |
+          git config user.name ci; git config user.email ci@localhost
+          git checkout -b spor-ekran && git add -f shots && git commit -qm "ekranlar" && git push -f origin spor-ekran
