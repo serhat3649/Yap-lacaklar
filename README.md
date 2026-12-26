@@ -1,6 +1,6 @@
 # Pusula (Android)
 
-Kişisel asistan: işler, hatırlatmalar, namaz ve kitap takibi, Claude ile sohbet.
+Kişisel asistan: işler, hatırlatmalar, namaz, kitap ve spor takibi, Claude ile sohbet.
 
 - Kategori (İş, Proje, Şantiye, Teklif, Kişisel), öncelik (Acil / Normal / Düşük), not
 - Son tarih + saat, telefona bildirimli hatırlatma (internet gerekmez)

@@ -149,7 +149,7 @@ class MainActivity : FragmentActivity() {
                     containerColor = MaterialTheme.colorScheme.background,
                     bottomBar = {
                         if (!imeOpen) NavigationBar {
-                            listOf("🤖" to "Asistan", "✅" to "İşler", "🕌" to "Namaz", "📖" to "Kitap", "💰" to "Harcama").forEachIndexed { i, (icon, label) ->
+                            listOf("🤖" to "Asistan", "✅" to "İşler", "🕌" to "Namaz", "📖" to "Kitap", "💰" to "Harcama", "🏋️" to "Spor").forEachIndexed { i, (icon, label) ->
                                 NavigationBarItem(
                                     selected = tab == i,
                                     onClick = { tab = i },
@@ -177,7 +177,8 @@ class MainActivity : FragmentActivity() {
                             )
                             2 -> PrayerScreen()
                             3 -> BookTabs()
-                            else -> ExpenseScreen()
+                            4 -> ExpenseScreen()
+                            else -> SportScreen()
                         }
                     }
                 }

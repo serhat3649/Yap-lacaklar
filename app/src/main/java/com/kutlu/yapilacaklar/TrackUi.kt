@@ -63,14 +63,14 @@ import java.util.Date
 import java.util.Locale
 
 private val TRL: Locale = Locale.forLanguageTag("tr-TR")
-private val OK_GREEN = Color(0xFF2F9E6A)
-private val DEL_RED = Color(0xFFD64545)
+internal val OK_GREEN = Color(0xFF2F9E6A)
+internal val DEL_RED = Color(0xFFD64545)
 
 @Composable
-private fun dimColor() = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+internal fun dimColor() = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
 
 @Composable
-private fun ScreenTitle(title: String, sub: String) {
+internal fun ScreenTitle(title: String, sub: String) {
     Column(Modifier.padding(top = 8.dp, bottom = 4.dp)) {
         Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text(sub, fontSize = 13.sp, color = dimColor())
@@ -78,7 +78,7 @@ private fun ScreenTitle(title: String, sub: String) {
 }
 
 @Composable
-private fun SectionCard(content: @Composable () -> Unit) {
+internal fun SectionCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),

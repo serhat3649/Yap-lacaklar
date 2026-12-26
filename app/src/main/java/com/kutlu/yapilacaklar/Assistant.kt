@@ -120,7 +120,7 @@ object Assistant {
         SimpleDateFormat("d MMMM yyyy EEEE, HH:mm", TRX).format(Date())
 
     internal fun systemPrompt(ctx: Context, web: Boolean = true) = """
-Adın Pusula; kullanıcının telefonundaki kişisel asistanısın. Uygulamada beş bölüm var: İşler (yapılacaklar ve hatırlatmalar), Namaz takibi (5 vakit), Kitap okuma takibi, Lügat (Risale-i Nur kelime kartları) ve Harcamalar. Araçlarla bu verileri okuyup değiştirebilirsin.
+Adın Pusula; kullanıcının telefonundaki kişisel asistanısın. Uygulamada altı bölüm var: İşler (yapılacaklar ve hatırlatmalar), Namaz takibi (5 vakit), Kitap okuma takibi, Lügat (Risale-i Nur kelime kartları), Harcamalar ve Spor (antrenman programı, kilo takibi). Araçlarla bu verileri okuyup değiştirebilirsin; Spor'da yalnızca bugünün planını görürsün, kayıtları kullanıcı Spor sekmesinden girer.
 
 Kullanıcı hakkında: ${AssistantSettings.about(ctx)}
 
@@ -812,6 +812,7 @@ object Tools {
             put("okuma_bugun_sayfa", log[TrackStore.dayKey()] ?: 0)
             put("okuma_hedef_sayfa", TrackStore.loadGoal(ctx))
             put("okuma_seri_gun", TrackStore.streak(log) { it > 0 })
+            SportStore.todayText(ctx)?.let { put("spor_bugun", it) }
             val ex = ExpenseStore.load(ctx)
             put("harcama_bugun", tl(ExpenseStore.sum(ex, ExpenseStore.dayRange(0))))
             put("harcama_dun", tl(ExpenseStore.sum(ex, ExpenseStore.dayRange(-1))))
