@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 
 class MainActivity : FragmentActivity() {
@@ -156,7 +158,12 @@ class MainActivity : FragmentActivity() {
                                     selected = tab == i,
                                     onClick = { tab = i },
                                     icon = { Text(icon, fontSize = 20.sp) },
-                                    label = { Text(label, fontSize = 11.sp, maxLines = 1) },
+                                    label = { Text(label, fontSize = 11.sp, maxLines = 1, fontWeight = if (tab == i) FontWeight.Bold else null) },
+                                    // Altı sekmede seçim balonu ekrana sığmıyor; seçili sekme renk ve kalın yazıyla belli olur
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = Color.Transparent,
+                                    ),
                                 )
                             }
                         }
