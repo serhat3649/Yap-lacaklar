@@ -401,7 +401,7 @@ private fun ReminderDialog(onDismiss: () -> Unit) {
                 }
                 timeRow("Hatırlat", s.morning) { s = s.copy(morning = it) }
                 timeRow("Yapmadıysam tekrar sor", s.evening) { s = s.copy(evening = it) }
-                Text("Dinlenme günlerinde bildirim gelmez.", fontSize = 12.sp, color = dimColor())
+                Text("Pazar sabahı tartılmayı da hatırlatır. Dinlenme günlerinde bildirim gelmez.", fontSize = 12.sp, color = dimColor())
             }
         },
         confirmButton = { TextButton(onClick = { SportReminder.save(ctx, s); onDismiss() }) { Text("Kaydet") } },

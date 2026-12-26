@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -46,7 +47,7 @@ private fun notify(ctx: Context, id: Int, n: NotificationCompat.Builder) {
     }
 }
 
-/** Salon ve yürüyüş günlerinde sabah hatırlatır; akşam hâlâ işaretlenmediyse bir kez daha sorar. */
+/** Salon ve yürüyüş günlerinde sabah, pazarları tartılmayı da hatırlatır; akşam hâlâ işaretlenmediyse bir kez daha sorar. */
 object SportReminder {
     /** Saatler gün içi dakika olarak tutulur. */
     data class Settings(val on: Boolean, val morning: Int, val evening: Int)
@@ -80,19 +81,30 @@ object SportReminder {
     fun show(ctx: Context, evening: Boolean) {
         val day = LocalDate.now()
         val plan = SportStore.loadPlan(ctx).day(day) ?: return
-        if (plan.kind == SportKind.REST || day.toString() in SportStore.loadDone(ctx)) return
+        val sport = plan.kind != SportKind.REST && day.toString() !in SportStore.loadDone(ctx)
+        // Pazar sabahı, o gün kilo girilmediyse tartılma da hatırlatılır
+        val weigh = !evening && day.dayOfWeek == DayOfWeek.SUNDAY && SportStore.loadBody(ctx).none { it.date == day.toString() }
+        if (!sport && !weigh) return
+        val text = listOfNotNull(
+            "Aç karnına tartıl, belini ölç ve İlerleme'ye yaz.".takeIf { weigh }, plan.title.takeIf { sport },
+        ).joinToString("\n")
         Reminders.ensureChannel(ctx)
-        notify(
-            ctx, NOTIF_SPORT,
-            NotificationCompat.Builder(ctx, Reminders.CHANNEL)
-                .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle(if (evening) "🏋️ Bugünkü sporu yaptın mı?" else "🏋️ Bugün spor var")
-                .setContentText(plan.title)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true)
-                .setContentIntent(openSport(ctx))
-                .addAction(0, "Yapıldı", broadcast(ctx, ACTION_DONE, day.toString()))
-        )
+        val n = NotificationCompat.Builder(ctx, Reminders.CHANNEL)
+            .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle(
+                when {
+                    weigh -> "⚖️ Bugün tartılma günü"
+                    evening -> "🏋️ Bugünkü sporu yaptın mı?"
+                    else -> "🏋️ Bugün spor var"
+                }
+            )
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(openSport(ctx))
+        if (sport) n.addAction(0, "Spor yapıldı", broadcast(ctx, ACTION_DONE, day.toString()))
+        notify(ctx, NOTIF_SPORT, n)
     }
 }
 
