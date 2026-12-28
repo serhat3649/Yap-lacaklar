@@ -26,6 +26,15 @@ data class Move(val name: String, val targets: String = "")
 data class Exercise(val name: String, val target: String) {
     /** "3x20 sn" gibi süreli hedefte tutulacak saniye; diğerlerinde null. */
     val holdSeconds: Int? get() = Regex("\\d+x(\\d+) sn").find(target)?.groupValues?.get(1)?.toInt()
+
+    /** Set sayısı; süreli hareketlerde her taraf ayrı sayılır. */
+    val setCount: Int
+        get() = (Regex("(\\d+)x").find(target)?.groupValues?.get(1)?.toInt() ?: 1) *
+            if (holdSeconds != null && "her taraf" in target) 2 else 1
+
+    /** Bir setin hedefi: "12 tekrar", "20 sn", "30 m". */
+    val goalText: String
+        get() = target.substringAfter('x').trim().let { if (it.toIntOrNull() != null) "$it tekrar" else it }
 }
 
 data class SportDay(val week: Int, val kind: SportKind, val title: String, val exercises: List<Exercise> = emptyList())

@@ -25,6 +25,7 @@ private const val EXTRA_DAY = "day"
 private const val EXTRA_EXERCISE = "exercise"
 private const val NOTIF_SPORT = 777200
 private const val NOTIF_REST = 777201
+private const val NOTIF_NEXT = 777202
 
 private fun broadcast(ctx: Context, action: String, day: String? = null, exercise: String? = null): PendingIntent = PendingIntent.getBroadcast(
     ctx, NOTIF_SPORT,
@@ -110,7 +111,10 @@ object SportReminder {
     }
 }
 
-/** Antrenman sayacı: setler arası dinlenme veya plank gibi hareketlerde tutma süresi. Bitince ekran kapalıyken de haber verir. */
+/**
+ * Antrenman sayacı: setler arası dinlenme veya plank gibi hareketlerde tutma süresi.
+ * Dinlenme başlarken ve bitince sıradaki seti bildirir; bildirimler akıllı saatten de takip edilir.
+ */
 object SportTimer {
     private const val CHANNEL = "rest"
 
@@ -123,32 +127,47 @@ object SportTimer {
     var run by mutableStateOf<Run?>(null)
 
     fun start(ctx: Context, seconds: Int, hold: String? = null) {
-        NotificationManagerCompat.from(ctx).cancel(NOTIF_REST)
+        clear(ctx)
         val startAt = System.currentTimeMillis() + if (hold == null) 0L else PREPARE_MS
         val r = Run(startAt, startAt + seconds * 1000L, hold, TrackStore.dayKey())
         run = r
         Reminders.alarmAt(ctx, r.endAt, broadcast(ctx, ACTION_REST, exercise = hold))
+        if (hold == null) post(ctx, NOTIF_NEXT, "Dinlen: $seconds sn", "Sonra: " + (SportSession.step(ctx)?.let { "${it.title} · ${it.detail}" } ?: "kardiyo"))
     }
 
     fun stop(ctx: Context) {
         run = null
         Reminders.cancel(ctx, broadcast(ctx, ACTION_REST))
+        clear(ctx)
     }
 
+    private fun clear(ctx: Context) = NotificationManagerCompat.from(ctx).run { cancel(NOTIF_NEXT); cancel(NOTIF_REST) }
+
+    /** Süre dolunca çağrılır. */
     fun show(ctx: Context, hold: String?) {
+        clear(ctx)
+        val step = SportSession.step(ctx)
+        when {
+            hold != null -> post(ctx, NOTIF_REST, "$hold: süre doldu", "Bırak ve dinlen 💪")
+            step != null -> post(ctx, NOTIF_REST, step.title, "Başla: ${step.detail}")
+            else -> post(ctx, NOTIF_REST, "Ağırlıklar bitti 💪", "Sırada kardiyo var")
+        }
+    }
+
+    private fun post(ctx: Context, id: Int, title: String, text: String) {
         val channel = NotificationChannel(CHANNEL, "Antrenman sayacı", NotificationManager.IMPORTANCE_HIGH)
         channel.enableVibration(true)
         channel.vibrationPattern = longArrayOf(0, 500, 200, 500)
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         notify(
-            ctx, NOTIF_REST,
+            ctx, id,
             NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle(if (hold == null) "Dinlenme bitti" else "$hold: süre doldu")
-                .setContentText(if (hold == null) "Sıradaki sete geç 💪" else "Bırakabilirsin 💪")
+                .setContentTitle(title)
+                .setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
-                .setTimeoutAfter(60_000)
+                .setTimeoutAfter(5 * 60_000L)
                 .setContentIntent(openSport(ctx))
         )
     }
