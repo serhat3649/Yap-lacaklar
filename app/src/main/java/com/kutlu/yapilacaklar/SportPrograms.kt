@@ -30,7 +30,7 @@ val SPORT_PROGRAMS: List<Program> = listOf(
         sets = "2x12 / 3x10 / 3x12", cardio = "15 / 20 / 25 / 30", walk = "40 / 45 / 50 / 60",
     ),
     month(
-        LocalDate.of(2027, 1, 24), "2. ay: Serbest ağırlığa geçiş", "Dambıl hareketlerine hafif başla. Perşembe kardiyosunu interval yap: 1 dk hızlı, 2 dk yavaş.",
+        LocalDate.of(2027, 1, 24), "2. ay: Serbest ağırlığa geçiş", "Dambıl hareketlerine hafif başla. Haftanın son salon gününde kardiyoyu interval yap: 1 dk hızlı, 2 dk yavaş.",
         gymA = listOf(
             Move("Goblet squat"), Move("Chest press"), Move("Seated row"), Move("Leg curl"), Move("Shoulder press"), Move("Plank", PLANK),
         ),
@@ -40,7 +40,7 @@ val SPORT_PROGRAMS: List<Program> = listOf(
         sets = "3x10 / 3x12 / 3x12 / 2x12", cardio = "24 / 24 / 27 / 20", walk = "50 / 55 / 60 / 45",
     ),
     month(
-        LocalDate.of(2027, 2, 21), "3. ay: Güç", "Ağırlığı artırırken formu bozma. Romanian deadlift'te sırtın düz kalsın. Perşembe interval.",
+        LocalDate.of(2027, 2, 21), "3. ay: Güç", "Ağırlığı artırırken formu bozma. Romanian deadlift'te sırtın düz kalsın. Haftanın son salon günü interval.",
         gymA = listOf(
             Move("Goblet squat"), Move("Dumbbell bench press"), Move("Seated row"), Move("Romanian deadlift"), Move("Face pull"),
             Move("Side plank", SIDE_PLANK),
@@ -51,7 +51,7 @@ val SPORT_PROGRAMS: List<Program> = listOf(
         sets = "3x10 / 3x10 / 3x12 / 2x10", cardio = "24 / 24 / 27 / 20", walk = "50 / 55 / 60 / 45",
     ),
     month(
-        LocalDate.of(2027, 3, 21), "4. ay: Ağır ve az tekrar", "Kalori açığındayken kası bu dönem korur. Setler arası 90-120 sn dinlen. Perşembe interval.",
+        LocalDate.of(2027, 3, 21), "4. ay: Ağır ve az tekrar", "Kalori açığındayken kası bu dönem korur. Setler arası 90-120 sn dinlen. Haftanın son salon günü interval.",
         gymA = listOf(
             Move("Leg press"), Move("Dumbbell bench press"), Move("Seated row"), Move("Romanian deadlift"), Move("Plank", PLANK),
         ),
@@ -73,7 +73,7 @@ val SPORT_PROGRAMS: List<Program> = listOf(
         sets = "3x10 / 3x10 / 3x10 / 2x10", cardio = "21 / 24 / 27 / 18", walk = "45 / 50 / 55 / 45",
     ),
     month(
-        LocalDate.of(2027, 5, 16), "6. ay: Atletik performans", "Hacim değil güç, çeviklik ve kondisyon. Salı ve perşembe interval. Hedef kilona indiysen kaloriyi 2400'de tutup kilonu koru.",
+        LocalDate.of(2027, 5, 16), "6. ay: Atletik performans", "Hacim değil güç, çeviklik ve kondisyon. Haftanın son iki salon günü interval. Hedef kilona indiysen kaloriyi 2400'de tutup kilonu koru.",
         gymA = listOf(
             Move("Kettlebell swing", "3x12 / 3x15 / 3x15 / 2x12 / 4x15"), Move("Goblet squat"), Move("Dumbbell bench press"), Move("Seated row"),
             Move("Farmer walk", "$WALK_LOADED / 3x40 m"),

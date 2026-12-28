@@ -7,7 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -22,11 +22,13 @@ private const val ACTION_EVENING = "com.kutlu.yapilacaklar.SPORT_EVENING"
 private const val ACTION_DONE = "com.kutlu.yapilacaklar.SPORT_DONE"
 private const val ACTION_REST = "com.kutlu.yapilacaklar.SPORT_REST"
 private const val EXTRA_DAY = "day"
+private const val EXTRA_EXERCISE = "exercise"
 private const val NOTIF_SPORT = 777200
 private const val NOTIF_REST = 777201
 
-private fun broadcast(ctx: Context, action: String, day: String? = null): PendingIntent = PendingIntent.getBroadcast(
-    ctx, NOTIF_SPORT, Intent(ctx, SportReceiver::class.java).setAction(action).putExtra(EXTRA_DAY, day),
+private fun broadcast(ctx: Context, action: String, day: String? = null, exercise: String? = null): PendingIntent = PendingIntent.getBroadcast(
+    ctx, NOTIF_SPORT,
+    Intent(ctx, SportReceiver::class.java).setAction(action).putExtra(EXTRA_DAY, day).putExtra(EXTRA_EXERCISE, exercise),
     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 )
 
@@ -108,26 +110,33 @@ object SportReminder {
     }
 }
 
-/** Setler arası dinlenme sayacı; ekran kapalıyken de bildirim ve titreşimle haber verir. */
-object RestTimer {
+/** Antrenman sayacı: setler arası dinlenme veya plank gibi hareketlerde tutma süresi. Bitince ekran kapalıyken de haber verir. */
+object SportTimer {
     private const val CHANNEL = "rest"
 
-    /** Sayacın biteceği an (ms). 0 = çalışmıyor. */
-    var endAt by mutableLongStateOf(0L)
+    /** Tutmaya başlamadan önce yerini alma süresi. */
+    private const val PREPARE_MS = 5_000L
 
-    fun start(ctx: Context, seconds: Int) {
+    /** Çalışan sayaç. [hold]: tutulan hareket, null ise dinlenme; [day]: kaydın yazılacağı gün. */
+    data class Run(val startAt: Long, val endAt: Long, val hold: String?, val day: String)
+
+    var run by mutableStateOf<Run?>(null)
+
+    fun start(ctx: Context, seconds: Int, hold: String? = null) {
         NotificationManagerCompat.from(ctx).cancel(NOTIF_REST)
-        endAt = System.currentTimeMillis() + seconds * 1000L
-        Reminders.alarmAt(ctx, endAt, broadcast(ctx, ACTION_REST))
+        val startAt = System.currentTimeMillis() + if (hold == null) 0L else PREPARE_MS
+        val r = Run(startAt, startAt + seconds * 1000L, hold, TrackStore.dayKey())
+        run = r
+        Reminders.alarmAt(ctx, r.endAt, broadcast(ctx, ACTION_REST, exercise = hold))
     }
 
     fun stop(ctx: Context) {
-        endAt = 0L
+        run = null
         Reminders.cancel(ctx, broadcast(ctx, ACTION_REST))
     }
 
-    fun show(ctx: Context) {
-        val channel = NotificationChannel(CHANNEL, "Dinlenme sayacı", NotificationManager.IMPORTANCE_HIGH)
+    fun show(ctx: Context, hold: String?) {
+        val channel = NotificationChannel(CHANNEL, "Antrenman sayacı", NotificationManager.IMPORTANCE_HIGH)
         channel.enableVibration(true)
         channel.vibrationPattern = longArrayOf(0, 500, 200, 500)
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -135,8 +144,8 @@ object RestTimer {
             ctx, NOTIF_REST,
             NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle("Dinlenme bitti")
-                .setContentText("Sıradaki sete geç 💪")
+                .setContentTitle(if (hold == null) "Dinlenme bitti" else "$hold: süre doldu")
+                .setContentText(if (hold == null) "Sıradaki sete geç 💪" else "Bırakabilirsin 💪")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setTimeoutAfter(60_000)
@@ -157,7 +166,7 @@ class SportReceiver : BroadcastReceiver() {
                 SportNav.version++
                 NotificationManagerCompat.from(ctx).cancel(NOTIF_SPORT)
             }
-            ACTION_REST -> RestTimer.show(ctx)
+            ACTION_REST -> SportTimer.show(ctx, intent.getStringExtra(EXTRA_EXERCISE))
         }
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -133,81 +136,96 @@ private fun WorkoutScreen(initial: LocalDate?) {
         liftFor = null
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("${plan.week}. hafta", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    current.name.ifBlank { null }?.let { Text(it, fontSize = 12.sp, color = dimColor()) }
-                }
-                TextButton(onClick = { showReminder = true }) { Text("🔔 Saat") }
-                TextButton(onClick = { showEditor = true }) { Text("Programı düzenle") }
-            }
-        }
+    // Salon gününde antrenman bitene kadar ekran açık kalır
+    val training = plan.kind == SportKind.GYM && date == LocalDate.now()
+    val view = LocalView.current
+    DisposableEffect(training && !isDone) {
+        view.keepScreenOn = training && !isDone
+        onDispose { view.keepScreenOn = false }
+    }
 
-        // Gün seçici
-        item {
-            DaySelector(date, from = program.firstDay) { date = it }
+    Column(Modifier.fillMaxSize()) {
+        if (training) TimerBar { run, held ->
+            val log = lifts[run.day]?.get(run.hold)
+            val reps = listOfNotNull(log?.reps?.ifBlank { null }, "$held").joinToString("-")
+            SportStore.saveLift(ctx, run.day, run.hold ?: return@TimerBar, LiftLog(log?.kg ?: 0.0, reps))
+            lifts = SportStore.loadLifts(ctx)
         }
-
-        // Günün programı
-        item {
-            SectionCard {
-                Text(plan.title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                if (plan.kind == SportKind.GYM) {
-                    Text(
-                        "Önce 5-10 dk ısın. Kardiyo en sonda: koşu bandı, eliptik veya bisiklet. Ağırlık girmek için harekete dokun.",
-                        fontSize = 12.sp, color = dimColor(),
-                    )
-                }
-                if (plan.kind == SportKind.WALK) {
-                    TrackStore.loadMap(ctx, SportStore.STEPS)[key]?.let {
-                        Text("👟 $it adım", fontSize = 14.sp, color = dimColor())
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("${plan.week}. hafta", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        current.name.ifBlank { null }?.let { Text(it, fontSize = 12.sp, color = dimColor()) }
                     }
+                    TextButton(onClick = { showReminder = true }) { Text("🔔 Saat") }
+                    TextButton(onClick = { showEditor = true }) { Text("Programı düzenle") }
                 }
-                plan.exercises.forEach { e ->
-                    ExerciseRow(
-                        exercise = e,
-                        log = lifts[key]?.get(e.name),
-                        previous = SportStore.previous(lifts, e.name, key),
-                        suggestion = SportStore.suggest(program, e.name, SportStore.previous(lifts, e.name, key)),
-                        onClick = { liftFor = e },
-                        onGuide = { guideFor = e.name },
-                    )
-                }
-                if (plan.kind != SportKind.REST) {
-                    Spacer(Modifier.height(8.dp))
-                    if (isDone) {
-                        OutlinedButton(onClick = { toggleDone() }, modifier = Modifier.fillMaxWidth()) {
-                            Text("✓ Yapıldı", color = OK_GREEN)
+            }
+
+            // Gün seçici
+            item {
+                DaySelector(date, from = program.firstDay) { date = it }
+            }
+
+            // Günün programı
+            item {
+                SectionCard {
+                    Text(plan.title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    if (plan.kind == SportKind.GYM) {
+                        Text(
+                            "Önce 5-10 dk ısın. Kardiyo en sonda: koşu bandı, eliptik veya bisiklet. Ağırlık girmek için harekete dokun.",
+                            fontSize = 12.sp, color = dimColor(),
+                        )
+                    }
+                    if (plan.kind == SportKind.WALK) {
+                        TrackStore.loadMap(ctx, SportStore.STEPS)[key]?.let {
+                            Text("👟 $it adım", fontSize = 14.sp, color = dimColor())
                         }
-                    } else {
-                        Button(
-                            onClick = { toggleDone() }, modifier = Modifier.fillMaxWidth(),
-                            enabled = date <= LocalDate.now(),
-                        ) { Text("Yapıldı olarak işaretle") }
+                    }
+                    plan.exercises.forEach { e ->
+                        ExerciseRow(
+                            exercise = e,
+                            log = lifts[key]?.get(e.name),
+                            previous = SportStore.previous(lifts, e.name, key),
+                            suggestion = SportStore.suggest(program, e.name, SportStore.previous(lifts, e.name, key)),
+                            onClick = { liftFor = e },
+                            onHold = e.holdSeconds?.takeIf { training }?.let { { SportTimer.start(ctx, it, e.name) } },
+                            onGuide = { guideFor = e.name },
+                        )
+                    }
+                    if (plan.kind != SportKind.REST) {
+                        Spacer(Modifier.height(8.dp))
+                        if (isDone) {
+                            OutlinedButton(onClick = { toggleDone() }, modifier = Modifier.fillMaxWidth()) {
+                                Text("✓ Yapıldı", color = OK_GREEN)
+                            }
+                        } else {
+                            Button(
+                                onClick = { toggleDone() }, modifier = Modifier.fillMaxWidth(),
+                                enabled = date <= LocalDate.now(),
+                            ) { Text("Yapıldı olarak işaretle") }
+                        }
                     }
                 }
             }
-        }
 
-        if (plan.kind == SportKind.GYM) item { RestTimerCard() }
-
-        // 4 haftalık ilerleme
-        item {
-            val active = program.block(date).filter { program.day(it)?.kind != SportKind.REST }
-            val count = active.count { it.toString() in done }
-            SectionCard {
-                Text("$count / ${active.size} gün tamamlandı", fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(8.dp))
-                SportProgress(count, active.size)
+            // 4 haftalık ilerleme
+            item {
+                val active = program.block(date).filter { program.day(it)?.kind != SportKind.REST }
+                val count = active.count { it.toString() in done }
+                SectionCard {
+                    Text("$count / ${active.size} gün tamamlandı", fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(8.dp))
+                    SportProgress(count, active.size)
+                }
             }
+            item { Spacer(Modifier.height(16.dp)) }
         }
-        item { Spacer(Modifier.height(16.dp)) }
     }
 
     // ---- pencereler ----
@@ -319,6 +337,7 @@ private fun ExerciseRow(
     previous: Pair<String, LiftLog>?,
     suggestion: Suggestion?,
     onClick: () -> Unit,
+    onHold: (() -> Unit)?,
     onGuide: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -332,6 +351,9 @@ private fun ExerciseRow(
             )
             if (log == null && suggestion != null) {
                 Text("Önerilen: ${decimal(suggestion.kg)} kg (${suggestion.reason})", fontSize = 12.sp, color = OK_GREEN)
+            }
+            if (onHold != null) {
+                OutlinedButton(onClick = onHold, enabled = SportTimer.run == null) { Text("⏱ ${exercise.holdSeconds} sn tut") }
             }
         }
         if (exercise.name in SPORT_GUIDES) TextButton(onClick = onGuide) { Text("▶ Nasıl?") }
@@ -368,30 +390,50 @@ private fun MotionView(name: String) {
     }
 }
 
+/** Sayfanın üstünde sabit duran sayaç. [onHeld]: tutma bitince veya bırakılınca (sayaç, tutulan saniye). */
 @Composable
-private fun RestTimerCard() {
+private fun TimerBar(onHeld: (SportTimer.Run, Int) -> Unit) {
     val ctx = LocalContext.current
-    var left by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(RestTimer.endAt) {
+    val run = SportTimer.run
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(run) {
+        if (run == null) return@LaunchedEffect
         while (true) {
-            left = (RestTimer.endAt - System.currentTimeMillis() + 999) / 1000
-            if (left <= 0) break
-            delay(200)
+            now = System.currentTimeMillis()
+            if (now >= run.endAt) break
+            delay(100)
         }
+        if (run.hold != null) onHeld(run, ((run.endAt - run.startAt) / 1000).toInt())
+        SportTimer.run = null
     }
-    SectionCard {
-        Text("Dinlenme sayacı", fontWeight = FontWeight.SemiBold)
-        if (left > 0) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$left sn", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                OutlinedButton(onClick = { RestTimer.stop(ctx) }) { Text("Durdur") }
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(60, 75, 90).forEach { s ->
-                    OutlinedButton(onClick = { RestTimer.start(ctx, s) }, modifier = Modifier.weight(1f)) { Text("$s sn") }
+
+    fun seconds(ms: Long) = ((ms + 999) / 1000).coerceAtLeast(0)
+
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (run == null) {
+            Text("Dinlenme", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            listOf(60, 75, 90).forEach { s ->
+                OutlinedButton(onClick = { SportTimer.start(ctx, s) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                    Text("$s sn")
                 }
             }
+        } else {
+            val preparing = now < run.startAt
+            Column(Modifier.weight(1f)) {
+                Text(if (preparing) "${run.hold}: yerini al" else run.hold ?: "Dinlenme", fontSize = 13.sp)
+                Text(
+                    "${seconds(if (preparing) run.startAt - now else run.endAt - now)} sn", fontSize = 34.sp, fontWeight = FontWeight.Bold,
+                    color = if (preparing) MaterialTheme.colorScheme.onSurfaceVariant else OK_GREEN,
+                )
+            }
+            Button(onClick = {
+                val held = ((System.currentTimeMillis() - run.startAt) / 1000).toInt()
+                SportTimer.stop(ctx)
+                if (run.hold != null && held > 0) onHeld(run, held)
+            }) { Text(if (run.hold == null) "Durdur" else "Bıraktım") }
         }
     }
 }

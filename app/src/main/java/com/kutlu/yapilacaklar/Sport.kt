@@ -23,7 +23,10 @@ enum class SportKind(val label: String) { GYM("Salon"), WALK("Yürüyüş"), RES
 data class Move(val name: String, val targets: String = "")
 
 /** Hareket ve o günkü hedefi. */
-data class Exercise(val name: String, val target: String)
+data class Exercise(val name: String, val target: String) {
+    /** "3x20 sn" gibi süreli hedefte tutulacak saniye; diğerlerinde null. */
+    val holdSeconds: Int? get() = Regex("\\d+x(\\d+) sn").find(target)?.groupValues?.get(1)?.toInt()
+}
 
 data class SportDay(val week: Int, val kind: SportKind, val title: String, val exercises: List<Exercise> = emptyList())
 
@@ -52,7 +55,7 @@ data class Program(
         put("days", days.joinToString(",") { it.name })
         put("gymA", movesJson(gymA)); put("gymB", movesJson(gymB))
         put("sets", sets); put("cardio", cardio); put("walk", walk)
-        put("name", name); put("note", note)
+        put("name", name)
     }
 
     companion object {
@@ -74,7 +77,7 @@ data class Program(
             cardio = o.getString("cardio"),
             walk = o.getString("walk"),
             name = o.optString("name"),
-            note = o.optString("note"),
+            note = SPORT_PROGRAMS.firstOrNull { it.name == o.optString("name") }?.note.orEmpty(),
         )
     }
 }
@@ -113,11 +116,12 @@ class SportPlan(val programs: List<Program>) {
         return List(BLOCK_DAYS) { first.plusDays(it.toLong()) }
     }
 
-    /** İçinde bulunulan dönemi bugünden itibaren değiştirir; [restart] ise haftalar 1'den sayılır ve sonraki dönemler ileri kayar. */
+    /** İçinde bulunulan dönemi bugünden itibaren değiştirir; gün düzeni sonraki dönemlere de geçer. [restart] ise haftalar 1'den sayılır ve sonraki dönemler ileri kayar. */
     fun changed(p: Program, restart: Boolean): SportPlan {
         val from = maxOf(LocalDate.now(), firstDay)
         val shift = if (restart) ChronoUnit.DAYS.between(p.start, from) else 0L
-        val later = programs.filter { it.from > from }.map { it.copy(from = it.from.plusDays(shift), start = it.start.plusDays(shift)) }
+        val later = programs.filter { it.from > from }
+            .map { it.copy(from = it.from.plusDays(shift), start = it.start.plusDays(shift), days = p.days) }
         return SportPlan(programs.filter { it.from < from } + p.copy(from = from, start = p.start.plusDays(shift)) + later)
     }
 
