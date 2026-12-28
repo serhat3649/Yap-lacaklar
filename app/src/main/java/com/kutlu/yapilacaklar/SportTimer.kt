@@ -100,6 +100,7 @@ object SportTimer {
     private fun clear(ctx: Context) {
         set(ctx, null)
         Reminders.cancel(ctx, sportBroadcast(ctx, ACTION_EXPIRE))
+        NotificationManagerCompat.from(ctx).cancel(NOTIF_ALERT)
     }
 
     /** Süreli harekette tutulan saniyeyi seti sayarak günün kaydına ekler. */
@@ -134,14 +135,15 @@ object SportTimer {
             NotificationManagerCompat.from(ctx).cancel(NOTIF_CARD)
             return
         }
-        channel(ctx, CHANNEL_CARD, "Antrenman kartı", NotificationManager.IMPORTANCE_LOW)
+        // Panelin üst bölümünde dursun diye normal önemde, ama sessiz
+        channel(ctx, CHANNEL_CARD, "Antrenman kartı", NotificationManager.IMPORTANCE_DEFAULT) { setSound(null, null) }
         val r = load(ctx).also { run = it }
         val step = SportSession.step(ctx)
         val next = step?.let { "${it.title} · ${it.detail}" } ?: "kardiyo"
         val n = NotificationCompat.Builder(ctx, CHANNEL_CARD)
             .setSmallIcon(R.drawable.ic_notif)
             .setOngoing(true)
-            .setSilent(true)
+            .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setTimeoutAfter(CARD_TIMEOUT_MS)
             .setContentIntent(openSport(ctx))
