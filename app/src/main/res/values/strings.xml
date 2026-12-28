@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Pusula</string>
     <string name="shortcut_lugat">Lügat</string>
+    <string name="widget_sport">Antrenman</string>
+    <string name="widget_sport_info">Sıradaki hareket, kilo ve dinlenme sayacı</string>
 </resources>

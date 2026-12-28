@@ -2,6 +2,7 @@ package com.kutlu.yapilacaklar
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -128,45 +129,58 @@ object SportTimer {
         }
     }
 
-    /** Bildirim panelindeki antrenman kartını günceller; salon günü değilse veya gün bittiyse kaldırır. */
-    fun refresh(ctx: Context) {
+    /** Bildirim kartında ve widget'ta gösterilen durum. [until]: geri sayımın bittiği an. */
+    class Card(val title: String, val text: String, val until: Long? = null, val buttons: List<Pair<String, PendingIntent>> = emptyList())
+
+    /** Bugünkü antrenmanın durumu; salon günü değilse veya gün bittiyse null. */
+    fun card(ctx: Context): Card? {
         val today = TrackStore.dayKey()
-        if (exercises(ctx).isEmpty() || today in SportStore.loadDone(ctx)) {
+        if (exercises(ctx).isEmpty() || today in SportStore.loadDone(ctx)) return null
+        val r = load(ctx)
+        val step = SportSession.step(ctx)
+        val hold = step?.exercise?.holdSeconds
+        fun button(label: String, action: String) = label to sportBroadcast(ctx, action)
+        return when {
+            r?.hold != null -> Card(r.hold, "Tut, süre dolunca haber veririm", r.endAt, listOf(button("Bıraktım", ACTION_STOP)))
+            r != null -> Card(
+                "Dinlenme", "Sonra: " + (step?.let { "${it.title} · ${it.detail}" } ?: "kardiyo"), r.endAt,
+                listOf(button("Dinlenmeyi bitir", ACTION_STOP)),
+            )
+            step == null -> Card(
+                "Ağırlıklar bitti 💪", "Sırada kardiyo var",
+                buttons = listOf("Antrenman bitti" to sportBroadcast(ctx, ACTION_DONE, today)),
+            )
+            hold != null && !SportSession.load(ctx).restDue -> Card(step.title, step.detail, buttons = listOf(button("$hold sn tut", ACTION_HOLD)))
+            else -> Card(
+                step.title, "${step.detail} · set bitince dinlen:",
+                buttons = REST_SECONDS.map { button("$it sn", ACTION_REST + it) },
+            )
+        }
+    }
+
+    /** Bildirim panelindeki kartı ve ana ekran widget'ını günceller. */
+    fun refresh(ctx: Context) {
+        run = load(ctx)
+        SportWidget.update(ctx)
+        val card = card(ctx)
+        if (card == null) {
             NotificationManagerCompat.from(ctx).cancel(NOTIF_CARD)
             return
         }
         // Panelin üst bölümünde dursun diye normal önemde, ama sessiz
         channel(ctx, CHANNEL_CARD, "Antrenman kartı", NotificationManager.IMPORTANCE_DEFAULT) { setSound(null, null) }
-        val r = load(ctx).also { run = it }
-        val step = SportSession.step(ctx)
-        val next = step?.let { "${it.title} · ${it.detail}" } ?: "kardiyo"
         val n = NotificationCompat.Builder(ctx, CHANNEL_CARD)
             .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle(card.title)
+            .setContentText(card.text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setTimeoutAfter(CARD_TIMEOUT_MS)
             .setContentIntent(openSport(ctx))
-        fun button(label: String, action: String) = n.addAction(0, label, sportBroadcast(ctx, action))
-        when {
-            r != null -> {
-                n.setContentTitle(r.hold ?: "Dinlenme").setContentText(if (r.hold == null) "Sonra: $next" else "Tut, süre dolunca haber veririm")
-                    .setWhen(r.endAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
-                button(if (r.hold == null) "Dinlenmeyi bitir" else "Bıraktım", ACTION_STOP)
-            }
-            step == null -> {
-                n.setContentTitle("Ağırlıklar bitti 💪").setContentText("Sırada kardiyo var").setShowWhen(false)
-                    .addAction(0, "Antrenman bitti", sportBroadcast(ctx, ACTION_DONE, today))
-            }
-            step.exercise.holdSeconds != null && !SportSession.load(ctx).restDue -> {
-                n.setContentTitle(step.title).setContentText(step.detail).setShowWhen(false)
-                button("${step.exercise.holdSeconds} sn tut", ACTION_HOLD)
-            }
-            else -> {
-                n.setContentTitle(step.title).setContentText("${step.detail} · set bitince dinlen:").setShowWhen(false)
-                REST_SECONDS.forEach { button("$it sn", ACTION_REST + it) }
-            }
-        }
+            .setShowWhen(card.until != null)
+        if (card.until != null) n.setWhen(card.until).setUsesChronometer(true).setChronometerCountDown(true)
+        card.buttons.forEach { (label, intent) -> n.addAction(0, label, intent) }
         sportNotify(ctx, NOTIF_CARD, n)
     }
 

@@ -6,6 +6,7 @@ import android.app.TimePickerDialog
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.VectorConverter
@@ -220,6 +221,11 @@ private fun WorkoutScreen(initial: LocalDate?) {
                     SportProgress(count, active.size)
                 }
             }
+            item {
+                TextButton(onClick = {
+                    if (!SportWidget.pin(ctx)) Toast.makeText(ctx, "Ana ekranda boş yere uzun bas > Widget'lar > Pusula", Toast.LENGTH_LONG).show()
+                }) { Text("＋ Ana ekrana widget ekle") }
+            }
             item { Spacer(Modifier.height(16.dp)) }
         }
     }
@@ -277,6 +283,7 @@ private fun WorkoutScreen(initial: LocalDate?) {
             onSave = { changed, restart ->
                 program = program.changed(changed, restart)
                 SportStore.savePlan(ctx, program)
+                SportTimer.refresh(ctx)
                 showEditor = false
             },
         )

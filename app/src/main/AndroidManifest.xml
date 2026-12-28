@@ -92,6 +92,18 @@
             android:name=".SportReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".SportWidget"
+            android:exported="false"
+            android:label="@string/widget_sport">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_sport_info" />
+        </receiver>
+
         <activity
             android:name=".ProjectionActivity"
             android:exported="false"
