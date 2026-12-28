@@ -112,7 +112,7 @@ private fun WorkoutScreen(initial: LocalDate?) {
     val ctx = LocalContext.current
     var program by remember { mutableStateOf(SportStore.loadPlan(ctx)) }
     var done by remember(SportNav.version) { mutableStateOf(SportStore.loadDone(ctx)) }
-    var lifts by remember { mutableStateOf(SportStore.loadLifts(ctx)) }
+    var lifts by remember(SportNav.version) { mutableStateOf(SportStore.loadLifts(ctx)) }
     var date by remember { mutableStateOf(initial ?: maxOf(LocalDate.now(), program.firstDay)) }
 
     var liftFor by remember { mutableStateOf<Exercise?>(null) }
@@ -128,6 +128,7 @@ private fun WorkoutScreen(initial: LocalDate?) {
     fun toggleDone() {
         SportStore.setDone(ctx, key, !isDone)
         done = SportStore.loadDone(ctx)
+        SportTimer.refresh(ctx)
     }
 
     fun saveLift(name: String, log: LiftLog?) {
@@ -145,12 +146,7 @@ private fun WorkoutScreen(initial: LocalDate?) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        if (training) TimerBar(plan.exercises, lifts) { run, held ->
-            val log = lifts[run.day]?.get(run.hold)
-            val reps = listOfNotNull(log?.reps?.ifBlank { null }, "$held").joinToString("-")
-            SportStore.saveLift(ctx, run.day, run.hold ?: return@TimerBar, LiftLog(log?.kg ?: 0.0, reps))
-            lifts = SportStore.loadLifts(ctx)
-        }
+        if (training) TimerBar(plan.exercises, lifts)
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(14.dp),
@@ -194,7 +190,7 @@ private fun WorkoutScreen(initial: LocalDate?) {
                             previous = SportStore.previous(lifts, e.name, key),
                             suggestion = SportStore.suggest(program, e.name, SportStore.previous(lifts, e.name, key)),
                             onClick = { liftFor = e },
-                            onHold = e.holdSeconds?.takeIf { training }?.let { { SportTimer.start(ctx, it, e.name) } },
+                            onHold = e.holdSeconds?.takeIf { training }?.let { { SportTimer.hold(ctx, e.name, it) } },
                             onGuide = { guideFor = e.name },
                         )
                     }
@@ -390,79 +386,64 @@ private fun MotionView(name: String) {
     }
 }
 
-/** Sayfanın üstünde sabit duran sıradaki set ve sayaç. [onHeld]: tutma bitince veya bırakılınca (sayaç, tutulan saniye). */
+/** Sayfanın üstünde sabit duran sıradaki set ve sayaç. */
 @Composable
-private fun TimerBar(exercises: List<Exercise>, lifts: LiftDays, onHeld: (SportTimer.Run, Int) -> Unit) {
+private fun TimerBar(exercises: List<Exercise>, lifts: LiftDays) {
     val ctx = LocalContext.current
-    var session by remember { mutableStateOf(SportSession.load(ctx)) }
-    var showOrder by remember { mutableStateOf(false) }
-
-    fun update(s: SportSession) {
-        SportSession.save(ctx, s)
-        session = s
-    }
-
-    fun held(run: SportTimer.Run, seconds: Int) {
-        update(session.finished(run.hold ?: return).copy(restDue = true))
-        onHeld(run, seconds)
-    }
-
+    val session = remember(SportNav.version) { SportSession.load(ctx) }
+    val step = remember(session, lifts, exercises) { SportSession.step(ctx) }
     val run = SportTimer.run
+    var showOrder by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(session, lifts, exercises) { SportTimer.refresh(ctx) }
     LaunchedEffect(run) {
         if (run == null) return@LaunchedEffect
-        while (true) {
-            now = System.currentTimeMillis()
-            if (now >= run.endAt) break
+        while (now < run.endAt) {
             delay(100)
+            now = System.currentTimeMillis()
         }
-        held(run, ((run.endAt - run.startAt) / 1000).toInt())
-        SportTimer.run = null
+        SportTimer.expire(ctx)
     }
 
     fun seconds(ms: Long) = ((ms + 999) / 1000).coerceAtLeast(0)
 
-    val step = remember(session, lifts, exercises) { SportSession.step(ctx) }
-    Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).clickable { showOrder = true }
-            .padding(start = 14.dp, end = 14.dp, top = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(step?.title ?: "Ağırlıklar bitti", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(step?.detail ?: "Sırada kardiyo var", fontSize = 12.sp, color = dimColor())
-        }
-        Text("Sıra ▾", fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
-    }
-    Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 14.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (run == null) {
-            Text("Set bitti,\ndinlen:", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            listOf(60, 75, 90).forEach { s ->
-                OutlinedButton(onClick = { update(session.rested(exercises)); SportTimer.start(ctx, s) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
-                    Text("$s sn")
-                }
-            }
-        } else {
-            val preparing = now < run.startAt
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 14.dp, vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth().clickable { showOrder = true }, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (preparing) "${run.hold}: yerini al" else run.hold ?: "Dinlenme", fontSize = 13.sp)
-                Text(
-                    "${seconds(if (preparing) run.startAt - now else run.endAt - now)} sn", fontSize = 34.sp, fontWeight = FontWeight.Bold,
-                    color = if (preparing) MaterialTheme.colorScheme.onSurfaceVariant else OK_GREEN,
-                )
+                Text(step?.title ?: "Ağırlıklar bitti", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(step?.detail ?: "Sırada kardiyo var", fontSize = 12.sp, color = dimColor())
             }
-            Button(onClick = {
-                val seconds = ((System.currentTimeMillis() - run.startAt) / 1000).toInt()
-                SportTimer.stop(ctx)
-                if (seconds > 0) held(run, seconds)
-            }) { Text(if (run.hold == null) "Durdur" else "Bıraktım") }
+            Text("Sıra ▾", fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (run == null) {
+                Text("Set bitti,\ndinlen:", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                SportTimer.REST_SECONDS.forEach { s ->
+                    OutlinedButton(onClick = { SportTimer.rest(ctx, s) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                        Text("$s sn")
+                    }
+                }
+            } else {
+                val preparing = now < run.startAt
+                Column(Modifier.weight(1f)) {
+                    Text(if (preparing) "${run.hold}: yerini al" else run.hold ?: "Dinlenme", fontSize = 13.sp)
+                    Text(
+                        "${seconds(if (preparing) run.startAt - now else run.endAt - now)} sn", fontSize = 34.sp, fontWeight = FontWeight.Bold,
+                        color = if (preparing) MaterialTheme.colorScheme.onSurfaceVariant else OK_GREEN,
+                    )
+                }
+                Button(onClick = { SportTimer.stop(ctx) }) { Text(if (run.hold == null) "Durdur" else "Bıraktım") }
+            }
         }
     }
-
-    if (showOrder) OrderDialog(exercises, session, onChange = { update(it) }, onDismiss = { showOrder = false })
+    if (showOrder) {
+        OrderDialog(
+            exercises, session,
+            onChange = { SportSession.save(ctx, it); SportNav.version++ },
+            onDismiss = { showOrder = false },
+        )
+    }
 }
 
 /** Hareket sırası: ada dokununca sıradaki o olur, − ve + biten set sayısını düzeltir. */
