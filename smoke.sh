@@ -28,6 +28,6 @@ m=[x for x in re.findall(r'content-desc="([^"]*)"[^>]*bounds="\\[(\\d+),(\\d+)\\
 if m: print((int(m[0][1])+int(m[0][3]))//2,(int(m[0][2])+int(m[0][4]))//2)
 else: print("180 1150")
 P
-adb shell input tap $(cat xy.txt); sleep 5; shot 3
+adb shell input tap 175 1582; sleep 6; shot 3
 tap "Hesapla"; sleep 5; shot 4; tap "−"; tap "Günlüğe ekle"; sleep 1; shot 5
 adb logcat -d | grep -E "FATAL EXCEPTION" -A15 > shots/crash.txt || true
