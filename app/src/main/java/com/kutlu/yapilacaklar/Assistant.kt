@@ -2,6 +2,7 @@ package com.kutlu.yapilacaklar
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Base64
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import org.json.JSONArray
@@ -380,6 +381,33 @@ else "- İnternete erişimin yok. Güncel bilgi (fiyat, döviz, haber) sorulursa
             it.role to (if (it.role == "user") "[ÖNCEKİ MESAJ – zaten işlendi] " + it.text else it.text)
         }
         return out + ("user" to userText)
+    }
+
+    /** Araçsız tek soru; fotoğraf (JPEG) eklenebilir. Arka planda çağrılmalı. */
+    fun quick(ctx: Context, prompt: String, maxTokens: Int, model: String, jpeg: ByteArray? = null): String {
+        val image = jpeg?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
+        val text = JSONObject().put("type", "text").put("text", prompt)
+        if (AssistantSettings.isOmni(ctx)) {
+            val url = JSONObject().put("url", "data:image/jpeg;base64,$image")
+            val content: Any = if (image == null) prompt
+            else JSONArray().put(JSONObject().put("type", "image_url").put("image_url", url)).put(text)
+            return OmniBridge.quick(ctx, content, maxTokens)
+        }
+        val key = AssistantSettings.apiKey(ctx)
+        if (key.isBlank()) throw AssistantException("Asistan ayarlarından API anahtarı gir.")
+        val content = JSONArray()
+        if (image != null) {
+            val source = JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", image)
+            content.put(JSONObject().put("type", "image").put("source", source))
+        }
+        val r = post(key, JSONObject().apply {
+            put("model", model)
+            put("max_tokens", maxTokens)
+            put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content.put(text))))
+        })
+        val blocks = r.optJSONArray("content") ?: JSONArray()
+        return (0 until blocks.length()).map { blocks.getJSONObject(it) }
+            .filter { it.optString("type") == "text" }.joinToString("") { it.optString("text") }
     }
 
     fun ask(ctx: Context, history: List<ChatMsg>, userText: String): Pair<String, Boolean> {

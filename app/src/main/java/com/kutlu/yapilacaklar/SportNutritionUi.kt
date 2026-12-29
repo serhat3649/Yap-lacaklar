@@ -24,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,7 +47,7 @@ import androidx.compose.ui.window.DialogProperties
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
-private enum class NutritionDialog { PICKER, CUSTOM, GOALS, WATER_ADD, WATER_FIX, WATER_GOAL }
+private enum class NutritionDialog { PICKER, PHOTO, CUSTOM, GOALS, WATER_ADD, WATER_FIX, WATER_GOAL }
 
 /** Hızlı eklenen su miktarları (ml). */
 private val WATER_SIZES = listOf(200, 330, 500, 1000, 1500)
@@ -94,6 +95,7 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
                 SportProgress(protein, proteinGoal)
                 Spacer(Modifier.height(10.dp))
                 Button(onClick = { dialog = NutritionDialog.PICKER }, modifier = Modifier.fillMaxWidth()) { Text("🍽 Listeden yemek ekle") }
+                OutlinedButton(onClick = { dialog = NutritionDialog.PHOTO }, modifier = Modifier.fillMaxWidth()) { Text("📷 Fotoğraftan ekle") }
                 Row {
                     TextButton(onClick = { dialog = NutritionDialog.CUSTOM }) { Text("+ Listede yok") }
                     TextButton(onClick = { dialog = NutritionDialog.GOALS }) { Text("Hedefleri değiştir") }
@@ -148,6 +150,13 @@ internal fun NutritionScreen(onAsk: (String) -> Unit) {
             onPick = { food, portions ->
                 val name = food.name + " · " + (if (portions == 1.0) "" else "${decimal(portions)} x ") + food.portion
                 setFoods(foods + FoodLog(day, name, (food.kcal * portions).roundToInt(), (food.protein * portions).roundToInt()))
+            },
+        )
+        NutritionDialog.PHOTO -> FoodPhotoDialog(
+            onDismiss = { dialog = null },
+            onAdd = { meals ->
+                setFoods(foods + meals.map { FoodLog(day, "${it.name} · ${it.portion}", it.kcal, it.protein) })
+                dialog = null
             },
         )
         NutritionDialog.CUSTOM -> FieldsDialog(

@@ -21,15 +21,17 @@ object SportPhotos {
 
     /** Kameradan gelen dosyayı küçültüp bugünün fotoğrafı olarak saklar, geçici dosyayı siler. */
     fun save(ctx: Context, shot: File) {
-        val bitmap = decode(shot)
+        val bitmap = decode(shot, MAX_SIDE)
         File(dir(ctx), "${LocalDate.now()}.jpg").outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
         shot.delete()
     }
 
-    private fun decode(file: File): Bitmap {
+    /** Fotoğrafı dik yönde ve en uzun kenarı [maxSide] olacak şekilde açar. */
+    fun decode(file: File, maxSide: Int): Bitmap {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return BitmapFactory.decodeFile(file.path)
         return ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
-            val scale = MAX_SIDE.toFloat() / maxOf(info.size.width, info.size.height)
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val scale = maxSide.toFloat() / maxOf(info.size.width, info.size.height)
             if (scale < 1f) decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
         }
     }

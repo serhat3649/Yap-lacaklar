@@ -105,12 +105,12 @@ object OmniBridge {
         return "İşlem çok uzun sürdü, isteğini biraz daha basit yazar mısın?" to changed
     }
 
-    /** Araçsız tek soru (Lügat anlamı gibi). */
-    fun quick(ctx: Context, prompt: String, maxTokens: Int): String {
+    /** Araçsız tek soru. [content]: metin veya OpenAI biçiminde metin/fotoğraf parçaları. */
+    fun quick(ctx: Context, content: Any, maxTokens: Int): String {
         val resp = post(ctx, JSONObject().apply {
             put("model", AssistantSettings.omniModel(ctx))
             put("max_tokens", maxTokens)
-            put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
+            put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
         })
         return resp.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?.optString("content").orEmpty()
     }

@@ -285,21 +285,7 @@ object Lugat {
             if (sentence.isNotBlank()) append(" Geçtiği cümle: \"").append(sentence).append("\".")
             append(" Bu cümledeki anlamını sade Türkçeyle en fazla 12 kelimeyle yaz. Sadece anlamı yaz; tırnak, açıklama, giriş ekleme.")
         }
-        if (AssistantSettings.isOmni(ctx)) {
-            return OmniBridge.quick(ctx, prompt, 120).trim().trim('"').ifBlank { throw AssistantException("Cevap alınamadı.") }
-        }
-        val key = AssistantSettings.apiKey(ctx)
-        if (key.isBlank()) throw AssistantException("Asistan ayarlarından API anahtarı gir.")
-        val body = JSONObject().apply {
-            put("model", AssistantSettings.MODEL_FAST)
-            put("max_tokens", 120)
-            put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
-        }
-        val r = Assistant.post(key, body)
-        val content = r.optJSONArray("content") ?: JSONArray()
-        val text = (0 until content.length()).map { content.getJSONObject(it) }
-            .filter { it.optString("type") == "text" }.joinToString("") { it.optString("text") }
-        return text.trim().trim('"').ifBlank { throw AssistantException("Cevap alınamadı.") }
+        return Assistant.quick(ctx, prompt, 120, AssistantSettings.MODEL_FAST).trim().trim('"').ifBlank { throw AssistantException("Cevap alınamadı.") }
     }
 
     // ---------------- test ----------------
